@@ -5,7 +5,7 @@ MATLAB pipeline for intra- and intermuscular (EMG-EMG) wavelet coherence during 
 Two secondary branches reuse the same cleaned data:
 
 - a **time-domain branch** (activation envelopes + SPM1D), and
-- a **kinematics branch** (stride metrics for the exact cycles used for coherence).
+- a **kinematics branch**: gait parameters per cycle, as a manipulation check (do the surfaces change gait?) and as a speed control for coherence ([docs/gait_manipulation_check.md](docs/gait_manipulation_check.md)).
 
 ## Start here
 
@@ -127,7 +127,7 @@ EMG-EMG-coh/
 │   ├── g_coherence/                 # wavelet coherence over the gait cycle
 │   ├── h_stats/                     # LMMs, post hocs, spectrum SPM
 │   ├── time_domain_analysis/        # i, j, k, l modules
-│   ├── kinematics_analysis/         # build + analyse stride metrics
+│   ├── kinematics_analysis/         # gait parameters (gait_*) and the old stride-metric steps
 │   ├── general/                     # helpers used by several stages (colors, safe getters, cycle tools, …)
 │   └── toolboxes/                   # vendored: BTK bridge, spm1d, wtc-r16
 ├── Metadata/                        # participant metadata, channel mapping (git-ignored)
@@ -223,10 +223,13 @@ Needs stage e outputs; `i_` also needs stage g outputs. All four switches are cu
 
 | Switch | Function |
 |---|---|
-| `run_kinematics_build` | `build_kinematics_for_coherence_cycles()` |
-| `run_kinematics_analysis` | `analyze_kinematics_for_coherence_cycles()` |
+| `run_gait_extract` | `gait_extract_cycles()` (reads every C3D file; about 5 min; band-independent) |
+| `run_gait_tables` | `gait_participant_tables()` |
+| `run_gait_stats` | `gait_stats()` |
+| `run_gait_figures` | `gait_figures()` |
+| `run_kinematics_build`, `run_kinematics_analysis` | the old stride-metric steps, replaced by the four above (off) |
 
-Needs stage a and stage f outputs.
+Needs the C3D files, stage a and stage f outputs, and stage h for `gait_stats`.
 
 ---
 
@@ -396,7 +399,29 @@ Run with [main_time_domain_analysis.m](main_time_domain_analysis.m); the code is
 
 ## Kinematics branch
 
-Run with [main_kinematics_analysis.m](main_kinematics_analysis.m); the code is in [Functions/kinematics_analysis/](Functions/kinematics_analysis/).
+Run with [main_kinematics_analysis.m](main_kinematics_analysis.m); the code is in [Functions/kinematics_analysis/](Functions/kinematics_analysis/). Settings: `C.gait`. Definitions, results and data issues: [docs/gait_manipulation_check.md](docs/gait_manipulation_check.md).
+
+- **`gait_extract_cycles`**
+  - Reads the C3D files stage a used.
+  - For every heel-strike-to-heel-strike cycle it computes:
+    - speed: pelvis centroid, or heel where the pelvis markers are missing; also dimensionless (v/√(gL0));
+    - cadence, stride and step length, step width;
+    - stance % and double support %;
+    - minimum foot clearance.
+  - Heel strikes are in stage a's sample index, so the cycles kept for coherence match exactly.
+  - Output: `mat_data/mat_gait_data/GAIT_CYCLES.mat`.
+- **`gait_participant_tables`**
+  - Participant × condition means and CVs, on (a) all cycles and (b) the cycles kept for each pair × band.
+  - Output: `Results/bands_<set>/gait_parameters/GAIT_PARAMETERS_*.csv`.
+- **`gait_stats`**
+  - Runs the coherence models on each gait parameter (continuous and categorical age × condition, FDR), with model-based post hoc contrasts (95% CI, Cohen's d).
+  - Refits the 4 primary coherence models with walking speed split into between- and within-participant parts.
+  - Checks age–speed collinearity.
+- **`gait_figures`**
+  - `FIG_GAIT_MAIN`, `FIG_GAIT_SUPP_ALL`, `FIG_SPEED_AGE`, `FIG_COHERENCE_SPEED_FOREST`, as PNG (300 dpi) and PDF.
+  - Written to `Results/bands_<set>/png_visualisation/gait_parameters/`.
+
+Old steps, replaced and switched off:
 
 - **`build_kinematics_for_coherence_cycles`**
   - For exactly the cycles kept by stage f (overall and per band), computes stride length, stride speed, cycle duration, step duration and step length.
@@ -464,7 +489,7 @@ Run with [main_kinematics_analysis.m](main_kinematics_analysis.m); the code is i
 - **N_common = 10.** Equalization uses the smallest cycle count in the dataset, which is set by the 10-cycle inclusion cutoff (`min_cycles_required`). Every signal is therefore analysed with 10 cycles, which keeps signals comparable but discards most of the available cycles for the better recordings.
 - **Age is modelled as linear**: one slope from 3 to 30 years (ages are fairly continuous; the only real gap is 17–19 years, between adolescents and adults). Development is often faster in childhood and levels off later, so `SENSITIVITY_CONTINUOUS_AGE.csv` refits each model with a quadratic age term and with log(age): the TAprox_TAdist HighBeta age effect survives both; the SOL_GM HighBeta one survives log(age) but not the quadratic, so it depends on how the age curve is modelled.
 - d_a pauses for manual cluster selection. That is the method, not a defect — but it does mean the pipeline cannot be run unattended from end to end.
-- Stages a–e were last run on 2026-10-24, after the bug fixes of the cleanup (d_a reloads the burst features computed in July, `run_feature_extraction = false`). The time-domain and kinematics branches had bugs fixed without being run since; run them before trusting their output. Their earlier results (July, older code and bands) are in `attic/ResultsArchive/`.
+- Stages a–e were last run on 2026-10-24, after the bug fixes of the cleanup (d_a reloads the burst features computed in July, `run_feature_extraction = false`). The time-domain branch had bugs fixed without being run since; run it before trusting its output. The kinematics branch was rewritten as the `gait_*` steps and run on 2026-10-25 (band set `highbeta_gamma`). Their earlier results (July, older code and bands) are in `attic/ResultsArchive/`.
 - `Metadata/ParticipantGroup.m` duplicates the four participant lists in `config_emg.m` exactly, and nothing reads it. It is a second copy that can drift. `Metadata/PhysicalActivity_EMG.csv` (65 participants, PAQ-C / PAQ-A / GPAQ) is unused but is real data, usable as a covariate if you ever want it — note the scores are not comparable across the three instruments, and the Jeunes Enfants have none.
 - If an older copy of this project is still on your saved MATLAB path, its files shadow these ones and which copy runs depends on path order. `check_repo`'s `shadowed` check reports this; clear it with `pathtool`.
 

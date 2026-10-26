@@ -62,6 +62,11 @@ Results (Holm):
 - SOL_GM HighBeta age p = 0.028: holds with log(age) (0.025), not with quadratic age (0.08).
 - No interactions.
 
+Gait (2026-10-25, `gait_*` steps, `docs/gait_manipulation_check.md`):
+- The surfaces slow and shorten gait and make it more variable at every age; young children are the most affected.
+- Adjusting for walking speed leaves the coherence age and surface effects in place. With dimensionless speed, TA Gamma age is p_Holm = 0.050; with m/s, SOL_GM HighBeta age is 0.094.
+- 9 participants have no pelvis markers (heel speed used). CTL_72 is an outlier at 2 m/s, kept in.
+
 `Results/` holds only current outputs; everything older is in `attic/ResultsArchive/` (git-ignored, with MANIFEST.csv). Previous outputs are in `mat_data/_archive_before_20hz_2026-10/` and `attic/ResultsArchive/_archive_before_20hz_2026-10/` (and the older `_archive_before_junction_fix_2026-10/`, `_archive_before_correctness_round/`).
 
 ## Open

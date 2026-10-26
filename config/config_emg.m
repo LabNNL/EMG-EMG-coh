@@ -32,6 +32,12 @@ C.parameters_running.run_temporal_coherence_link = false; % If true, run i_tempo
 % Kinematics : main_kinematics_analysis.m
 C.parameters_running.run_kinematics_build = false;    % If true, run build_kinematics_for_coherence_cycles.m
 C.parameters_running.run_kinematics_analysis = false; % If true, run analyze_kinematics_for_coherence_cycles.m
+% Gait parameters (replace the two steps above): cycles from the C3D files,
+% participant tables, models and the speed sensitivity of coherence, figures
+C.parameters_running.run_gait_extract = false;    % gait_extract_cycles.m (reads every C3D, ~20 min, band-independent)
+C.parameters_running.run_gait_tables  = true;     % gait_participant_tables.m
+C.parameters_running.run_gait_stats   = true;     % gait_stats.m
+C.parameters_running.run_gait_figures = true;     % gait_figures.m
 
 %% ===================== PHYSIOLOGICAL CONSTANTS =====================
 
@@ -2027,6 +2033,64 @@ C.kinematics_coherence.markers.right_heel_candidates = ...
 % Optional, only used as a future hook for pelvis/reference displacement.
 C.kinematics_coherence.markers.reference_candidates = ...
     ["SACR","Sacrum","PELO","Pelvis","LASI","RASI"];
+
+%% gait parameters (gait_extract_cycles, gait_participant_tables, gait_stats, gait_figures)
+% Manipulation check (do the surfaces change gait?) and walking speed as a
+% covariate of coherence. See docs/gait_manipulation_check.md.
+
+C.gait = struct();
+
+C.gait.io.c3d_dir        = C.paths.data_dir;   % the C3D files stage a read
+C.gait.io.raw_cycles_dir = C.paths.raw_dir;    % stage a: which trials, and its cycle table
+C.gait.io.cycles_mat     = fullfile(C.paths.mat_dir, 'mat_gait_data', 'GAIT_CYCLES.mat');   % band-independent
+C.gait.io.final_paired_mat_band = C.f_final_signals.io.out_mat_band;   % stage f: cycles kept per pair, one file per band (what stage g read)
+C.gait.io.h_workspace_mat  = C.h_stats.io.workspace_mat;     % stage h: T_subj (coherence per participant x condition)
+C.gait.io.primary_table    = fullfile(C.h_stats.io.tables_dir, 'CONTINUOUS_AGE_LME_TABLE.csv');   % the primary models
+C.gait.io.metadata_csv   = fullfile(C.paths.metadata_dir, 'participants_metadata_EMG.csv');
+C.gait.io.out_dir        = fullfile(C.paths.band_results_dir, 'gait_parameters');
+C.gait.io.plot_dir       = fullfile(C.paths.band_plot_dir, 'gait_parameters');
+
+C.gait.markers.pelvis = ["LASI","RASI","LPSI","RPSI"];   % speed = horizontal velocity of their centroid
+C.gait.markers.left.heel  = C.a_extract_raw.markers.left.heel_candidates;
+C.gait.markers.left.toe   = C.a_extract_raw.markers.left.toe_candidates;
+C.gait.markers.right.heel = C.a_extract_raw.markers.right.heel_candidates;
+C.gait.markers.right.toe  = C.a_extract_raw.markers.right.toe_candidates;
+
+C.gait.params.marker_units = "mm";
+C.gait.params.g = 9.81;                         % m/s^2, dimensionless speed v / sqrt(g * L0)
+% A cycle is dropped (and counted in GAIT_CYCLE_QC.csv) when any of these fail
+C.gait.params.stride_time_range_s = [0.5 2.0];
+C.gait.params.speed_range_mps     = [0.2 2.5];
+C.gait.params.max_pelvis_heel_speed_diff = 0.15;   % relative difference of the two speed estimates
+C.gait.params.min_cycles_for_cv = 5;            % per participant x leg x condition, else CV = NaN
+% Participants left out of the gait tables and models (empty = everyone).
+% CTL_72 is a known outlier (2.0 m/s, stride 2.2 x leg length, reduced marker
+% set); docs/gait_manipulation_check.md reports the results without them.
+C.gait.params.exclude_subjects = strings(0);
+% Foot clearance needs a flat floor: analysed only in these conditions
+C.gait.params.mfc_conditions = "Flat";
+
+% Parameters analysed (participant x condition means), in table and figure order.
+% Mean step length is not listed: by construction it is half the stride length.
+C.gait.stats.parameters = ["speed_dimless", "speed_mps", "cadence_spm", "stride_length_norm", ...
+    "step_width_m", "stance_pct", "double_support_pct", ...
+    "cv_stride_time_pct", "cv_stride_length_pct", "cv_step_width_pct", "mfc_m"];
+C.gait.stats.main_figure_parameters = ["speed_dimless", "cadence_spm", "stride_length_norm", ...
+    "step_width_m", "double_support_pct", "cv_stride_time_pct"];
+C.gait.stats.fdr_method = "fdr";                % BH, across parameters per term and within post hoc families
+% Coherence sensitivity: speed measure split into between- and within-participant parts
+C.gait.stats.speed_covariates = ["speed_dimless", "speed_mps"];
+
+C.gait.plot.enable = true;
+C.gait.plot.dpi = 300;
+% Colour-blind safe. Conditions are ordered (Flat < Medium < High): one blue
+% hue light -> dark, plus a marker shape each, so identity is never colour alone.
+% Age groups (scatter plots only): Okabe-Ito, also with marker shapes.
+C.gait.plot.condition_colors = [0.55 0.75 0.88; 0.20 0.50 0.74; 0.03 0.22 0.42];
+C.gait.plot.condition_markers = {'o', 's', '^'};
+C.gait.plot.age_colors = [0.902 0.624 0.000; 0.337 0.706 0.914; 0.000 0.620 0.451; 0.800 0.475 0.655];
+C.gait.plot.age_markers = {'o', 's', 'd', '^'};
+C.gait.plot.width_cm = 18;   % two-column journal width
 
 end
 
