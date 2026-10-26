@@ -46,6 +46,7 @@ function h_main_effect_figures(T_subj, C, HC, CONTINUOUS_AGE_LME_TABLE)
 
     ageGrid = linspace(min(T_subj.AgeYears), max(T_subj.AgeYears), 200)';
     setName = string(C.analysis.band_set);
+    jit = RandStream('twister', 'Seed', 0);   % same jitter on every run
 
     figA = new_figure(numel(pairs), numel(dvs), HC);
     figG = new_figure(numel(pairs), numel(dvs), HC);
@@ -79,7 +80,7 @@ function h_main_effect_figures(T_subj, C, HC, CONTINUOUS_AGE_LME_TABLE)
             assert(abs(bAge - tbl.est_age_per_sd(r)) < 1e-8, 'Refit of %s %s does not match the table.', pairName, dv);
 
             % one value per participant: mean over the conditions they have
-            [G, subj] = findgroups(Tm.subject);
+            G = findgroups(Tm.subject);
             yS = splitapply(@(v) mean(v, 'omitnan'), Tm.(char(dv)), G);
             ageS = splitapply(@(v) v(1), Tm.AgeYears, G);
             grpS = string(splitapply(@(v) v(1), Tm.age_group, G));
@@ -97,7 +98,7 @@ function h_main_effect_figures(T_subj, C, HC, CONTINUOUS_AGE_LME_TABLE)
                 if ~any(sel), continue; end
                 hG(end+1) = scatter(axA, ageS(sel), yS(sel), 22, get_age_color(ageOrder(k), C), 'filled', ...
                     'MarkerFaceAlpha', 0.8, 'MarkerEdgeColor', 'none'); %#ok<AGROW>
-                lG(end+1) = ageOrder(k); %#ok<AGROW>
+                lG(end+1) = display_label(ageOrder(k), C); %#ok<AGROW>
             end
             if ip == 1 && id == 1
                 lgd = legend(axA, hG, lG, 'Orientation', 'horizontal', 'Box', 'off', 'FontSize', 9, 'AutoUpdate', 'off');
@@ -133,12 +134,12 @@ function h_main_effect_figures(T_subj, C, HC, CONTINUOUS_AGE_LME_TABLE)
                 v = yS(grpS == ageOrder(k));
                 if isempty(v), continue; end
                 col = get_age_color(ageOrder(k), C);
-                xj = k + 0.18 * (rand(size(v)) - 0.5);
+                xj = k + 0.18 * (rand(jit, size(v)) - 0.5);
                 scatter(axG, xj, v, 18, col, 'filled', 'MarkerFaceAlpha', 0.6, 'MarkerEdgeColor', 'none');
                 m = mean(v); ci = tinv(0.975, max(numel(v)-1, 1)) * std(v) / sqrt(numel(v));
                 errorbar(axG, k + 0.3, m, ci, 'o', 'Color', col * 0.7, 'MarkerFaceColor', col * 0.7, 'LineWidth', 1.5, 'CapSize', 6);
             end
-            tickLab = arrayfun(@(g) sprintf('%s\\newline%s', g, age_range_text(T_subj, g)), ageOrder, 'UniformOutput', false);
+            tickLab = arrayfun(@(g) sprintf('%s\\newline%s', display_label(g, C), age_range_text(T_subj, g)), ageOrder, 'UniformOutput', false);
             set(axG, 'XTick', 1:numel(ageOrder), 'XTickLabel', tickLab, 'TickLabelInterpreter', 'tex');
             xlim(axG, [0.5 numel(ageOrder) + 0.6]);
             title(axG, ttl, 'Interpreter', 'none'); ylabel(axG, sprintf('%s AUC_{norm} (POI)', band));
@@ -149,11 +150,10 @@ function h_main_effect_figures(T_subj, C, HC, CONTINUOUS_AGE_LME_TABLE)
             % ---------- 3. condition ----------
             hold(axC, 'on');
             conds = condOrder(ismember(condOrder, string(categories(Tm.condition))));
-            for s = 1:numel(subj)
-                Ts = Tm(Tm.subject == subj(s), :);
-                [tf, x] = ismember(string(Ts.condition), conds);
-                [x, o] = sort(x(tf)); y = Ts.(char(dv))(tf); y = y(o);
-                plot(axC, x, y, '-', 'Color', [0.6 0.6 0.6 0.25], 'LineWidth', 0.6);
+            for k = 1:numel(conds)
+                v = Tm.(char(dv))(string(Tm.condition) == conds(k));
+                xj = k + 0.18 * (rand(jit, size(v)) - 0.5);
+                scatter(axC, xj, v, 18, get_condition_color(conds(k), C), 'filled', 'MarkerFaceAlpha', 0.6, 'MarkerEdgeColor', 'none');
             end
             % one row per condition at the mean age (z = 0); the condition values are
             % taken from the data so they keep its (ordinal) categorical type
@@ -163,12 +163,12 @@ function h_main_effect_figures(T_subj, C, HC, CONTINUOUS_AGE_LME_TABLE)
             [mu, muCI] = predict(lme, newT, 'Conditional', false);
             for k = 1:numel(conds)
                 col = get_condition_color(conds(k), C);
-                errorbar(axC, k, mu(k), mu(k) - muCI(k,1), muCI(k,2) - mu(k), 'o', 'Color', col, ...
-                    'MarkerFaceColor', col, 'MarkerSize', 7, 'LineWidth', 2, 'CapSize', 8);
+                errorbar(axC, k + 0.3, mu(k), mu(k) - muCI(k,1), muCI(k,2) - mu(k), 'o', 'Color', col * 0.7, ...
+                    'MarkerFaceColor', col * 0.7, 'LineWidth', 1.5, 'CapSize', 6);
             end
-            plot(axC, 1:numel(conds), mu, '-', 'Color', [0.2 0.2 0.2], 'LineWidth', 1.2);
+            plot(axC, (1:numel(conds)) + 0.3, mu, '-', 'Color', [0.3 0.3 0.3], 'LineWidth', 1);
             set(axC, 'XTick', 1:numel(conds), 'XTickLabel', conds);
-            xlim(axC, [0.6 numel(conds) + 0.4]);
+            xlim(axC, [0.5 numel(conds) + 0.6]);
             title(axC, ttl, 'Interpreter', 'none'); ylabel(axC, sprintf('%s AUC_{norm} (POI)', band));
             text(axC, 0.98, 0.97, {sprintf('Condition: p_{Holm} = %s', fmt_p(pCond)), ...
                 sprintf('Age × condition: p_{Holm} = %s', fmt_p(pInt))}, ...
@@ -188,7 +188,7 @@ function h_main_effect_figures(T_subj, C, HC, CONTINUOUS_AGE_LME_TABLE)
     title(tlG, {sprintf('Age groups (display only; the test is continuous age) | band set %s', setName), ...
         'Dots: one per participant, mean over conditions. Markers: group mean with 95% CI', model}, 'FontSize', 10, 'Interpreter', 'none');
     title(tlC, {sprintf('Condition effect | band set %s', setName), ...
-        'Markers: model estimate at the mean age, with 95% CI. Grey lines: each participant across conditions', model}, 'FontSize', 10, 'Interpreter', 'none');
+        'Dots: one per participant and condition. Markers: model estimate at the mean age, with 95% CI', model}, 'FontSize', 10, 'Interpreter', 'none');
 
     save_fig(figA, fullfile(outDir, 'MAIN_EFFECT_AGE_CONTINUOUS.png'));
     save_fig(figG, fullfile(outDir, 'MAIN_EFFECT_AGE_GROUPS.png'));

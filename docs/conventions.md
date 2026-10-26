@@ -63,7 +63,7 @@ function [trial_id, run_id, note] = get_pair_cycle_run_ids(E1, E2, cycle_starts,
 
 Never hard-code a band name or a list of bands. Loop over `fieldnames(C.shared_wavelet.FreqBands)`, so that changing the bands is a config edit.
 
-Comments and output messages are in English.
+Comments and output messages are in English. Group codes stay French in the data and tables (`JeunesEnfants`, `Adultes`, `Femmes`, …). Wherever a code reaches a figure (legend, tick label, title), pass it through `display_label(name, C)`, which reads `C.plotting.labels`; add new labels there, not in plotting code.
 
 ## Results must not change by accident
 

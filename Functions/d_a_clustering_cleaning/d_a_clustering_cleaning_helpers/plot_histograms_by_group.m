@@ -62,7 +62,7 @@ function plot_histograms_by_group(T, featureVars, nbins, outDir, groupVar, group
                 'EdgeColor', thisColor);
 
             legendHandles(end+1) = h; %#ok<AGROW>
-            legendLabels{end+1} = prettify_group_label(thisGroup, groupVar); %#ok<AGROW>
+            legendLabels{end+1} = prettify_group_label(display_label(thisGroup, C), groupVar); %#ok<AGROW>
         end
 
         title(strrep(feat, '_', '\_'));

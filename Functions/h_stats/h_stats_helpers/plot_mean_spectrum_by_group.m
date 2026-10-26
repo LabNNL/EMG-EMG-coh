@@ -64,7 +64,7 @@ function [legendHandles, legendLabels] = plot_mean_spectrum_by_group(ax, T, grou
         end
 
         nSubjects = numel(unique(Tg.subject));
-        label = sprintf('%s (n=%d)', char(string(gName)), nSubjects);
+        label = sprintf('%s (n=%d)', get_pretty_group_label(gName, groupVar), nSubjects);
         h = plot(ax, x, mu, 'Color', col, 'LineWidth', 2.5, 'DisplayName', label);
 
         legendHandles(end+1) = h; %#ok<AGROW>

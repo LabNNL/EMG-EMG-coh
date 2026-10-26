@@ -66,7 +66,7 @@ function plot_final_spectra_comparison(Gpair, groupVals, groupField, pairName, o
         mean_swing = mean(curves_swing, 2, 'omitnan');
         sem_swing  = std(curves_swing, 0, 2, 'omitnan') ./ sqrt(sum(~isnan(curves_swing), 2));
 
-        prettyLabel = get_pretty_group_label(gv, groupField);
+        prettyLabel = get_pretty_group_label(gv, groupField, C);
         lab = sprintf('%s (n=%d)', prettyLabel, numel(Gsel));
 
         if strcmp(groupField, 'age_group')

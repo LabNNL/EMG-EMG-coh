@@ -52,7 +52,7 @@ function plot_hist_cycle_variable_by_group_colored(T, groupVar, groupOrder, colo
         x = x(~isnan(x));
 
         if isempty(x)
-            title(sprintf('%s (n=0)', g), 'Interpreter','none');
+            title(sprintf('%s (n=0)', get_pretty_group_label(g, groupVar)), 'Interpreter','none');
             ylim(yLim);
             grid on;
             continue;
@@ -68,7 +68,7 @@ function plot_hist_cycle_variable_by_group_colored(T, groupVar, groupOrder, colo
         ylim(yLim);
         xlabel(xLabelStr, 'Interpreter','none');
         ylabel('Count');
-        title(sprintf('%s (n=%d)', g, numel(x)), 'Interpreter','none');
+        title(sprintf('%s (n=%d)', get_pretty_group_label(g, groupVar), numel(x)), 'Interpreter','none');
         grid on;
     end
 

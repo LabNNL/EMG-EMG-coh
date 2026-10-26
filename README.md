@@ -44,12 +44,14 @@ Everything below is defined in [config/config_emg.m](config/config_emg.m), which
 
 **Participants**: 80 controls (`CTL_01` … `CTL_79`, `CTL_81`), split into four age groups through hard-coded lists in `C.participants.*`, exposed as the `C.groups` map (subject → group):
 
-| Group | n |
-|---|---|
-| `JeunesEnfants` | 15 |
-| `Enfants` | 24 |
-| `Adolescents` | 17 |
-| `Adultes` | 24 |
+| Group (code) | In figures | n |
+|---|---|---|
+| `JeunesEnfants` | Young children | 15 |
+| `Enfants` | Children | 24 |
+| `Adolescents` | Adolescents | 17 |
+| `Adultes` | Adults | 24 |
+
+The French codes are what the data, `.mat` files and tables contain. Figures show the English labels from `C.plotting.labels` (also `Femmes`/`Hommes` → Women/Men), via `display_label`.
 
 Continuous age, sex and anthropometrics come from [Metadata/participants_metadata_EMG.csv](Metadata/participants_metadata_EMG.csv) / `.xlsx`.
 
@@ -361,7 +363,7 @@ Runs once per input dataset: `FULL` (all bands of the set, e.g. 20–60 Hz) and 
   - in `Results/bands_<set>/h_coherence_stats_pair_phase_main/`:
     - `tables/`: row- and subject-level tables, descriptives, `CONTINUOUS_AGE_LME_TABLE__<TAG>.csv`, spectrum tables
     - `models/`: text reports of the models
-  - figures in `Results/bands_<set>/png_visualisation/h_coherence_stats_pair_phase_main/`: band triplets, continuous-age LMM plots, spectrum curves, and three main-effect summaries in `main_effects/` (`MAIN_EFFECT_AGE_CONTINUOUS.png`: participant means against age with the model's slope and 95% CI, dashed log(age) model; `MAIN_EFFECT_AGE_GROUPS.png`: the same data by age group, group means with 95% CI; `MAIN_EFFECT_CONDITION.png`: model estimate per condition at the mean age, with each participant's profile). The figures print the primary model's Holm-adjusted p-values and never fit a model of their own; age groups in boxplots are for display, and the age post hoc uses one value per participant.
+  - figures in `Results/bands_<set>/png_visualisation/h_coherence_stats_pair_phase_main/`: band triplets, continuous-age LMM plots, spectrum curves, and three main-effect summaries in `main_effects/` (`MAIN_EFFECT_AGE_CONTINUOUS.png`: participant means against age with the model's slope and 95% CI, dashed log(age) model; `MAIN_EFFECT_AGE_GROUPS.png`: the same data by age group, group means with 95% CI; `MAIN_EFFECT_CONDITION.png`: the same layout by condition, participant values with the model estimate at the mean age and 95% CI). The figures print the primary model's Holm-adjusted p-values and never fit a model of their own; age groups in boxplots are for display, and the age post hoc uses one value per participant.
   - tables, models and figures that a run did not rewrite are moved to `attic/ResultsArchive/<same path>/_stale_<time>/` (with a `MANIFEST.csv`), so `Results/` holds only what the last run wrote
   - workspaces in `mat_stats_data/bands_<set>/`
   - `TAG` encodes the source, scope, metric family and covariate, e.g. `equalized_poi_auc_nocyclecov`.

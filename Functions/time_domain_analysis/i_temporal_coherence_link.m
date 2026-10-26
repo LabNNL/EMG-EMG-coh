@@ -483,7 +483,7 @@ function i_temporal_coherence_link()
 
                 col = colorFcn(gname);
 
-                scatter(Tm.(char(pred))(idx), Tm.(char(dv))(idx), 52, 'filled', 'MarkerFaceColor', col, 'MarkerEdgeColor', col, 'DisplayName', gname);
+                scatter(Tm.(char(pred))(idx), Tm.(char(dv))(idx), 52, 'filled', 'MarkerFaceColor', col, 'MarkerEdgeColor', col, 'DisplayName', display_label(gname, C));
             end
 
             mdl = fitlm(Tm.(char(pred)), Tm.(char(dv)));

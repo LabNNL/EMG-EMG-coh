@@ -206,6 +206,15 @@ C.plotting.colors.High = [0.66 0.10 0.10];   % dark red
 
 C.plotting.age_order = ["JeunesEnfants", "Enfants", "Adolescents", "Adultes"];
 C.plotting.sex_order = ["Femmes", "Hommes"];
+
+% Labels shown in figures. The data and tables keep the French codes;
+% display_label() swaps them in legends, ticks and titles.
+C.plotting.labels.JeunesEnfants = "Young children";
+C.plotting.labels.Enfants       = "Children";
+C.plotting.labels.Adolescents   = "Adolescents";
+C.plotting.labels.Adultes       = "Adults";
+C.plotting.labels.Femmes        = "Women";
+C.plotting.labels.Hommes        = "Men";
 C.plotting.phase_order = ["Full", "Stance", "Swing"];
 C.plotting.condition_order = ["Flat", "Medium", "High"];
 

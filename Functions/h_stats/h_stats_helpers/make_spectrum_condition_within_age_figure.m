@@ -47,7 +47,7 @@ function make_spectrum_condition_within_age_figure(Tp, pairName, freqRef, C, HC,
 
         if isempty(Tag)
             axis(ax, 'off');
-            text(ax, 0.5, 0.5, sprintf('%s\nNo data', ag), 'Units', 'normalized', 'HorizontalAlignment', 'center', 'VerticalAlignment', 'middle', 'Interpreter', 'none');
+            text(ax, 0.5, 0.5, sprintf('%s\nNo data', display_label(ag, C)), 'Units', 'normalized', 'HorizontalAlignment', 'center', 'VerticalAlignment', 'middle', 'Interpreter', 'none');
             continue;
         end
 
@@ -62,7 +62,7 @@ function make_spectrum_condition_within_age_figure(Tp, pairName, freqRef, C, HC,
 
         xlabel(ax, 'Frequency (Hz)');
         ylabel(ax, get_spectrum_ylabel_from_source(HS));
-        title(ax, sprintf('%s | condition effect', ag), 'Interpreter', 'none');
+        title(ax, sprintf('%s | condition effect', display_label(ag, C)), 'Interpreter', 'none');
 
         grid(ax, 'on');
         xlim(ax, [HS.freq_min HS.freq_max]);

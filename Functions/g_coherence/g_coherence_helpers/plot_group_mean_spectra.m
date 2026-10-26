@@ -35,7 +35,7 @@ function plot_group_mean_spectra(Gpair, groupVals, groupField, pairName, outDir,
             thisColor = [0.3 0.3 0.3];
         end
 
-        plot(F, meanCurve, 'LineWidth', 1.8, 'Color', thisColor, 'DisplayName', sprintf('%s (n=%d)', get_pretty_group_label(gv, groupField), numel(Gsel)));
+        plot(F, meanCurve, 'LineWidth', 1.8, 'Color', thisColor, 'DisplayName', sprintf('%s (n=%d)', get_pretty_group_label(gv, groupField, C), numel(Gsel)));
     end
 
     xlim(freq_range);

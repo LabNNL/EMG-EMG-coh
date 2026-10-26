@@ -86,10 +86,10 @@ function make_cycle_triplet_figure(fig, T, pairName, groupVar, groupOrder, color
                 patch(ax, [x, fliplr(x)], [mu-sem, fliplr(mu+sem)], col, 'FaceAlpha', 0.20, 'EdgeColor', 'none', 'HandleVisibility', 'off');
             end
 
-            h = plot(ax, x, mu, 'LineWidth', 2, 'Color', col, 'DisplayName', sprintf('%s (n=%d)', gName, size(X,1)));
+            h = plot(ax, x, mu, 'LineWidth', 2, 'Color', col, 'DisplayName', sprintf('%s (n=%d)', display_label(gName, C), size(X,1)));
 
             legendHandles(end+1) = h; %#ok<AGROW>
-            legendLabels{end+1} = sprintf('%s (n=%d)', gName, size(X,1)); %#ok<AGROW>
+            legendLabels{end+1} = sprintf('%s (n=%d)', display_label(gName, C), size(X,1)); %#ok<AGROW>
 
             ymax = max(ymax, max(mu+sem, [], 'omitnan'));
             ymin = min(ymin, min(mu-sem, [], 'omitnan'));

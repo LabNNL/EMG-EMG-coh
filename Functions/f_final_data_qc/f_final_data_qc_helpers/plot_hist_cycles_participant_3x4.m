@@ -56,7 +56,7 @@ function plot_hist_cycles_participant_3x4(T, outDir, conditionOrder, ageOrder, c
 
             if isempty(x)
                 axis(ax, 'on');
-                title(ax, sprintf('%s | %s\nn=0', cond, age), 'Interpreter','none');
+                title(ax, sprintf('%s | %s\nn=0', cond, get_pretty_group_label(age, 'age_group')), 'Interpreter','none');
                 ylim(ax, yLim);
                 grid(ax,'on');
                 continue;
@@ -72,7 +72,7 @@ function plot_hist_cycles_participant_3x4(T, outDir, conditionOrder, ageOrder, c
             ylim(ax, yLim);
             xlabel(ax, xLabelStr);
             ylabel(ax, 'Participants');
-            title(ax, sprintf('%s | %s\nn=%d', cond, age, numel(x)), 'Interpreter','none');
+            title(ax, sprintf('%s | %s\nn=%d', cond, get_pretty_group_label(age, 'age_group'), numel(x)), 'Interpreter','none');
             grid(ax,'on');
             box(ax,'on');
         end

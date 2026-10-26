@@ -173,7 +173,7 @@ function make_band_triplet_figure(T, pairName, metricFamily, plotMode, outFile, 
     sgtitle({mainTitle, phaseTxt}, 'Interpreter', 'none');
 
     if ~isempty(legendHandlesMaster)
-        lgd = legend(legendHandlesMaster, legendLabelsMaster, 'Orientation', 'horizontal', 'Interpreter', 'none');
+        lgd = legend(legendHandlesMaster, cellstr(display_label(legendLabelsMaster, C)), 'Orientation', 'horizontal', 'Interpreter', 'none');
 
         % Remove the ugly big box
         lgd.Box = 'off';
@@ -251,6 +251,7 @@ function [groupLevels, legendHandles, legendLabels] = plot_simple_boxpanel(ax, T
         ymax = 1;
     end
 
+    ax.XTickLabel = cellstr(display_label(ax.XTickLabel, C));
     ylim(ax, [0 1.20*ymax]);
     xlabel(ax, xLabel);
     ylabel(ax, dv, 'Interpreter', 'none');
@@ -310,7 +311,7 @@ function [offsets, mainLevels, subLevels, legendHandles, legendLabels] = plot_gr
     end
 
     xlim(ax, [0.5 numel(mainLevels)+0.5]);
-    set(ax, 'XTick', 1:numel(mainLevels), 'XTickLabel', mainLevels);
+    set(ax, 'XTick', 1:numel(mainLevels), 'XTickLabel', cellstr(display_label(mainLevels, C)));
     xlabel(ax, mainGroupVar, 'Interpreter', 'none');
     ylabel(ax, dv, 'Interpreter', 'none');
     ylim(ax, [0 1.25*ymax]);
