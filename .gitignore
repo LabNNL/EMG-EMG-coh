@@ -18,3 +18,5 @@ attic/ResultsArchive/
 
 # Participant data and channel mapping: not public
 Metadata/*
+
+attic/*

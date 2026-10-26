@@ -444,6 +444,13 @@ Old steps, replaced and switched off:
 
 ---
 
+## Separate analyses (`analysis/`)
+
+Each folder has its own scripts and `REPORT.md`; outputs go to its `out/` (git-ignored). They read the pipeline's outputs and change nothing in them.
+
+- [analysis/pooled_coherence/](analysis/pooled_coherence/REPORT.md): pooled coherence per age group × surface × pair (Amjad et al. 1997), with 95% confidence limits, surrogate thresholds, age-group difference tests and a homogeneity test. It reuses stage g's functions; `config_emg("alpha_beta_gamma")` gives it the 8–60 Hz set's settings.
+- [analysis/delsys_audit_check/](analysis/delsys_audit_check/REPORT.md): which Delsys bandwidth mode was used, and whether 8–20 Hz EMG is muscle activity or movement artifact.
+
 ## Standalone scripts
 
 - [scripts/tour_one_pair.m](scripts/tour_one_pair.m)

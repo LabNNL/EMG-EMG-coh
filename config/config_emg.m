@@ -1,4 +1,8 @@
-function C = config_emg()
+function C = config_emg(bandSet)
+% C = config_emg()          settings of the band set chosen below
+% C = config_emg(bandSet)   the same for another band set, e.g. "alpha_beta_gamma",
+%                           without editing this file (used by analyses that
+%                           read several sets, e.g. analysis/pooled_coherence)
 
 %% ===================== FREQUENCY BAND SET =====================
 % Which frequency bands stages f, g and h analyse. Each set has its own output
@@ -9,6 +13,9 @@ function C = config_emg()
 %   "beta_gamma"       Beta 13-30, Gamma 31-60 Hz
 %   "alpha_beta_gamma" Alpha 8-12, Beta 13-30, Gamma 31-60 Hz (the bands used before 2026-10)
 C.analysis.band_set = "highbeta_gamma";
+if nargin >= 1 && strlength(string(bandSet)) > 0
+    C.analysis.band_set = string(bandSet);
+end
 
 %% ===================== PIPELINE TOGGLING PARAMETERS =====================
 
