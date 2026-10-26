@@ -6,11 +6,16 @@ files. Regenerate any of it with:
 
 ```matlab
 startup
-audit_c3d_acquisition          % ~240 files, one per participant x condition
+audit_c3d_acquisition          % 240 files, one per participant x condition (~1 min)
 ```
 
 which writes `Results/acquisition_audit/` and two figures under
 `Results/png_visualisation/acquisition_audit/`.
+
+- The spectra use the same 240 files, restricted to the analysed muscles (TAprox, TAdist, SOL, GM, both legs). The channels are found with stage a's mapping (`Metadata/Association.m`).
+- `'Muscles', "all"` gives every EMG channel instead.
+- The figure shows one median spectrum per muscle plus the pooled one.
+- Last run: 2026-10-26, 1,850 channel-spectra.
 
 Statements below are grouped by how firm they are. The distinction matters:
 some of this is written in the files, some is measured from the signals, and
@@ -84,10 +89,15 @@ those channels.
 
 **Sensor bandwidth: probably 10–850 Hz rather than 20–450 Hz.**
 
-The mean EMG spectrum (640 channel-spectra) peaks around 15–18 Hz and is only
-about 4 dB below that peak at 8 Hz. A 20 Hz hardware high-pass would put 8 Hz
-far further down — more than an octave below the corner. Substantial content
-at 8–15 Hz therefore argues for the 10 Hz option.
+The median spectrum of the analysed muscles is pooled over TAprox, TAdist, SOL and GM, both legs: 1,850 channel-spectra from 240 files.
+- It peaks at 19 Hz.
+- It is only 5.4 dB below that peak at 8 Hz, 3.7 dB at 10 Hz and 2.6 dB at 12 Hz.
+
+A 20 Hz hardware high-pass would put 8 Hz far further down, since 8 Hz is more than an octave below the corner. Substantial content at 8–15 Hz therefore argues for the 10 Hz option.
+
+**The four muscles agree** on this low end, with one difference: GM sits about 3 dB lower than the others below 20 Hz. Between the two analysis bands, Gamma is within 0.5–0.8 dB of HighBeta for TAprox, TAdist and GM, and 2.4 dB below it for SOL (medians).
+
+An earlier run over all 16 EMG channels (640 channel-spectra from 40 files) gave the same picture: a peak at 15–18 Hz, about 4 dB below it at 8 Hz.
 
 This is an argument, not a measurement, and it has a real weakness: the
 high-frequency end of the same spectrum steepens around 400–500 Hz, which
@@ -104,7 +114,7 @@ analysis starts at 20 Hz (see "Why the analysis starts at 20 Hz" below).
 **Auxiliary channel rate: 74 Hz.** This one is solid. The mean EMG spectrum
 carries a comb of narrow lines at exact multiples of **74.22 Hz** — measured
 at 4x, 5x, 6x, 7x, 8x, 9x, 10x, 12x and 13x (296, 371, 444, 519, 593, 666,
-741, 889 and 963 Hz), spacings 73.7-74.2 Hz. That is the sensor streaming its
+741, 889 and 963 Hz), spacings 73.7-74.2 Hz. The run restricted to the analysed muscles finds the same 74.22 Hz spacing, at 4x to 10x. That is the sensor streaming its
 auxiliary channels at a lower rate than the EMG and leaking into the EMG
 signal. 74 Hz is exactly the figure Delsys mode strings quote for skin check
 and accelerometer, so the mode in use has a 74 Hz auxiliary stream.
@@ -204,7 +214,7 @@ pipeline's band-pass after `filtfilt`:
 The sensor filter did not delete 8 Hz either. The audit spectra are computed
 on the raw `.c3d` signals — after the Delsys filter, before the pipeline's —
 and there 8 Hz is only about 4–6 dB below the strongest frequencies, against a
-numerical floor about 58 dB down. A deleted band would sit at that floor.
+numerical floor about 50 dB down. A deleted band would sit at that floor.
 
 #### Why reducing a band does not change its coherence
 

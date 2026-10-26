@@ -11,7 +11,12 @@ function T = audit_c3d_acquisition(varargin)
 %   'Root'          data root (default C.paths.data_dir)
 %   'OutDir'        tables   (default Results/acquisition_audit)
 %   'PlotDir'       figures  (default Results/png_visualisation/acquisition_audit)
-%   'SpectrumFiles' files used for the spectra (default 40, 0 disables)
+%   'SpectrumFiles' files used for the spectra (default Inf = every selected
+%                   file, 0 disables)
+%   'Muscles'       channels used for the spectra: "analysed" (default: the
+%                   muscles of C.h_stats.analysis.pairs_to_analyze, both legs,
+%                   found with stage a's channel mapping), "all" (every
+%                   Sensor_*_EMG* channel), or a list such as ["EMG_SOL","EMG_GM"]
 %   'Signals'       load signal data for amplitude stats (default true)
 %
 % Nothing in this project records which EMG hardware produced the data, so
@@ -61,7 +66,7 @@ T = vertcat(rows{ok});
 
 spec = struct('ok', false);
 if opt.SpectrumFiles > 0
-    spec = ac_spectra(files(1:min(opt.SpectrumFiles, numel(files))));
+    spec = ac_spectra(files(1:min(opt.SpectrumFiles, numel(files))), ac_muscles(opt.Muscles, C), C);
 end
 
 txt = ac_summary(T, spec, numel(files) - sum(ok), C);
@@ -234,14 +239,52 @@ end
 % Spectra
 % ======================================================================
 
-function S = ac_spectra(files)
+function muscles = ac_muscles(m, C)
+% Muscle names (as in Association.m, e.g. "EMG_SOL"), or "all".
+m = string(m);
+if isscalar(m) && m == "all"
+    muscles = "all";
+elseif isscalar(m) && m == "analysed"
+    parts = split(string(C.h_stats.analysis.pairs_to_analyze(:)), "_");
+    parts = parts';   % pair by pair: TAprox, TAdist, SOL, GM
+    muscles = unique("EMG_" + parts(:), 'stable')';
+else
+    muscles = m(:)';
+end
+end
+
+function [chans, labels] = ac_channels(an, f, muscles, C)
+% EMG channels of the requested muscles in one file, both legs, through
+% stage a's channel mapping (Metadata/Association.m); labels = muscle names.
+fn = fieldnames(an);
+if isscalar(muscles) && muscles == "all"
+    chans = fn(~cellfun(@isempty, regexp(fn, '^Sensor_\d+_EMG\d+$', 'once')));
+    labels = repmat("all", numel(chans), 1);
+    return
+end
+chans = {}; labels = strings(0, 1);
+[~, base, ext] = fileparts(f);
+tok = regexp([base ext], C.a_extract_raw.input.filename_regex, 'names', 'once');
+if isempty(tok), return; end
+map = resolve_emg_channel_mapping(an, C, tok.subjID, tok.cond, tok.ess, {});
+for leg = ["left" "right"]
+    for m = muscles
+        if isfield(map.(leg), m) && isfield(an, map.(leg).(m))
+            chans{end+1, 1} = map.(leg).(m); %#ok<AGROW>
+            labels(end+1, 1) = m; %#ok<AGROW>
+        end
+    end
+end
+end
+
+function S = ac_spectra(files, muscles, C)
 S = struct('ok', false);
 nfft = 4096;
 % Collect every channel-spectrum and take the MEDIAN across them. A linear
 % mean is dominated by the few trials with the most low-frequency movement
 % artifact, which made the reported levels swing by more than 10 dB between
 % samples. The median is stable.
-store = {}; fr = []; nSeg = 0; fs = NaN;
+store = {}; lab = strings(0, 1); fr = []; nSeg = 0; fs = NaN;
 
 for i = 1:numel(files)
     try
@@ -249,17 +292,18 @@ for i = 1:numel(files)
         c   = onCleanup(@() btkDeleteAcquisition(acq));
         fs  = btkGetAnalogFrequency(acq);
         an  = btkGetAnalogs(acq);
-        fn  = fieldnames(an);
-        idx = find(~cellfun(@isempty, regexp(fn, '^Sensor_\d+_EMG\d+$', 'once')));
-        for k = 1:numel(idx)
-            x = double(an.(fn{idx(k)}));
+        [chans, labels] = ac_channels(an, files{i}, muscles, C);
+        for k = 1:numel(chans)
+            x = double(an.(chans{k}));
             if numel(x) < nfft, continue; end
             x = x - mean(x);
             [pxx, fr] = pwelch(x, hann(nfft), nfft/2, nfft, fs);
             store{end+1, 1} = pxx; %#ok<AGROW>
+            lab(end+1, 1) = labels(k); %#ok<AGROW>
             nSeg = nSeg + 1;
         end
         clear c
+        if mod(i, 50) == 0, fprintf('  spectra: %d/%d files\n', i, numel(files)); end
     catch ME
         warning('Spectrum skipped for %s: %s', files{i}, ME.message);
     end
@@ -272,6 +316,14 @@ if nSeg == 0
 end
 
 M = cell2mat(store');
+% one median spectrum per muscle, on the same scale as the pooled one
+um = unique(lab, 'stable');
+byMuscle = struct('name', cellstr(um), 'p', [], 'n', []);
+ref = max(10 * log10(median(M, 2) + eps));
+for k = 1:numel(um)
+    byMuscle(k).p = 10 * log10(median(M(:, lab == um(k)), 2) + eps) - ref;
+    byMuscle(k).n = sum(lab == um(k));
+end
 pMed  = 10 * log10(median(M, 2) + eps);
 pMean = 10 * log10(mean(M, 2) + eps);
 pMed  = pMed  - max(pMed);
@@ -334,7 +386,8 @@ end
 S = struct('ok', true, 'f', fr, 'p', p, 'fs', fs, 'nSeg', nSeg, ...
     'nFiles', numel(files), 'peakHz', peakHz, 'cornerHz', cornerHz, ...
     'cutHz', cutHz, 'floorDb', floorDb, 'nfft', nfft, 'floorThr', floorThr, ...
-    'combHz', combHz, 'combLines', combLines, 'pMean', pMean);
+    'combHz', combHz, 'combLines', combLines, 'pMean', pMean, ...
+    'muscles', strjoin(muscles, ", "), 'byMuscle', byMuscle);
 end
 
 % ======================================================================
@@ -357,7 +410,15 @@ for i = 1:numel(names)
         sprintf('%s (%g-%g Hz)', names{i}, b(1), b(2)));
 end
 
-plot(ax, S.f, S.p, 'k-', 'LineWidth', 1.4, 'DisplayName', 'mean EMG spectrum');
+if numel(S.byMuscle) > 1
+    cm = get(groot, 'defaultAxesColorOrder');   % (lines() is shadowed by a variable below)
+    cm = cm(mod(0:numel(S.byMuscle)-1, size(cm, 1)) + 1, :);
+    for k = 1:numel(S.byMuscle)
+        plot(ax, S.f, S.byMuscle(k).p, '-', 'Color', [cm(k, :) 0.7], 'LineWidth', 0.9, ...
+            'DisplayName', sprintf('%s (n = %d)', erase(S.byMuscle(k).name, "EMG_"), S.byMuscle(k).n));
+    end
+end
+plot(ax, S.f, S.p, 'k-', 'LineWidth', 1.6, 'DisplayName', 'median EMG spectrum, all channels');
 
 if ~isnan(S.cornerHz)
     xline(ax, S.cornerHz, 'r--', ...
@@ -385,10 +446,10 @@ xlim(ax, [2 S.fs/2]); ylim(ax, yl);
 grid(ax, 'on'); box(ax, 'on');
 xlabel(ax, 'Frequency (Hz)');
 ylabel(ax, 'Power (dB relative to peak)');
-title(ax, {'Mean raw EMG spectrum against the analysis bands', ...
-    sprintf('%d channel-spectra from %d files', S.nSeg, S.nFiles), ...
+title(ax, {'Median raw EMG spectrum against the analysis bands', ...
+    sprintf('%d channel-spectra from %d files; muscles: %s', S.nSeg, S.nFiles, erase(S.muscles, "EMG_")), ...
     ac_band_power_line(S, C)}, ...
-    'FontSize', 11);
+    'FontSize', 11, 'Interpreter', 'none');
 legend(ax, 'Location', 'southwest');
 
 out = fullfile(plotDir, 'EMG_SPECTRUM_BANDS.png');
@@ -514,6 +575,7 @@ if S.ok
     L(end+1) = "--- SPECTRUM ---";
     L(end+1) = sprintf("%d channel-spectra from %d files, %.3f Hz resolution", ...
         S.nSeg, S.nFiles, S.f(2) - S.f(1));
+    L(end+1) = sprintf("muscles                   : %s (both legs)", S.muscles);
     L(end+1) = sprintf("peak of mean spectrum     : %.1f Hz", S.peakHz);
     L(end+1) = sprintf("reaches -3 dB of peak at  : %.1f Hz  (descriptive, see note)", S.cornerHz);
     for v = [8 10 12]
@@ -538,6 +600,14 @@ if S.ok
     for i = 1:numel(bn)
         L(end+1) = sprintf("   %-7s %8.2f %8.2f", bn(i), bMed(i), bMean(i)); %#ok<AGROW>
     end
+    if numel(S.byMuscle) > 1
+        L(end+1) = "per muscle (median, dB relative to that muscle's strongest band):";
+        for k = 1:numel(S.byMuscle)
+            [~, bk] = ac_band_powers(S.f, S.byMuscle(k).p, C);
+            L(end+1) = sprintf("   %-11s %s   (n = %d)", erase(S.byMuscle(k).name, "EMG_"), ...
+                strjoin(compose('%s %6.2f', bn, bk), "  "), S.byMuscle(k).n); %#ok<AGROW>
+        end
+    end
     [gap, ig] = max(abs(bMed - bMean));
     L(end+1) = sprintf([ ...
         'Two estimators because they disagree, and the disagreement is the point. The ' ...
@@ -551,7 +621,7 @@ if S.ok
         'Which band looks weakest depends on the estimator, so do not rank them from ' ...
         'this alone - judge a band from the coherence results themselves.']);
     L(end+1) = sprintf([ ...
-        'At 10 Hz the mean spectrum is %.1f dB below its peak. A 20 Hz hardware ' ...
+        'At 10 Hz the median spectrum is %.1f dB below its peak. A 20 Hz hardware ' ...
         'high-pass would put 8-12 Hz considerably further down than that, so these ' ...
         'recordings look more consistent with a 10-850 Hz sensor mode than a 20-450 Hz ' ...
         'one. Treat that as an argument, not a measurement: the figure moves by several ' ...
@@ -563,7 +633,7 @@ if S.ok
             '100 Hz. That is the rate at which the sensor streams its auxiliary channels ' ...
             'leaking into the EMG, and it matches the "74 Hz" figure that Delsys mode ' ...
             'strings quote for skin check and accelerometer. The lines sit far above the ' ...
-            '8-60 Hz analysis band, so they do not affect the coherence results.'], S.combHz);
+            '%g-%g Hz analysis bands, so they do not affect the coherence results.'], S.combHz, ac_band_range(C));
         if max(S.combLines) > 0.45 * S.fs
             L(end+1) = sprintf([ ...
                 'One of those lines falls near %.0f Hz, close to the Nyquist of the ' ...
@@ -595,6 +665,13 @@ for i = 1:numel(names)
     pw(i) = mean(lin(m));
 end
 reldb = 10 * log10(pw / max(pw));
+end
+
+function r = ac_band_range(C)
+% Lowest and highest frequency of the analysis bands of the current band set.
+b = struct2cell(C.shared_wavelet.FreqBands);
+b = vertcat(b{:});
+r = [min(b(:, 1)) max(b(:, 2))];
 end
 
 function s = ac_band_power_line(S, C)
@@ -664,7 +741,8 @@ opt.N = 30;
 opt.Root = '';
 opt.OutDir = '';
 opt.PlotDir = '';
-opt.SpectrumFiles = 40;
+opt.SpectrumFiles = Inf;
+opt.Muscles = "analysed";
 opt.Signals = true;
 for i = 1:2:numel(args)
     name = validatestring(args{i}, fieldnames(opt), mfilename);
