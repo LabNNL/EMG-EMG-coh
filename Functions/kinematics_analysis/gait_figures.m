@@ -38,12 +38,19 @@ function gait_figures()
         sfx = sets{k,1}; params = sets{k,2};
         mainName = "FIG_GAIT_MAIN" + sfx;
         if sfx ~= "", mainName = "FIG_GAIT" + replace(sfx, "_ALL", "_SUPP_ALL"); end   % FIG_GAIT_SUPP_ALL, FIG_GAIT_SUPP_OTHER
-        save_figure(parameter_grid(T, params, R.CONT, C, rng), fullfile(G.io.plot_dir, mainName), G.plot.dpi);
-        save_figure(surface_grid(T, params(params ~= "mfc_m"), R.CONT, R.POSTHOC, C, rng), ...
-            fullfile(G.io.plot_dir, "FIG_GAIT_SURFACE" + sfx), G.plot.dpi);
-        save_figure(age_grid(T, params, R, C), fullfile(G.io.plot_dir, "FIG_GAIT_AGE" + sfx), G.plot.dpi);
-        save_figure(age_group_grid(T, params, R.CONT, C, rng), ...
-            fullfile(G.io.plot_dir, "FIG_GAIT_AGE_GROUPS" + sfx), G.plot.dpi);
+        out = @(name) fullfile(G.io.plot_dir, name);
+        save_figure(age_grid(T, params, R, C), out("FIG_GAIT_AGE" + sfx), G.plot.dpi);
+        % the same layouts with the continuous-age model and with the age-group model
+        for model = ["continuous", "categorical"]
+            tag = "";
+            if model == "categorical", tag = "_CATEGORICAL"; end
+            save_figure(parameter_grid(T, params, R, model, C, rng), out(mainName + tag), G.plot.dpi);
+            save_figure(surface_grid(T, params(params ~= "mfc_m"), R, model, C, rng), ...
+                out("FIG_GAIT_SURFACE" + sfx + tag), G.plot.dpi);
+            name = "FIG_GAIT_AGE_GROUPS" + sfx;
+            if model == "categorical", name = "FIG_GAIT_AGE" + sfx + tag; end
+            save_figure(age_group_grid(T, params, R, model, C, rng), out(name), G.plot.dpi);
+        end
     end
 
     fig = speed_age_figure(T, R, C);
@@ -55,7 +62,7 @@ end
 
 % ---------------------------------------------------------------------------
 
-function fig = parameter_grid(T, params, CONT, C, rng)
+function fig = parameter_grid(T, params, R, model, C, rng)
 % Age group x surface: participants, and mean +/- SD per cell.
     P = C.gait.plot;
     ages = string(C.plotting.age_order);
@@ -85,27 +92,36 @@ function fig = parameter_grid(T, params, CONT, C, rng)
         xlim(ax, [0.5 numel(ages) + 0.5]);
         ylabel(ax, parameter_label(p), 'FontSize', 8);
         grid(ax, 'on'); ax.GridAlpha = 0.08; ax.XGrid = 'off';
-        title(ax, p_lines(CONT, p), 'FontSize', 7, 'FontWeight', 'normal', 'Color', [0.25 0.25 0.25]);
+        title(ax, p_lines(R, model, p), 'FontSize', 7, 'FontWeight', 'normal', 'Color', [0.25 0.25 0.25]);
     end
     lgd = legend(hLeg(isgraphics(hLeg)), cellstr(display_label(conds(isgraphics(hLeg)), C)), ...
         'Orientation', 'horizontal', 'Box', 'off', 'FontSize', 8);
     lgd.Layout.Tile = 'south';
 end
 
-function s = p_lines(CONT, p)
-% Condition, age and interaction p (FDR) of the continuous-age model.
-    R = CONT(CONT.parameter == p, :);
-    lab = containers.Map({'condition', 'AgeYears_z', 'AgeYears_z:condition'}, {'Surface', 'Age', 'Age × surface'});
+function s = p_lines(R, model, p)
+% Surface, age and interaction p (FDR) of the continuous-age or age-group model.
+    [tbl, terms] = model_terms(R, model);
+    lab = ["Surface", "Age", "Age × surface"];
     s = {};
-    for t = ["condition", "AgeYears_z", "AgeYears_z:condition"]
-        k = find(R.term == t, 1);
-        if ~isempty(k)
-            s{end+1} = sprintf('%s %s', lab(char(t)), fmt_p(R.p_fdr(k))); %#ok<AGROW>
+    for i = 1:3
+        q = term_p(tbl, p, terms(i));
+        if ~isnan(q)
+            s{end+1} = sprintf('%s %s', lab(i), fmt_p(q)); %#ok<AGROW>
         end
     end
 end
 
-function fig = surface_grid(T, params, CONT, POSTHOC, C, rng)
+function [tbl, terms] = model_terms(R, model)
+% The results table and the surface / age / interaction term names of a model.
+    if model == "categorical"
+        tbl = R.CAT; terms = ["condition", "age_group", "age_group:condition"];
+    else
+        tbl = R.CONT; terms = ["condition", "AgeYears_z", "AgeYears_z:condition"];
+    end
+end
+
+function fig = surface_grid(T, params, R, model, C, rng)
 % Surface only: one dot per participant and surface, mean +/- 95% CI, and
 % brackets for the post hoc surface contrasts over all ages that pass FDR.
     P = C.gait.plot;
@@ -125,17 +141,18 @@ function fig = surface_grid(T, params, CONT, POSTHOC, C, rng)
                 'MarkerFaceColor', col * 0.8, 'MarkerEdgeColor', 'w', 'MarkerSize', 7, 'LineWidth', 1.4, 'CapSize', 4);
             top = max([top; v]);
         end
-        ph = POSTHOC(POSTHOC.parameter == p & POSTHOC.family == "condition_all_ages", :);
+        ph = R.POSTHOC(R.POSTHOC.parameter == p & R.POSTHOC.family == "condition_all_ages", :);
         add_brackets(ax, ph, conds, top);
         set(ax, 'XTick', 1:numel(conds), 'XTickLabel', cellstr(display_label(conds, C)), 'FontSize', 8, ...
             'TickDir', 'out', 'Box', 'off');
         xlim(ax, [0.5 numel(conds) + 0.6]);
         ylabel(ax, parameter_label(p), 'FontSize', 8);
         grid(ax, 'on'); ax.GridAlpha = 0.08; ax.XGrid = 'off';
-        title(ax, sprintf('Surface %s', fmt_p(term_p(CONT, p, "condition"))), 'FontSize', 7, ...
+        [tbl, terms] = model_terms(R, model);
+        title(ax, sprintf('Surface %s', fmt_p(term_p(tbl, p, terms(1)))), 'FontSize', 7, ...
             'FontWeight', 'normal', 'Color', [0.25 0.25 0.25]);
     end
-    title(tl, {'Effect of the surface (all ages pooled)', ...
+    title(tl, {sprintf('Effect of the surface (all ages pooled; p from the %s-age model)', model), ...
         'Dots: participants. Markers: mean \pm 95% CI. Brackets: model contrasts, FDR (* <0.05, ** <0.01, *** <0.001)'}, 'FontSize', 8);
 end
 
@@ -171,8 +188,10 @@ function fig = age_grid(T, params, R, C)
         'Dots: participant means over surfaces. Line: model age slope with 95% CI'}, 'FontSize', 8);
 end
 
-function fig = age_group_grid(T, params, CONT, C, rng)
-% The same participant means by age group (display; the test is continuous age).
+function fig = age_group_grid(T, params, R, model, C, rng)
+% Participant means by age group. With the continuous model the groups are
+% for display and p is the continuous age test; with the categorical model p
+% is the age-group test, with brackets for the age-group contrasts (FDR).
     P = C.gait.plot;
     ages = string(C.plotting.age_order);
     [fig, tl] = new_grid(numel(params), P);
@@ -184,6 +203,7 @@ function fig = age_group_grid(T, params, CONT, C, rng)
         p = params(ip);
         ax = nexttile(tl); hold(ax, 'on');
         [~, v, grp] = participant_means(T, p);
+        top = max(v);
         for ia = 1:numel(ages)
             x = v(grp == ages(ia) & isfinite(v));
             col = get_age_color(ages(ia), C);
@@ -197,11 +217,23 @@ function fig = age_group_grid(T, params, CONT, C, rng)
         xlim(ax, [0.5 numel(ages) + 0.6]);
         ylabel(ax, parameter_label(p), 'FontSize', 8);
         grid(ax, 'on'); ax.GridAlpha = 0.08; ax.XGrid = 'off';
-        title(ax, sprintf('Age (continuous) %s', fmt_p(term_p(CONT, p, "AgeYears_z"))), 'FontSize', 7, ...
-            'FontWeight', 'normal', 'Color', [0.25 0.25 0.25]);
+        [tbl, terms] = model_terms(R, model);
+        if model == "categorical"
+            add_brackets(ax, R.POSTHOC(R.POSTHOC.parameter == p & R.POSTHOC.family == "age_all_conditions", :), ages, top);
+            ttl = sprintf('Age group %s', fmt_p(term_p(tbl, p, terms(2))));
+        else
+            ttl = sprintf('Age (continuous) %s', fmt_p(term_p(tbl, p, terms(2))));
+        end
+        title(ax, ttl, 'FontSize', 7, 'FontWeight', 'normal', 'Color', [0.25 0.25 0.25]);
     end
-    title(tl, {'Age groups (display only; the test is continuous age)', ...
-        'Dots: participant means over surfaces. Markers: group mean \pm 95% CI'}, 'FontSize', 8);
+    if model == "categorical"
+        head = {'Effect of age group (surfaces pooled; age-group model)', ...
+            'Dots: participant means over surfaces. Markers: group mean \pm 95% CI. Brackets: model contrasts, FDR (* <0.05, ** <0.01, *** <0.001)'};
+    else
+        head = {'Age groups (display only; the test is continuous age)', ...
+            'Dots: participant means over surfaces. Markers: group mean \pm 95% CI'};
+    end
+    title(tl, head, 'FontSize', 8);
 end
 
 function [age, v, grp] = participant_means(T, p)
@@ -226,13 +258,16 @@ function [y, lo, hi] = model_age_line(R, p, years)
     lo = y - t * se; hi = y + t * se;
 end
 
-function add_brackets(ax, ph, conds, top)
-% Brackets for the contrasts with p_fdr < 0.05, stacked above the data.
+function add_brackets(ax, ph, levels, top)
+% Brackets for the contrasts with p_fdr < 0.05, stacked above the data;
+% levels are the x-axis categories in order (at x = 1, 2, ...).
     ph = ph(ph.p_fdr < 0.05, :);
     if isempty(ph), return; end
-    x1 = arrayfun(@(c) find(conds == c), ph.level_1); x2 = arrayfun(@(c) find(conds == c), ph.level_2);
+    x1 = arrayfun(@(c) find(levels == c), ph.level_1); x2 = arrayfun(@(c) find(levels == c), ph.level_2);
     [~, o] = sort(abs(x2 - x1));   % short brackets low, long ones on top
-    yl = ylim(ax); step = 0.12 * diff(yl);
+    % the axis grows with every bracket; size the step on the final height so
+    % the stars never reach the next bracket
+    yl = ylim(ax); step = 0.11 * diff(yl) / max(1 - 0.11 * height(ph), 0.3);
     y = top + 0.4 * step;
     for k = o'
         plot(ax, [x1(k) x1(k) x2(k) x2(k)], [y - 0.2*step, y, y, y - 0.2*step], 'k-', 'LineWidth', 0.8);

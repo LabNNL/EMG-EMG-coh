@@ -426,6 +426,7 @@ One run of `main_kinematics_analysis.m` makes every table and figure in about 2 
     - `FIG_GAIT_AGE`: continuous age, with the model line;
     - `FIG_GAIT_AGE_GROUPS`: by age group.
   - Each layout is made for the 6 main parameters, for all 11 (`_ALL`; for the first layout `FIG_GAIT_SUPP_ALL`) and for the supplementary parameters (`_SUPP_OTHER`; for the first layout `FIG_GAIT_SUPP_OTHER`).
+  - `_CATEGORICAL` versions of the age group × surface, surface and age figures take their p-values and brackets from the age-group model instead of continuous age (`FIG_GAIT_AGE_CATEGORICAL`: age-group contrasts, FDR).
   - Also `FIG_SPEED_AGE` and `FIG_COHERENCE_SPEED_FOREST`.
   - PNG (300 dpi) and PDF.
   - Written to `Results/bands_<set>/png_visualisation/gait_parameters/`.

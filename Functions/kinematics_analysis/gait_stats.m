@@ -164,7 +164,8 @@ end
 
 function PH = posthoc_contrasts(mdl, Tm, p, HC)
 % Differences of model-estimated cell means: condition pairs over all ages and
-% within each age group, age-group pairs within each condition.
+% within each age group; age-group pairs over all surfaces and within each
+% surface.
 % Cohen's d = difference / sqrt(subject variance + residual variance).
     ages = categories(Tm.age_group);
     conds = categories(removecats(Tm.condition));
@@ -198,6 +199,13 @@ function PH = posthoc_contrasts(mdl, Tm, p, HC)
         end
     end
     ap = nchoosek(1:numel(ages), 2);
+    for k = 1:size(ap, 1)
+        a1 = ages{ap(k,1)}; a2 = ages{ap(k,2)};
+        cc = conds(cellfun(@(c) has(a1, c) && has(a2, c), conds));
+        if isempty(cc), continue; end
+        L = mean(cell2mat(cellfun(@(c) cellRow(a1, c) - cellRow(a2, c), cc, 'UniformOutput', false)), 1);
+        rows{end+1, 1} = add("age_all_conditions", "all", a1, a2, L); %#ok<AGROW>
+    end
     for ic = 1:numel(conds)
         for k = 1:size(ap, 1)
             a1 = ages{ap(k,1)}; a2 = ages{ap(k,2)};

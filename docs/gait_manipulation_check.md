@@ -73,6 +73,9 @@ Medium vs Flat goes the same way with smaller effects (d 0.2–0.5). Stride leng
 - `FIG_GAIT_AGE`: continuous age. Participant means over surfaces, with the model's age line and 95% CI.
 - `FIG_GAIT_AGE_GROUPS`: the same data by age group.
 - Each comes in three versions: the 6 main parameters, `_ALL` (all 11; `FIG_GAIT_SUPP_ALL` for the first) and `_SUPP_OTHER`.
+- `_CATEGORICAL` versions take their statistics from the age-group model (`param ~ age_group * condition + (1|subject)`). `FIG_GAIT_AGE_CATEGORICAL` shows the age-group pairs that differ: model contrasts averaged over surfaces, FDR, in `GAIT_POSTHOC.csv` family `age_all_conditions`.
+  - The age-group model gives the same picture as continuous age.
+  - One exception: the age × surface interaction for stride length / L0 reaches p_FDR = 0.035 with age groups, against 0.056 with continuous age. The youngest group shortens its stride most on High.
 - Also `FIG_SPEED_AGE`.
 
 **Supplementary parameters** (their own FDR family, so the main p-values above are unchanged): stride time, absolute stride and step length, step-length asymmetry (|left − right step| / mean step) and heel-based speed. - All change with age (p_FDR < 0.001).
