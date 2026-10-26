@@ -1,11 +1,12 @@
 % S3B_LINEAR_FIGURE  The step-3 spectra on a linear frequency axis (0-60 Hz),
-% drawn from out/S3_SPECTRA.mat and out/S3_FIT_RESULTS.csv (s3_filter_shape).
+% drawn from Results/acquisition_audit/delsys_bandwidth_check/S3_SPECTRA.mat and S3_FIT_RESULTS.csv (s3_filter_shape).
 % Top: power in dB, as in S3_FILTER_SHAPE.png. Bottom: linear power (ratio to
 % the 30-60 Hz mean), where 0.5 is the -3 dB point.
 
 here = fileparts(mfilename('fullpath'));
-L = load(fullfile(here, 'out', 'S3_SPECTRA.mat'));
-FIT = readtable(fullfile(here, 'out', 'S3_FIT_RESULTS.csv'), 'TextType', 'string');
+outDir = fullfile(fileparts(fileparts(here)), 'Results', 'acquisition_audit', 'delsys_bandwidth_check');
+L = load(fullfile(outDir, 'S3_SPECTRA.mat'));
+FIT = readtable(fullfile(outDir, 'S3_FIT_RESULTS.csv'), 'TextType', 'string');
 hp = @(f, fc, n) 10 * log10((f / fc).^(2*n) ./ (1 + (f / fc).^(2*n)));
 f = L.freq;
 
@@ -47,5 +48,5 @@ for scale = ["dB", "linear"]
 end
 title(tl, {'Raw EMG spectra (TAprox/TAdist/SOL/GM, 1791 channels), linear frequency axis', ...
     'top: dB; bottom: linear power. Dotted lines at 8, 12 and 20 Hz'}, 'FontSize', 9);
-exportgraphics(fig, fullfile(here, 'out', 'S3_FILTER_SHAPE_LINEAR.png'), 'Resolution', 200);
+exportgraphics(fig, fullfile(outDir, 'S3_FILTER_SHAPE_LINEAR.png'), 'Resolution', 200);
 close(fig);

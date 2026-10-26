@@ -14,13 +14,14 @@
 % fitted to the 2-40 Hz part of the all-sample and quiet-sample spectra.
 %
 % Reads   mat_bursts_data/<subject>_EMG_BURSTS.mat (stage c: signal_raw, burst_mask, cycle table)
-% Writes  out/S3_SPECTRA.mat, out/S3_FIT_RESULTS.csv, out/S3_ATTENUATION.csv,
-%         out/S3_BURST_QUIET_RATIO.csv, out/S3_FILTER_SHAPE.png
+% Writes  Results/acquisition_audit/delsys_bandwidth_check/S3_SPECTRA.mat, S3_FIT_RESULTS.csv, S3_ATTENUATION.csv,
+%         Results/acquisition_audit/delsys_bandwidth_check/S3_BURST_QUIET_RATIO.csv, S3_FILTER_SHAPE.png
 
 here = fileparts(mfilename('fullpath'));
 run(fullfile(here, '..', '..', 'startup.m'));
 C = config_emg();
-outDir = fullfile(here, 'out');
+outDir = fullfile(C.paths.results_dir, 'acquisition_audit', 'delsys_bandwidth_check');
+if ~isfolder(outDir), mkdir(outDir); end
 muscles = "EMG_" + ["TAprox", "TAdist", "SOL", "GM"] + "_Concat";
 guardS = 0.100;
 fRange = [2 60];

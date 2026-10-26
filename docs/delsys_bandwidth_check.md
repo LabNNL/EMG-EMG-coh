@@ -1,9 +1,9 @@
 # Delsys bandwidth check: which mode, and is 8–20 Hz usable?
 
-Read-only investigation, 2026-10-26. Nothing in the data, results or pipeline was changed.
+A read-only check of the data, 2026-10-26: it changes no pipeline output. It is the basis for analysing ≥ 20 Hz only (HighBeta and Gamma).
 
-- **Scripts:** `analysis/delsys_audit_check/`.
-- **Outputs:** `out/` (git-ignored). Rerun with `s1_s2_metadata`, `s3_filter_shape` and `s4_artifact` (the last about 22 min) from this folder in MATLAB.
+- **Scripts:** `Tools/delsys_bandwidth_check/`. Run them all with `run_delsys_bandwidth_check.m` from the repository root (about 30 min).
+- **Outputs:** `Results/acquisition_audit/delsys_bandwidth_check/`.
 - **Muscles:** TAprox, TAdist, SOL, GM, both legs. Channels are found with stage a's mapping (`Metadata/Association.m`).
 
 ## 1. Already done vs done now
@@ -162,7 +162,7 @@ Median over channels, burst minus quiet, in dB:
 
 ### 5c. Where in the gait cycle the EMG–EMG coherence sits
 
-Source: the existing stage g results of the `alpha_beta_gamma` set (post-QC, `Coherence_equalized` with 10 cycles, noise floor ≈ 0.1). See `S4_CYCLE_PROFILES.png`.
+Source: the stage g results of the `alpha_beta_gamma` comparison set (post-QC, `Coherence_equalized` with 10 cycles, noise floor ≈ 0.1). They are archived in `mat_data/_archive_alpha_beta_sets_2026-10/`, which `s4_artifact` reads. See `S4_CYCLE_PROFILES.png`.
 
 **TAprox–TAdist**
 - **13–20 and 20–30 Hz:** above the floor only during the TA bursts (early stance, about 10–15%; swing, peak at 67%). The 13–20 Hz profile correlates with co-activation, r = 0.58.

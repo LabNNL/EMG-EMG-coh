@@ -1,4 +1,4 @@
-% S4B_CYCLE_PROFILE_FIGURE  Figure of step 4.3, drawn from out/S4_CYCLE_PROFILES.mat
+% S4B_CYCLE_PROFILE_FIGURE  Figure of step 4.3, drawn from Results/acquisition_audit/delsys_bandwidth_check/S4_CYCLE_PROFILES.mat
 % (written by s4_artifact.m, which also calls this script).
 %
 % Top: median EMG-EMG coherence over the gait cycle per band. Bottom: the
@@ -8,7 +8,8 @@
 % interest in the main analysis.
 
 here = fileparts(mfilename('fullpath'));
-L = load(fullfile(here, 'out', 'S4_CYCLE_PROFILES.mat'));
+outDir = fullfile(fileparts(fileparts(here)), 'Results', 'acquisition_audit', 'delsys_bandwidth_check');
+L = load(fullfile(outDir, 'S4_CYCLE_PROFILES.mat'));
 bands = ["Alpha_8_12", "Beta_13_20", "Beta_20_30", "Gamma_31_60"];
 cols = [0.80 0.20 0.20; 0.95 0.55 0.10; 0.25 0.55 0.85; 0.35 0.35 0.35];
 poi = struct('TAprox_TAdist', [60 100; 0 20], 'SOL_GM', [0 60]);
@@ -47,5 +48,5 @@ for ip = 1:2
 end
 title(tl, {'Where in the gait cycle the EMG–EMG coherence sits (alpha\_beta\_gamma stage g results, Coherence\_equalized)', ...
     'grey band = phase of interest of the main analysis; curves smoothed over 1.5% of the cycle'}, 'FontSize', 9);
-exportgraphics(fig, fullfile(here, 'out', 'S4_CYCLE_PROFILES.png'), 'Resolution', 200);
+exportgraphics(fig, fullfile(outDir, 'S4_CYCLE_PROFILES.png'), 'Resolution', 200);
 close(fig);

@@ -8,15 +8,16 @@
 %         configuration signatures differ only outside the EMG chain.
 %
 % Reads   every .c3d under C.paths.data_dir (the files stage a used)
-% Writes  out/S1_PARAMETER_VALUES.csv   one row per distinct (parameter, value) with file count
-%         out/S1_KEYWORD_HITS.csv       the rows above that match a keyword
-%         out/S2_EMG_CHAIN_PER_FILE.csv
-%         out/S2_EMG_CHAIN_PER_PARTICIPANT.csv
+% Writes  Results/acquisition_audit/delsys_bandwidth_check/S1_PARAMETER_VALUES.csv   one row per distinct (parameter, value) with file count
+%         Results/acquisition_audit/delsys_bandwidth_check/S1_KEYWORD_HITS.csv       the rows above that match a keyword
+%         Results/acquisition_audit/delsys_bandwidth_check/S2_EMG_CHAIN_PER_FILE.csv
+%         Results/acquisition_audit/delsys_bandwidth_check/S2_EMG_CHAIN_PER_PARTICIPANT.csv
 
 here = fileparts(mfilename('fullpath'));
 run(fullfile(here, '..', '..', 'startup.m'));
 C = config_emg();
-outDir = fullfile(here, 'out');
+outDir = fullfile(C.paths.results_dir, 'acquisition_audit', 'delsys_bandwidth_check');
+if ~isfolder(outDir), mkdir(outDir); end
 
 F = dir(fullfile(C.paths.data_dir, '**', '*.c3d'));
 fprintf('%d C3D files\n', numel(F));

@@ -19,14 +19,16 @@
 %
 % Reads   the C3D files, stage a cycle tables, stage c bursts, stage f/g outputs
 %         of the alpha_beta_gamma set, mat_gait_data/GAIT_CYCLES.mat
-% Writes  out/S4_EMG_ACC_COHERENCE.mat/.csv, out/S4_EMG_ACC.png,
-%         out/S4_CYCLE_PROFILES.mat/.csv, out/S4_CYCLE_PROFILES.png
+% Writes  Results/acquisition_audit/delsys_bandwidth_check/S4_EMG_ACC_COHERENCE.mat/.csv, S4_EMG_ACC.png,
+%         Results/acquisition_audit/delsys_bandwidth_check/S4_CYCLE_PROFILES.mat/.csv, S4_CYCLE_PROFILES.png
 
 here = fileparts(mfilename('fullpath'));
 run(fullfile(here, '..', '..', 'startup.m'));
 C = config_emg();
-outDir = fullfile(here, 'out');
-abgDir = @(stage) fullfile(C.paths.mat_dir, stage, 'bands_alpha_beta_gamma');
+outDir = fullfile(C.paths.results_dir, 'acquisition_audit', 'delsys_bandwidth_check');
+if ~isfolder(outDir), mkdir(outDir); end
+% the alpha_beta_gamma set's stage f/g outputs, archived since 2026-10-26
+abgDir = @(stage) fullfile(C.paths.mat_dir, '_archive_alpha_beta_sets_2026-10', stage, 'bands_alpha_beta_gamma');
 muscles = "EMG_" + ["TAprox", "TAdist", "SOL", "GM"];
 pairOf = containers.Map({'EMG_TAprox','EMG_TAdist','EMG_SOL','EMG_GM'}, ...
     {'TAprox_TAdist','TAprox_TAdist','SOL_GM','SOL_GM'});

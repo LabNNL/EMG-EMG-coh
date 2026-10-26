@@ -1,4 +1,4 @@
-% S1_FULL_VS_10S  Signal-level spectral QC of stage d_b: first 10 s vs whole signal (read-only).
+% CHECK_SPECTRAL_QC_FULL_SIGNAL  Signal-level spectral QC of stage d_b: first 10 s vs whole signal (read-only).
 %
 % Until 2026-10-26, stage d_b screened each concatenated signal for power-line
 % noise and an abnormal spectral shape on its first 10 s only, and the shape
@@ -13,18 +13,18 @@
 %
 % Reads   mat_preproc_data/<subject>_EMG_PREPROC.mat   (stage b: the signal d_b screens)
 %         mat_bursts_data/<subject>_EMG_BURSTS.mat     (stage c: signal_raw)
-% Writes  out/S1_SPECTRAL_QC.csv   one row per participant x condition x leg x muscle
-%         out/S1_SUMMARY.txt       status counts and every signal that is not PASS
+% Writes  Results/d_b_rule_based_cleaning/spectral_qc_full_signal/S1_SPECTRAL_QC.csv   one row per participant x condition x leg x muscle
+%         Results/d_b_rule_based_cleaning/spectral_qc_full_signal/S1_SUMMARY.txt       status counts and every signal that is not PASS
 
 here = fileparts(mfilename('fullpath'));
-run(fullfile(here, '..', '..', 'startup.m'));
+run(fullfile(here, '..', 'startup.m'));
 C = config_emg();
 Q = C.d_rule_based.params;
 % the former settings, no longer in the config
 OLD.spec_sec = 10;
 OLD.band_low = [0 5];
 OLD.low_mid_thr = [1.5 2.5];   % warn, fail
-outDir = fullfile(here, 'out');
+outDir = fullfile(C.paths.results_dir, 'd_b_rule_based_cleaning', 'spectral_qc_full_signal');
 if ~isfolder(outDir), mkdir(outDir); end
 analysed = "EMG_" + ["TAprox", "TAdist", "SOL", "GM"] + "_Concat";
 welchSec = 2;
