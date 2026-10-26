@@ -1,9 +1,9 @@
-function p1_participant_spectra(bandSet, only)
-% P1_PARTICIPANT_SPECTRA  Per-participant wavelet spectra for the pooled
-% coherence analysis (step 1), for one band set's FULL dataset.
+function [PART, SANITY, Freq, tp] = pooled_participant_spectra(C, only)
+% Per-participant wavelet spectra for the pooled coherence (h_pooled_coherence),
+% for the current band set's FULL dataset.
 %
 % For every participant x surface x leg x pair that has equalized cycles in
-% the stored stage g results (COHERENCE_RESULTS_FULL.mat of the set):
+% the stored stage g results (COHERENCE_RESULTS_FULL.mat):
 %   - the stage f pair struct is processed with stage g's own functions
 %     (build_analysis_cycle_masks, select_equalized_cycle_mask,
 %     WaveletParameters, compute_pair_tfr, compute_cycle_interpolated_coherence_core),
@@ -13,22 +13,12 @@ function p1_participant_spectra(bandSet, only)
 %     the gait cycle (nFreq x 1000), their averages over the phase of interest
 %     (the stored POI_Indices), and, for the surrogate, the POI-averaged cross
 %     products of every cycle pairing (10 x 10 x nFreq).
-% The two legs of a participant are then averaged (equal weight per participant).
-%
-% p1_participant_spectra(bandSet, ["CTL_41"]) processes only those participants
-% and saves nothing (check run).
-%
-% Writes  mat_data/mat_pooled_coherence/bands_<set>/PARTICIPANT_SPECTRA.mat
-%         analysis/pooled_coherence/out/bands_<set>/SANITY_INDIVIDUAL.csv
+% The legs of a participant are then averaged (equal weight per participant).
+% PART: one entry per participant x surface x pair. SANITY: one row per leg.
+% pooled_participant_spectra(C, ["CTL_41"]) processes only those participants.
 
-    C = config_emg(bandSet);
     W = C.g_coherence.params;
     DS = get_dataset_specific_coherence_settings('FULL', W, struct('scalar_plot_sets', {{}}));
-    here = fileparts(mfilename('fullpath'));
-    outDir = fullfile(here, 'out', C.paths.band_set_tag);
-    matDir = fullfile(C.paths.mat_dir, 'mat_pooled_coherence', C.paths.band_set_tag);
-    if ~isfolder(outDir), mkdir(outDir); end
-    if ~isfolder(matDir), mkdir(matDir); end
 
     L = load(C.f_final_signals.io.out_mat, 'FINAL_PAIRED_SIGNALS'); FP = L.FINAL_PAIRED_SIGNALS;
     L = load(fullfile(C.paths.coherence_dir, 'COHERENCE_RESULTS_FULL.mat'), 'COHERENCE_RESULTS'); CR = L.COHERENCE_RESULTS;
@@ -54,20 +44,14 @@ function p1_participant_spectra(bandSet, only)
         fprintf('  %s done (%d leg entries)\n', subj, numel(LEG));
     end
 
-    if nargin >= 2   % check run
-        disp(cell2table(legRows, 'VariableNames', [{'subject','condition','leg','pair_name'}, fieldnames(sanity_template())']));
-        return;
-    end
     S = cell2table(legRows, 'VariableNames', [{'subject','condition','leg','pair_name'}, fieldnames(sanity_template())']);
-    writetable(S, fullfile(outDir, 'SANITY_INDIVIDUAL.csv'));
+    SANITY = S;
     fprintf('\nSanity (%d legs): mask mismatches %d | max |coh raw - stored| %.2g | max |coh normalised - raw| %.2g | power scaling err %.2g | max diag check %.2g\n', ...
         height(S), sum(~S.mask_matches_stored), max(S.max_abs_diff_raw_vs_stored), max(S.max_abs_diff_norm_vs_raw), ...
         max(S.max_rel_err_power_scaling), max(S.max_rel_diff_pairing_diag));
 
     PART = average_legs(LEG);
     Freq = LEG(1).Freq; tp = linspace(0, 100, W.n_interp_time);
-    save(fullfile(matDir, 'PARTICIPANT_SPECTRA.mat'), 'PART', 'Freq', 'tp', 'bandSet', '-v7.3');
-    fprintf('Saved %d participant x surface x pair entries to %s\n', numel(PART), matDir);
 end
 
 % ---------------------------------------------------------------------------

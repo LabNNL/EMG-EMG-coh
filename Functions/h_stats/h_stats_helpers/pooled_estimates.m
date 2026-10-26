@@ -1,5 +1,5 @@
-function p2_pooled(bandSet)
-% P2_POOLED  Pooled coherence per age group x surface x pair (step 2).
+function [POOL, COUNTS, BAND, SPEC] = pooled_estimates(PART, Freq, C, P)
+% Pooled coherence per age group x surface x pair (h_pooled_coherence).
 %
 % Pooled coherence = |sum Sxy|^2 / (sum Sxx * sum Syy), sums over participants,
 % each participant's spectra already averaged over its 10 cycles and its
@@ -8,22 +8,14 @@ function p2_pooled(bandSet)
 %   - over the phase of interest (spectra averaged over the POI first).
 % 95% confidence limit 1 - 0.05^(1/(L-1)), L = cycles in the pool (approximate:
 % neighbouring wavelet estimates are not independent).
-% Surrogate: 1000 pools in which, within every leg of every participant, EMG1
-% cycle k is paired with EMG2 cycle d(k), d a random derangement; thresholds
-% = 95th percentile per frequency, and of the maximum over frequency.
-%
-% Reads   mat_data/mat_pooled_coherence/bands_<set>/PARTICIPANT_SPECTRA.mat (p1)
-% Writes  mat_data/mat_pooled_coherence/bands_<set>/POOLED.mat
-%         analysis/pooled_coherence/out/bands_<set>/POOLED_COUNTS.csv,
-%           POOLED_BAND_MEANS.csv, POOLED_SPECTRA.csv
+% Surrogate: P.n_surrogates pools in which, within every leg of every
+% participant, EMG1 cycle k is paired with EMG2 cycle d(k), d a random
+% derangement; thresholds = 95th percentile per frequency, and of the maximum
+% over frequency. P = C.h_stats.pooled.
 
-    C = config_emg(bandSet);
-    matDir = fullfile(C.paths.mat_dir, 'mat_pooled_coherence', C.paths.band_set_tag);
-    outDir = fullfile(fileparts(mfilename('fullpath')), 'out', C.paths.band_set_tag);
-    L = load(fullfile(matDir, 'PARTICIPANT_SPECTRA.mat'));
-    PART = L.PART; Freq = L.Freq(:);
-    nSurr = 1000;
-    rs = RandStream('twister', 'Seed', 0);
+    Freq = Freq(:);
+    nSurr = P.n_surrogates;
+    rs = RandStream('twister', 'Seed', P.seed);
 
     grp = strings(numel(PART), 1);
     for i = 1:numel(PART), grp(i) = string(C.groups(char(PART(i).subject))); end
@@ -65,12 +57,6 @@ function p2_pooled(bandSet)
     SPEC = table(vertcat(specRows{:, 1}), vertcat(specRows{:, 2}), vertcat(specRows{:, 3}), vertcat(specRows{:, 4}), ...
         vertcat(specRows{:, 5}), vertcat(specRows{:, 6}), vertcat(specRows{:, 7}), vertcat(specRows{:, 8}), ...
         'VariableNames', {'pair_name','condition','age_group','freq_Hz','pooled_coherence','CL95','surrogate95','surrogate_max95'});
-    writetable(COUNTS, fullfile(outDir, 'POOLED_COUNTS.csv'));
-    writetable(BAND, fullfile(outDir, 'POOLED_BAND_MEANS.csv'));
-    writetable(SPEC, fullfile(outDir, 'POOLED_SPECTRA.csv'));
-    tp = L.tp;
-    save(fullfile(matDir, 'POOLED.mat'), 'POOL', 'Freq', 'tp', 'bandSet', '-v7.3');
-    disp(COUNTS);
 end
 
 % ---------------------------------------------------------------------------

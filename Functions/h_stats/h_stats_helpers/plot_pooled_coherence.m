@@ -1,20 +1,15 @@
-function p4_figures(bandSet)
-% P4_FIGURES  Figures of the pooled coherence analysis for one band set.
-%
-% Reads   mat_data/mat_pooled_coherence/bands_<set>/POOLED.mat, TESTS.mat
-% Writes  analysis/pooled_coherence/out/bands_<set>/
-%           POOLED_SPECTRA.png/.pdf   POI spectra: pair (rows) x surface (columns),
-%                                     one line per age group, its 95% CL (dashed)
-%                                     and surrogate 95% threshold (dotted)
-%           POOLED_MAPS_<pair>.png    pooled time-frequency maps, age group x surface,
-%                                     POI marked, contour where coherence > CL
-%           DIFFERENCE_TESTS.png      chi2 of the age-group differences, 3.84 line
+function plot_pooled_coherence(POOL, D, Freq, tp, C, plotDir)
+% Figures of the pooled coherence (h_pooled_coherence), in plotDir:
+%   POOLED_SPECTRA.png/.pdf   POI spectra: pair (rows) x surface (columns),
+%                             one line per age group, its 95% CL (dashed)
+%                             and surrogate 95% threshold (dotted)
+%   POOLED_MAPS_<pair>.png    pooled time-frequency maps, age group x surface,
+%                             POI marked, contour where coherence > CL
+%   DIFFERENCE_TESTS.png      chi2 of the age-group differences, 3.84 line
 
-    C = config_emg(bandSet);
-    matDir = fullfile(C.paths.mat_dir, 'mat_pooled_coherence', C.paths.band_set_tag);
-    outDir = fullfile(fileparts(mfilename('fullpath')), 'out', C.paths.band_set_tag);
-    P = load(fullfile(matDir, 'POOLED.mat')); POOL = P.POOL; Freq = P.Freq; tp = P.tp;
-    T = load(fullfile(matDir, 'TESTS.mat'));
+    outDir = plotDir;
+    T = struct('D', D);
+    bandSet = string(C.analysis.band_set);
     ages = string(C.plotting.age_order); conds = string(C.plotting.condition_order);
     pairs = string(C.h_stats.analysis.pairs_to_analyze);
     fr = [min(Freq) max(Freq)];

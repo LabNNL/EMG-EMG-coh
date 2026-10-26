@@ -1,21 +1,19 @@
-function C = config_emg(bandSet)
-% C = config_emg()          settings of the band set chosen below
-% C = config_emg(bandSet)   the same for another band set, e.g. "alpha_beta_gamma",
-%                           without editing this file (used by analyses that
-%                           read several sets, e.g. analysis/pooled_coherence)
+function C = config_emg()
 
 %% ===================== FREQUENCY BAND SET =====================
-% Which frequency bands stages f, g and h analyse. Each set has its own output
-% folders (mat_data/<stage>/bands_<set>/ and Results/bands_<set>/), so the sets
-% live side by side; stages a-e are shared. A set needs its own run from stage f,
-% because the cycle selection depends on the lowest band.
-%   "highbeta_gamma"   HighBeta 20-30, Gamma 31-60 Hz   (primary analysis, docs/acquisition.md)
-%   "beta_gamma"       Beta 13-30, Gamma 31-60 Hz
-%   "alpha_beta_gamma" Alpha 8-12, Beta 13-30, Gamma 31-60 Hz (the bands used before 2026-10)
+% Which frequency bands stages f, g and h analyse. The analysis uses
+% "highbeta_gamma" only: below 20 Hz the EMG is dominated by movement artifact
+% (EMG-accelerometer coherence, Delsys high-pass; docs/acquisition.md and
+% docs/delsys_bandwidth_check.md). The other sets stay selectable for
+% comparison; their earlier results are archived in
+% attic/ResultsArchive/_archive_alpha_beta_sets_2026-10/ and
+% mat_data/_archive_alpha_beta_sets_2026-10/. Each set has its own output
+% folders (mat_data/<stage>/bands_<set>/, Results/bands_<set>/) and needs its
+% own run from stage f, because the cycle selection depends on the lowest band.
+%   "highbeta_gamma"   HighBeta 20-30, Gamma 31-60 Hz   (the analysis)
+%   "beta_gamma"       Beta 13-30, Gamma 31-60 Hz       (comparison only)
+%   "alpha_beta_gamma" Alpha 8-12, Beta 13-30, Gamma 31-60 Hz (comparison only; the bands used before 2026-10)
 C.analysis.band_set = "highbeta_gamma";
-if nargin >= 1 && strlength(string(bandSet)) > 0
-    C.analysis.band_set = string(bandSet);
-end
 
 %% ===================== PIPELINE TOGGLING PARAMETERS =====================
 
@@ -1613,7 +1611,15 @@ C.h_stats.plot.continuous_age_lmm_3bands.enable = true;
 
 % Main-effect figures (h_main_effect_figures): age continuous, age groups, condition
 C.h_stats.plot.main_effects.enable = true;
-C.h_stats.plot.main_effects.show_log_age = true;   % dashed log(age) fit on the continuous-age figure
+C.h_stats.plot.main_effects.show_log_age = true;
+
+% Pooled coherence per age group x surface x pair (Amjad et al. 1997),
+% h_pooled_coherence; docs/pooled_coherence.md. Legs averaged within
+% participant, signals scaled to unit variance, POI spectra averaged before
+% coherence, surrogate = random cycle re-pairing within each leg.
+C.h_stats.pooled.enable = true;          % adds ~6 min to stage h
+C.h_stats.pooled.n_surrogates = 1000;
+C.h_stats.pooled.seed = 0;   % dashed log(age) fit on the continuous-age figure
 C.h_stats.plot.continuous_age_lmm_3bands.visible = C.h_stats.plot.visible;
 
 C.h_stats.plot.continuous_age_lmm_3bands.n_grid = 100;

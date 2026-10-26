@@ -1,5 +1,5 @@
-function p3_tests(bandSet)
-% P3_TESTS  Amjad et al. (1997) chi-squared tests on the POI coherence,
+function [D, DB, H] = pooled_coherence_tests(POOL, PART, Freq, C)
+% Amjad et al. (1997) chi-squared tests on the POI coherence,
 % frequency by frequency (steps 3 and 4).
 %
 % z = atanh(|R|), |R| = sqrt(coherence), Var(z) ~ 1/(2L). As in NeuroSpec
@@ -9,16 +9,7 @@ function p3_tests(bandSet)
 %   Homogeneity test (step 4): the participants of one group x surface x pair,
 %     z_i from each participant's own (leg-averaged) coherence, L_i its cycles,
 %     k - 1 DOF.
-%
-% Reads   mat_data/mat_pooled_coherence/bands_<set>/POOLED.mat, PARTICIPANT_SPECTRA.mat
-% Writes  analysis/pooled_coherence/out/bands_<set>/DIFFERENCE_TESTS.csv,
-%         DIFFERENCE_TESTS_BANDS.csv, HOMOGENEITY.csv
 
-    C = config_emg(bandSet);
-    matDir = fullfile(C.paths.mat_dir, 'mat_pooled_coherence', C.paths.band_set_tag);
-    outDir = fullfile(fileparts(mfilename('fullpath')), 'out', C.paths.band_set_tag);
-    P = load(fullfile(matDir, 'POOLED.mat')); POOL = P.POOL; Freq = P.Freq;
-    S = load(fullfile(matDir, 'PARTICIPANT_SPECTRA.mat')); PART = S.PART;
     ages = string(C.plotting.age_order);
     bands = [8 12; 13 20; 20 30; 31 60];
     bands = bands(bands(:, 2) > min(Freq) + 0.5 & bands(:, 1) < max(Freq) - 0.5, :);   % at least partly inside the set's range
@@ -48,8 +39,6 @@ function p3_tests(bandSet)
         {'pair_name','condition','group_1','group_2','freq_Hz','coherence_1','coherence_2','chi2','above_3_84'});
     DB = cell2table(brows, 'VariableNames', {'pair_name','condition','group_1','group_2','band_Hz', ...
         'coherence_difference','max_chi2','frac_freq_above_3_84'});
-    writetable(D, fullfile(outDir, 'DIFFERENCE_TESTS.csv'));
-    writetable(DB, fullfile(outDir, 'DIFFERENCE_TESTS_BANDS.csv'));
 
     % ---- step 4: homogeneity across participants within each pool
     grp = strings(numel(PART), 1);
@@ -71,9 +60,6 @@ function p3_tests(bandSet)
     end
     H = cell2table(hrows, 'VariableNames', {'pair_name','condition','age_group','band_Hz','n_participants','dof', ...
         'mean_chi2','chi2_crit95','frac_freq_heterogeneous'});
-    writetable(H, fullfile(outDir, 'HOMOGENEITY.csv'));
-    save(fullfile(matDir, 'TESTS.mat'), 'D', 'DB', 'H');
-    disp(DB(DB.max_chi2 > 3.84, :)); disp(H);
 end
 
 function R = pick(POOL, p, c, a)
