@@ -166,7 +166,6 @@ function h_main_effect_figures(T_subj, C, HC, CONTINUOUS_AGE_LME_TABLE)
                 errorbar(axC, k + 0.3, mu(k), mu(k) - muCI(k,1), muCI(k,2) - mu(k), 'o', 'Color', col * 0.7, ...
                     'MarkerFaceColor', col * 0.7, 'LineWidth', 1.5, 'CapSize', 6);
             end
-            plot(axC, (1:numel(conds)) + 0.3, mu, '-', 'Color', [0.3 0.3 0.3], 'LineWidth', 1);
             set(axC, 'XTick', 1:numel(conds), 'XTickLabel', conds);
             xlim(axC, [0.5 numel(conds) + 0.6]);
             title(axC, ttl, 'Interpreter', 'none'); ylabel(axC, sprintf('%s AUC_{norm} (POI)', band));
