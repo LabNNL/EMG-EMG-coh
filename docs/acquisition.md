@@ -9,8 +9,11 @@ startup
 audit_c3d_acquisition          % 240 files, one per participant x condition (~1 min)
 ```
 
-which writes `Results/acquisition_audit/` and two figures under
-`Results/png_visualisation/acquisition_audit/`.
+which writes `Results/acquisition_audit/` and three figures under
+`Results/png_visualisation/acquisition_audit/`:
+- `EMG_SPECTRUM_BANDS.png`: the spectrum on a log frequency axis;
+- `EMG_SPECTRUM_BANDS_LINEAR.png`: the same on a linear axis, 0–100 Hz and the full range;
+- `HIGH_FREQUENCY_FLOOR.png`.
 
 - The spectra use the same 240 files, restricted to the analysed muscles (TAprox, TAdist, SOL, GM, both legs). The channels are found with stage a's mapping (`Metadata/Association.m`).
 - `'Muscles', "all"` gives every EMG channel instead.

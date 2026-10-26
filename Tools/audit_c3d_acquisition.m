@@ -80,8 +80,9 @@ fprintf('\nTables:\n  %s\n  %s\n', csvPath, sumPath);
 
 if spec.ok
     p1 = ac_plot_spectrum_bands(spec, C, plotDir);
+    p1b = ac_plot_spectrum_bands_linear(spec, C, plotDir);
     p2 = ac_plot_native_rate(spec, plotDir);
-    fprintf('Figures:\n  %s\n  %s\n', p1, p2);
+    fprintf('Figures:\n  %s\n  %s\n  %s\n', p1, p1b, p2);
 end
 
 if nargout == 0
@@ -472,6 +473,49 @@ title(ax, {'Median raw EMG spectrum against the analysis bands', ...
 legend(ax, 'Location', 'southwest');
 
 out = fullfile(plotDir, 'EMG_SPECTRUM_BANDS.png');
+exportgraphics(fig, out, 'Resolution', 200);
+close(fig);
+end
+
+function out = ac_plot_spectrum_bands_linear(S, C, plotDir)
+% The same spectra as EMG_SPECTRUM_BANDS.png on a linear frequency axis:
+% 0-100 Hz (low end and analysis bands) and the full range to Nyquist.
+fig = figure('Visible', 'off', 'Position', [100 100 1100 800]);
+tl = tiledlayout(fig, 2, 1, 'TileSpacing', 'compact', 'Padding', 'compact');
+bands = C.shared_wavelet.FreqBands;
+names = fieldnames(bands);
+cm = get(groot, 'defaultAxesColorOrder');
+yl = [min(S.p) - 2, 3];
+for xr = {[0 100], [0 S.fs/2]}
+    ax = nexttile(tl); hold(ax, 'on');
+    for i = 1:numel(names)
+        b = bands.(names{i});
+        col = [0.6 0.6 0.6];
+        if isfield(C.plotting.colors, names{i}), col = C.plotting.colors.(names{i}); end
+        patch(ax, [b(1) b(2) b(2) b(1)], [yl(1) yl(1) yl(2) yl(2)], col, 'FaceAlpha', 0.30, ...
+            'EdgeColor', 'none', 'DisplayName', sprintf('%s (%g-%g Hz)', names{i}, b(1), b(2)));
+    end
+    if numel(S.byMuscle) > 1
+        for k = 1:numel(S.byMuscle)
+            plot(ax, S.f, S.byMuscle(k).p, '-', 'Color', [cm(mod(k-1, size(cm, 1)) + 1, :) 0.7], 'LineWidth', 0.9, ...
+                'DisplayName', sprintf('%s (n = %d)', erase(S.byMuscle(k).name, "EMG_"), S.byMuscle(k).n));
+        end
+    end
+    plot(ax, S.f, S.p, 'k-', 'LineWidth', 1.6, 'DisplayName', 'median EMG spectrum, all channels');
+    yline(ax, -3, ':', '-3 dB', 'Color', [0.4 0.4 0.4], 'HandleVisibility', 'off');
+    if xr{1}(2) <= 100
+        xline(ax, [8 10 20], ':', {'8', '10', '20 Hz'}, 'Color', [0.55 0 0], 'HandleVisibility', 'off');
+    else
+        xline(ax, 450, '--', '450 Hz', 'Color', [0.55 0 0], 'HandleVisibility', 'off');
+    end
+    xlim(ax, xr{1}); ylim(ax, yl); grid(ax, 'on'); box(ax, 'on');
+    xlabel(ax, 'Frequency (Hz)'); ylabel(ax, 'Power (dB relative to peak)');
+    legend(ax, 'Location', 'southwest', 'FontSize', 8);
+end
+title(tl, {'Median raw EMG spectrum against the analysis bands (linear frequency axis)', ...
+    sprintf('%d channel-spectra from %d files; muscles: %s', S.nSeg, S.nFiles, erase(S.muscles, "EMG_"))}, ...
+    'FontSize', 11, 'Interpreter', 'none');
+out = fullfile(plotDir, 'EMG_SPECTRUM_BANDS_LINEAR.png');
 exportgraphics(fig, out, 'Resolution', 200);
 close(fig);
 end
