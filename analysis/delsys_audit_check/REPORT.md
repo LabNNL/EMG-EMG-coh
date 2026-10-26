@@ -72,7 +72,7 @@ Attenuation relative to the fitted passband (all samples), in dB:
 | 15 | +0.1 | −0.4 | −0.8 | −6.2 |
 | 20 | +0.7 | −0.1 | −0.3 | −3.0 |
 
-The quiet-sample spectrum, with no muscle activity, **peaks at about 10 Hz** and falls below it (`S3_FILTER_SHAPE.png`).
+The quiet-sample spectrum, with no muscle activity, **peaks at about 10 Hz** and falls below it. Figures: `S3_FILTER_SHAPE.png` (log frequency axis) and `S3_FILTER_SHAPE_LINEAR.png` (linear frequency axis, in dB and in linear power; drawn by `s3b_linear_figure`).
 
 **Reading**
 - If the signal entering the sensor were flat or falling with frequency, the low end would indicate a corner near 8–10 Hz, i.e. the 10–850 Hz mode.
