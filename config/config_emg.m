@@ -671,6 +671,10 @@ C.d_rule_based.params.flatline_std_frac = 0.02;
 C.d_rule_based.params.max_flatline_frac_fail = 0.1;
 C.d_rule_based.params.max_flatline_frac_warn = 0;
 
+% Line noise and spectrum shape are measured on a Welch spectrum of the whole
+% signal, with Hann windows of this length (s) and 50% overlap
+C.d_rule_based.params.spec_window_sec = 2;
+
 % Line noise
 C.d_rule_based.params.check_line_noise = true;
 C.d_rule_based.params.line_hz_candidates = [50 60];
@@ -680,12 +684,8 @@ C.d_rule_based.params.max_line_ratio_warn = 0.10;
 
 % Spectrum shape
 C.d_rule_based.params.check_spectrum = true;
-C.d_rule_based.params.spec_sec = 10;
-C.d_rule_based.params.band_low = [0 5];
 C.d_rule_based.params.band_mid = [10 250];
 C.d_rule_based.params.band_high = [250 450];
-C.d_rule_based.params.max_low_over_mid_fail = 2.5;
-C.d_rule_based.params.max_low_over_mid_warn = 1.5;
 C.d_rule_based.params.max_high_over_mid_fail = 1.2;
 C.d_rule_based.params.max_high_over_mid_warn = 0.7;
 C.d_rule_based.params.spectrum_fail = true;

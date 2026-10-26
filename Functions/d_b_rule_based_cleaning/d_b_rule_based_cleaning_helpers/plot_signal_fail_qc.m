@@ -28,9 +28,6 @@ end
 if isfield(Msig,'line_ratio') && ~isempty(Msig.line_ratio)
     txt{end+1} = sprintf('line_ratio: %.4f', Msig.line_ratio);
 end
-if isfield(Msig,'low_over_mid') && ~isempty(Msig.low_over_mid)
-    txt{end+1} = sprintf('low_over_mid: %.4f', Msig.low_over_mid);
-end
 if isfield(Msig,'high_over_mid') && ~isempty(Msig.high_over_mid)
     txt{end+1} = sprintf('high_over_mid: %.4f', Msig.high_over_mid);
 end

@@ -9,18 +9,7 @@ if numel(x0) < fs
     return;
 end
 
-Lsec = min(numel(x0), round(Q.spec_sec * fs));
-seg = double(x0(1:Lsec)); seg = seg - mean(seg);
-
-Nfft = 2^nextpow2(numel(seg));
-w = 0.5 - 0.5*cos(2*pi*(0:numel(seg)-1)'/(numel(seg)-1));
-X = fft(seg .* w, Nfft);
-P = (abs(X).^2) / Nfft;
-faxis = (0:Nfft-1)'*(fs/Nfft);
-
-half = 1:floor(Nfft/2);
-fpos = faxis(half);
-Ppos = P(half);
+[Ppos, fpos] = signal_psd(x0, fs, Q);
 
 f1 = 10; f2 = min(450, fs/2 - 1);
 totalMask = (fpos >= f1 & fpos <= f2);

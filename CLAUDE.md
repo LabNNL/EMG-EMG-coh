@@ -38,6 +38,7 @@ Follow-ups:
 - `ae69497`: SPM spectrum tests, stale metadata, plot guards.
 - `c61ccbb`: cluster p-values (were all NaN).
 - `b5fcf1d`, `27cf7fd`, `b88268b`: acquisition audit and docs. The native sampling rate is unknown; the 963 Hz feature is a harmonic of the sensors' 74 Hz auxiliary-channel comb.
+- Branch `qc-spectral-fullsignal` (2026-10-26): d_b line-noise and spectral-shape checks use a Welch spectrum of the whole signal (were: first 10 s), and the 0–5 Hz rule is gone (it could not fail on the band-passed signal). Only d_b rerun: `QC_bursts_summary.csv` byte-identical, same 39 failed signals (all-zero channels; analysed: CTL_65 right SOL), so e–h unchanged. Check: `analysis/spectral_qc_full_signal/`. Archive: `_archive_before_fullsignal_specqc_2026-10/`.
 
 Correctness round, 2026-10-24 (plan: `~/.claude/plans/ok-good-now-to-melodic-puffin.md`):
 

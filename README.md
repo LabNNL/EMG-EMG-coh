@@ -283,7 +283,7 @@ Intermediate files go to `<project_data_root>/mat_data/<subfolder>` (see [Data a
 
 ### d_b: Rule-based cleaning (`d_b_rule_based_cleaning`)
 
-- **Signal-level checks** (PASS / WARN / FAIL): NaN fraction, flatline blocks, 50/60 Hz line-noise ratio, and spectral shape (low/mid and high/mid power ratios). If a signal FAILs, all of its bursts are rejected.
+- **Signal-level checks** (PASS / WARN / FAIL): NaN fraction, flatline blocks, 50/60 Hz line-noise ratio, and spectral shape (250–450 Hz over 10–250 Hz power). Line noise and spectral shape use a Welch spectrum of the whole signal (`spec_window_sec`); before 2026-10-26 they used its first 10 s and the shape rule also had a 0–5 Hz ratio, which could not fail on the band-passed signal (`analysis/spectral_qc_full_signal/`). If a signal FAILs, all of its bursts are rejected.
 - **Burst-level rules** currently active:
   - global spike: robust z of the burst peak against the other bursts in the same signal is above 5
   - median frequency below 20 Hz
