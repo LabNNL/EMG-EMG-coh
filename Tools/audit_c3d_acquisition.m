@@ -240,6 +240,32 @@ end
 % Spectra
 % ======================================================================
 
+function R = ac_lowpass_fit(f, p, range)
+% p(f) = A + b*log2(f) + 10*log10(1 / (1 + (f/fc)^(2n))), A and b by least
+% squares for each (fc, n). Returns the best fit and the fits at the two
+% Delsys mode corners (450 and 850 Hz, 4-pole).
+m = f >= range(1) & f <= range(2);
+x = f(m); y = p(m);
+fitAt = @(fc, n) ac_lp_rmse(x, y, fc, n);
+rows = [];
+for n = [2 4 6]
+    for fc = 300:5:900
+        rows(end+1, :) = [n, fc, fitAt(fc, n)]; %#ok<AGROW>
+    end
+end
+[~, k] = min(rows(:, 3));
+R = struct('order', rows(k, 1), 'cornerHz', rows(k, 2), 'rmse', rows(k, 3), ...
+    'rmse450', fitAt(450, 4), 'rmse850', fitAt(850, 4), 'range', range, ...
+    'rmseNoFilter', ac_lp_rmse(x, y, Inf, 4));
+end
+
+function r = ac_lp_rmse(x, y, fc, n)
+h = -10 * log10(1 + (x / fc) .^ (2 * n));
+X = [ones(size(x)), log2(x)];
+c = X \ (y - h);
+r = sqrt(mean((y - h - X * c) .^ 2));
+end
+
 function b = ac_slope(f, p, lo, hi)
 % Least-squares slope of p (dB) against log2(f) between lo and hi Hz.
 m = f >= lo & f <= hi;
@@ -402,8 +428,13 @@ slopeHigh = slope(400, 600);
 % so it is fitted on the unsmoothed spectrum
 slopeLow = [ac_slope(fr, p, 2.5, 5), ac_slope(fr, p, 5, 10)];
 
+% Low-pass fit: EMG power-law decline + Butterworth low-pass (Delsys: 4-pole),
+% on the smoothed spectrum over 150-600 Hz (above that the numerical floor
+% takes over).
+lp = ac_lowpass_fit(fr, pSm, [150 600]);
+
 S = struct('ok', true, 'f', fr, 'p', p, 'fs', fs, 'nSeg', nSeg, ...
-    'slopeMid', slopeMid, 'slopeHigh', slopeHigh, 'slopeLow', slopeLow, ...
+    'slopeMid', slopeMid, 'slopeHigh', slopeHigh, 'slopeLow', slopeLow, 'lowpass', lp, ...
     'nFiles', numel(files), 'peakHz', peakHz, 'cornerHz', cornerHz, ...
     'cutHz', cutHz, 'floorDb', floorDb, 'nfft', nfft, 'floorThr', floorThr, ...
     'combHz', combHz, 'combLines', combLines, 'pMean', pMean, ...
@@ -648,6 +679,9 @@ if S.ok
     L(end+1) = sprintf("slope 2.5-5 Hz / 5-10 Hz  : %+.1f / %+.1f dB/octave (rising towards the peak)", S.slopeLow);
     L(end+1) = sprintf("roll-off 150-300 Hz       : %.1f dB/octave", S.slopeMid);
     L(end+1) = sprintf("roll-off 400-600 Hz       : %.1f dB/octave", S.slopeHigh);
+    lp = S.lowpass;
+    L(end+1) = sprintf("low-pass fit %g-%g Hz    : best %d-pole at %.0f Hz (RMSE %.2f dB); 4-pole at 450 Hz %.2f dB, at 850 Hz %.2f dB; no filter %.2f dB", ...
+        lp.range(1), lp.range(2), lp.order, lp.cornerHz, lp.rmse, lp.rmse450, lp.rmse850, lp.rmseNoFilter);
     L(end+1) = sprintf("noise-floor onset         : %.0f Hz at a %.2f dB threshold (file Nyquist %.0f Hz)", ...
         S.cutHz, S.floorThr, S.fs/2);
     if ~isnan(S.combHz)
@@ -741,8 +775,9 @@ function s = ac_rolloff_verdict(S)
 % Natural surface EMG falls off at roughly 12 dB/octave above its peak.
 if S.slopeHigh < 2 * S.slopeMid && S.slopeHigh < -20
     s = sprintf(['That much steeper fall near 450 Hz looks like a hardware low-pass, which ' ...
-         'points to the 20-450 Hz mode: its low-pass is specified at 80 dB/decade (24 dB/octave; ' ...
-         'Delsys spec, check the manual), so EMG plus filter would fall by about %.0f dB/octave.'], ...
+         'points to the 20-450 Hz mode: Delsys specifies a 4-pole Butterworth low-pass ' ...
+         '(80 dB/decade, 24 dB/octave; Trigno user guides PM-W01 2010 and MAN-039-1-2 2023), ' ...
+         'so EMG plus filter would fall by about %.0f dB/octave.'], ...
          -S.slopeMid + 24);
 else
     s = 'The fall near 450 Hz is not clearly steeper, so the high end does not decide either.';

@@ -15,11 +15,11 @@ for scale = ["dB", "linear"]
     for kind = ["all", "quiet"]
         ax = nexttile(tl); hold(ax, 'on');
         y = median(L.SP.(kind), 2, 'omitnan');
-        b = FIT(FIT.muscle == "all" & FIT.samples == kind, :);
+        b = FIT(FIT.muscle == "all" & FIT.samples == kind, :);   % best generic fit
         curves = {y, 'k-', 1.8, 'median spectrum'; ...
             b.passband_dB + hp(f, b.corner_Hz, b.order), 'r--', 1.3, sprintf('best fit: order %d, %.1f Hz', b.order, b.corner_Hz); ...
-            b.passband_dB + hp(f, 10, 2), '-', 1.1, '10 Hz, 2nd order'; ...
-            b.passband_dB + hp(f, 20, 2), '-', 1.1, '20 Hz, 2nd order'};
+            b.passband_dB + hp(f, 10, 2), '-', 1.1, 'Delsys 10-850 mode: 2-pole, 10 Hz'; ...
+            b.passband_dB + hp(f, 20, 2), '-', 1.1, 'Delsys 20-450 mode: 2-pole, 20 Hz'};
         cols = {[0 0 0], [0.85 0 0], [0.2 0.5 0.9], [0.9 0.5 0.1]};
         if kind == "all"
             curves(end+1, :) = {median(L.SP.burst, 2, 'omitnan'), ':', 1.2, 'burst samples'};

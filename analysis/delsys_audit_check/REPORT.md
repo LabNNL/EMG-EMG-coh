@@ -51,6 +51,19 @@ Read-only investigation, 2026-10-26. Nothing in the data, results or pipeline wa
 
 ## 4. Filter shape
 
+### What Delsys publishes
+
+Both sources state the same filter design: Butterworth, **2 poles for the high-pass, 4 poles for the low-pass**.
+
+| Source | Modes | Filter |
+|---|---|---|
+| *Trigno Wireless System Users Guide*, October 2010 edition, PM-W01 (MAN-012-2-0): first-generation Trigno sensor | 20–450 Hz only | 20 ± 5 Hz, > 40 dB/decade; 450 ± 50 Hz, > 80 dB/decade; "maximally flat Butterworth" |
+| *Trigno Quattro, Duo, Mini EMG Sensor User's Guide*, MAN-039-1-2, 2023: current sensors | 20–450 Hz **or** 10–850 Hz, input range 11 or 22 mV | "Butterworth … 2 pole high pass corner, 4 pole low pass corner" |
+
+Our files carry the "Delsys IM EMG" and "IM AUX" (gyroscope, magnetometer) plugins, i.e. Trigno IM-generation sensors. No guide for that exact sensor was found. Its EMG input range of ±11 mV is one of the two settings above.
+
+### Generic fits
+
 Method:
 - Raw EMG, before any pipeline filter.
 - Morlet wavelet power (wave number 7, as in the analysis), inside the cone of influence, per participant × condition × leg × muscle: 1,791 channels.
@@ -79,6 +92,33 @@ The quiet-sample spectrum, with no muscle activity, **peaks at about 10 Hz** and
 - A 20 Hz, 2nd-order filter fits only if the signal entering the sensor carried about 12 dB more power at 8 Hz than at 30–60 Hz.
 - With a 20 Hz filter, a quiet-period peak at 10 Hz would need an input with a strong component of its own at about 10–15 Hz (soft-tissue vibration is one candidate).
 - This conflicts with the high end of the spectrum, whose 33 dB/octave fall near 450 Hz points to the 20–450 Hz mode (`docs/acquisition.md`).
+
+### Fits of the published Delsys filters
+
+**High-pass, 2-pole Butterworth.** Passband level free, input assumed flat, 2–40 Hz, error (RMSE) in dB:
+
+| Model | all samples | quiet samples |
+|---|---|---|
+| 10 Hz (10–850 mode) | **1.10** | 4.14 |
+| 15 Hz (lower tolerance of the 20 Hz corner) | 3.45 | 6.55 |
+| 20 Hz (20–450 mode) | 5.20 | 8.30 |
+| best free corner (8.5 Hz) | 0.53 | 1.72 |
+
+Per muscle, the ordering is the same (`S3_FIT_RESULTS.csv`).
+
+**Low-pass, 4-pole Butterworth** (`Tools/audit_c3d_acquisition.m`):
+- Fitted to the median raw spectrum over 150–600 Hz, with the EMG's own decline modelled as a power law. The fit stops at 600 Hz because the numerical floor takes over above it.
+- Best corner: **375 Hz**, RMSE 0.27 dB.
+- At 450 Hz (20–450 mode): 0.97 dB.
+- At 850 Hz (10–850 mode): 2.66 dB, no better than no filter at all (2.70 dB).
+
+**With the published filters, neither mode fits both ends:**
+- The **high end** requires a low-pass near 375–450 Hz, i.e. the **20–450 Hz mode**. An 850 Hz low-pass cannot produce the observed steepening.
+- The **low end** matches the **10 Hz** high-pass, unless the signal entering the sensor carries much more power at 8–15 Hz than at 30–60 Hz.
+
+**The consistent single-mode reading** is 20–450 Hz with a strong low-frequency input (movement artifact or soft-tissue vibration). The EMG–accelerometer coherence in section 5 supports the presence of such an input.
+
+**The alternative** is a mix of modes across participants, which a pooled median would blend. It has not been tested here; it would need the two corners fitted per participant.
 - **The two ends disagree, and the mode cannot be determined from the signals.**
 
 ## 5. Is the 8–20 Hz power EMG or movement artifact?
@@ -139,14 +179,14 @@ Source: the existing stage g results of the `alpha_beta_gamma` set (post-QC, `Co
 ## 6. Conclusion: are alpha (8–12) and low beta (13–20) defensible?
 
 **Alpha (8–12 Hz) is not defensible as EMG–EMG (neural) coherence in these data.**
-- The sensor's high-pass may sit right at or above it (20 Hz mode), and the files cannot rule this out.
+- The sensor's high-pass most likely sits above it: the 20–450 Hz mode, a 2-pole filter at 20 ± 5 Hz, i.e. about 12–16 dB down at 8–10 Hz. That is the only published mode consistent with the low-pass found near 375–450 Hz.
 - The EMG shares 0.22–0.27 coherence with the sensor's own accelerometer at 8–12 Hz, and QC does not reduce it.
 - 8–12 Hz EMG–EMG coherence persists when both muscles are silent: TA mid-stance, SOL–GM swing.
 
 **Low beta (13–20 Hz) is weaker but still contaminated.**
 - For the TA pair it follows the muscle bursts, which suggests a real EMG contribution.
 - But the EMG still shares about 0.2 coherence with the accelerometer (against 0.06 for the surrogate).
-- Under the 20 Hz mode it would sit 6–8 dB down the filter slope.
+- Under the 20–450 mode it sits 3–8 dB down the 2-pole filter slope.
 - For SOL–GM it does not follow the bursts.
 
 **Recommendation:** keep ≥ 20 Hz as the primary analysis. Report 13–20 Hz, if at all, as an exploratory TA result with these caveats, and do not interpret 8–12 Hz.

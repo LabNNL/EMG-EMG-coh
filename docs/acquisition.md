@@ -108,7 +108,11 @@ The data are the median spectrum of the analysed muscles, pooled over TAprox, TA
 - Over 150–300 Hz the spectrum falls by 9.8 dB per octave. That is the gentle decline of surface EMG above its peak, which is typically about 12 dB per octave.
 - Over 400–600 Hz it falls by 32.8 dB per octave, more than three times steeper.
 - Above about 100 Hz there is essentially no movement artifact, so the input is EMG with a steady slope. A sudden steepening can therefore only come from the filter.
-- It matches a hardware low-pass at 450 Hz. The Delsys spec gives 80 dB/decade, i.e. 24 dB/octave, for the 20–450 Hz mode (quoted from memory; check the manual). EMG's own 9.8 plus 24 is about 34 dB/octave, against 32.8 measured.
+- It matches a hardware low-pass near 450 Hz:
+  - Delsys specifies the EMG filters as Butterworth, 2-pole high-pass and 4-pole low-pass (80 dB/decade, i.e. 24 dB/octave). Sources: *Trigno Wireless System Users Guide*, PM-W01, 2010 (20 ± 5 Hz, 450 ± 50 Hz); *Trigno Quattro/Duo/Mini EMG Sensor User's Guide*, MAN-039-1-2, 2023 (20–450 Hz or 10–850 Hz).
+  - EMG's own 9.8 plus 24 is about 34 dB/octave, against 32.8 measured.
+  - A 4-pole low-pass fitted over 150–600 Hz, with a power-law EMG slope, puts the corner at 375 Hz (RMSE 0.27 dB). 450 Hz gives 0.97 dB; 850 Hz gives 2.66 dB, no better than no filter.
+- But the published 2-pole high-pass at 20 Hz fits the low end poorly (5.2 dB RMSE, against 1.1 dB at 10 Hz). Neither published mode fits both ends, unless the signal entering the sensor carries strong 8–15 Hz power: movement artifact or soft-tissue vibration. See `analysis/delsys_audit_check/REPORT.md`.
 - In the 10–850 Hz mode the response would stay flat to about 850 Hz.
 - All slopes are measured by `audit_c3d_acquisition`:
   - the high-end ones on the spectrum smoothed with a running median, so the 74 Hz lines do not bias them;

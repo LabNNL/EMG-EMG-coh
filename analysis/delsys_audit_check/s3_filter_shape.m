@@ -73,6 +73,14 @@ for g = groups'
         y = median(SP.(kind)(:, sel), 2, 'omitnan');
         [best, fitGrid] = fit_highpass(freq, y, [2 40]);
         FIT = [FIT; [table(g, kind, 'VariableNames', {'muscle','samples'}), struct2table(best)]]; %#ok<AGROW>
+        % the two published Delsys modes: 2-pole Butterworth high-pass at
+        % 20 Hz (+/- 5 Hz, Trigno guide PM-W01) or at 10 Hz (MAN-039-1-2)
+        pub = {"published_20Hz_2pole", 20, 20; "published_20Hz_2pole_tol15_25", 15, 25; "published_10Hz_2pole", 10, 10};
+        for q = 1:size(pub, 1)
+            b = fitGrid(fitGrid.order == 2 & fitGrid.corner_Hz >= pub{q,2} & fitGrid.corner_Hz <= pub{q,3}, :);
+            [~, k] = min(b.rmse_dB);
+            FIT = [FIT; [table(g, kind + "_" + pub{q,1}, 'VariableNames', {'muscle','samples'}), b(k, :)]]; %#ok<AGROW>
+        end
         if g == "all"
             for n = [1 2 4]
                 b = fitGrid(fitGrid.order == n, :);
@@ -102,8 +110,8 @@ for kind = ["all", "quiet"]
     plot(ax, freq, y, 'k-', 'LineWidth', 1.8, 'DisplayName', 'median spectrum');
     plot(ax, freq, b.passband_dB + hp_db(freq, b.corner_Hz, b.order), 'r--', 'LineWidth', 1.3, ...
         'DisplayName', sprintf('best fit: order %d, %.1f Hz (RMSE %.2f dB)', b.order, b.corner_Hz, b.rmse_dB));
-    plot(ax, freq, b.passband_dB + hp_db(freq, 10, 2), '-', 'Color', [0.2 0.5 0.9], 'LineWidth', 1.1, 'DisplayName', '10 Hz, 2nd order');
-    plot(ax, freq, b.passband_dB + hp_db(freq, 20, 2), '-', 'Color', [0.9 0.5 0.1], 'LineWidth', 1.1, 'DisplayName', '20 Hz, 2nd order');
+    plot(ax, freq, b.passband_dB + hp_db(freq, 10, 2), '-', 'Color', [0.2 0.5 0.9], 'LineWidth', 1.1, 'DisplayName', 'Delsys 10-850 mode: 2-pole, 10 Hz');
+    plot(ax, freq, b.passband_dB + hp_db(freq, 20, 2), '-', 'Color', [0.9 0.5 0.1], 'LineWidth', 1.1, 'DisplayName', 'Delsys 20-450 mode: 2-pole, 20 Hz');
     if kind == "all"
         plot(ax, freq, median(SP.burst, 2, 'omitnan'), ':', 'Color', [0.4 0.4 0.4], 'LineWidth', 1.2, 'DisplayName', 'burst samples');
     end
