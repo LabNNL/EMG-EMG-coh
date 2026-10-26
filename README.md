@@ -76,11 +76,19 @@ POI windows live in `C.physio.phase_windows_pct`.
 
 | `band_set` | Bands | |
 |---|---|---|
-| `"highbeta_gamma"` (default) | HighBeta 20–30, Gamma 31–60 Hz | the primary analysis |
-| `"beta_gamma"` | Beta 13–30, Gamma 31–60 Hz | comparison |
-| `"alpha_beta_gamma"` | Alpha 8–12, Beta 13–30, Gamma 31–60 Hz | comparison; the bands used until 2026-10 |
+| `"highbeta_gamma"` (default) | HighBeta 20–30, Gamma 31–60 Hz | **the analysis** |
+| `"beta_gamma"` | Beta 13–30, Gamma 31–60 Hz | comparison only; results archived |
+| `"alpha_beta_gamma"` | Alpha 8–12, Beta 13–30, Gamma 31–60 Hz | comparison only; the bands used until 2026-10; results archived |
 
-The primary analysis uses ≥ 20 Hz only, because the Delsys sensor high-pass (10 or 20 Hz) cannot be confirmed for every participant and lower frequencies carry cycle-locked movement artifact ([docs/acquisition.md](docs/acquisition.md)). Each set has its own outputs for stages f, g and h (`mat_data/<stage folder>/bands_<set>/` and `Results/bands_<set>/`), so the sets live side by side; a set needs its own run from stage f, because which cycles are kept depends on the lowest band. Morlet wave number 7.
+**The analysis uses HighBeta and Gamma only (≥ 20 Hz).** Below 20 Hz the EMG is dominated by movement artifact:
+- it shares 0.22–0.27 coherence with the same sensor's accelerometer at 8–12 Hz, and cycle QC does not remove it;
+- the Delsys sensor high-pass may itself sit at 20 Hz.
+
+Sources: [docs/acquisition.md](docs/acquisition.md) and [docs/delsys_bandwidth_check.md](docs/delsys_bandwidth_check.md).
+
+The other two sets can still be run for comparison. Their earlier results (2026-10-25) are archived in `attic/ResultsArchive/_archive_alpha_beta_sets_2026-10/` and `mat_data/_archive_alpha_beta_sets_2026-10/`.
+
+Each set has its own outputs for stages f, g and h (`mat_data/<stage folder>/bands_<set>/` and `Results/bands_<set>/`) and needs its own run from stage f, because which cycles are kept depends on the lowest band. Morlet wave number 7.
 
 ---
 
@@ -111,6 +119,8 @@ EMG-EMG-coh/
 │   ├── check_repo.m                 # static checks over the project code
 │   ├── check_against_baseline.m     # are the f/g/h tables still the same numbers?
 │   ├── audit_c3d_acquisition.m      # what the .c3d files say about the recording
+│   ├── delsys_bandwidth_check/      # Delsys bandwidth mode; is 8-20 Hz EMG or artifact? (docs/delsys_bandwidth_check.md)
+│   ├── check_spectral_qc_full_signal.m  # d_b spectral QC: first 10 s vs whole signal
 │   ├── audit_wavelet_transform_scope.m  # coherence under per-trial vs concatenated transforms
 │   ├── test_compute_pair_tfr.m      # synthetic checks of the stage-g transform
 │   └── baseline/                    # reference check report + output checksums
@@ -169,6 +179,8 @@ check_repo('Save', 'report.txt')            % also write it to a file
 ```
 
 It reports config settings read by code but not defined, config fields assigned twice or never read, duplicate `.m` filenames, project function names that also resolve outside the repository, functions called but not resolvable, and Code Analyzer messages.
+
+`Tools/delsys_bandwidth_check/` goes further on the EMG hardware: which Delsys bandwidth mode was used, and whether the 8–20 Hz EMG is muscle activity or movement artifact. Run it with `run_delsys_bandwidth_check.m`, about 30 min; outputs go to `Results/acquisition_audit/delsys_bandwidth_check/`, findings to [docs/delsys_bandwidth_check.md](docs/delsys_bandwidth_check.md).
 
 `Tools/audit_c3d_acquisition.m` is the companion tool for the recordings rather than the code:
 
@@ -283,7 +295,7 @@ Intermediate files go to `<project_data_root>/mat_data/<subfolder>` (see [Data a
 
 ### d_b: Rule-based cleaning (`d_b_rule_based_cleaning`)
 
-- **Signal-level checks** (PASS / WARN / FAIL): NaN fraction, flatline blocks, 50/60 Hz line-noise ratio, and spectral shape (250–450 Hz over 10–250 Hz power). Line noise and spectral shape use a Welch spectrum of the whole signal (`spec_window_sec`); before 2026-10-26 they used its first 10 s and the shape rule also had a 0–5 Hz ratio, which could not fail on the band-passed signal (`analysis/spectral_qc_full_signal/`). If a signal FAILs, all of its bursts are rejected.
+- **Signal-level checks** (PASS / WARN / FAIL): NaN fraction, flatline blocks, 50/60 Hz line-noise ratio, and spectral shape (250–450 Hz over 10–250 Hz power). Line noise and spectral shape use a Welch spectrum of the whole signal (`spec_window_sec`); before 2026-10-26 they used its first 10 s and the shape rule also had a 0–5 Hz ratio, which could not fail on the band-passed signal (`Tools/check_spectral_qc_full_signal.m`, output in `Results/d_b_rule_based_cleaning/spectral_qc_full_signal/`). If a signal FAILs, all of its bursts are rejected.
 - **Burst-level rules** currently active:
   - global spike: robust z of the burst peak against the other bursts in the same signal is above 5
   - median frequency below 20 Hz
@@ -342,7 +354,7 @@ Runs once per input dataset: `FULL` (all bands of the set, e.g. 20–60 Hz) and 
 
 ### h: Coherence statistics (`h_coherence_stats`)
 
-`h_coherence_stats` runs one function per step, in `Functions/h_stats/h_stats_steps/`: `h_build_tables` → `h_age_correlations` → `h_continuous_age_models` → `h_power_correlations` → `h_sample_recap` → `h_descriptives_and_categorical_models` → `h_power_control_models` → `h_band_triplet_figures` → `h_main_effect_figures` → `h_spectrum_curves_and_spm` → `h_cycle_triplets`, then saves the workspace. Optional steps check their own switch in `C.h_stats`.
+`h_coherence_stats` runs one function per step, in `Functions/h_stats/h_stats_steps/`: `h_build_tables` → `h_age_correlations` → `h_continuous_age_models` → `h_power_correlations` → `h_sample_recap` → `h_descriptives_and_categorical_models` → `h_power_control_models` → `h_band_triplet_figures` → `h_main_effect_figures` → `h_pooled_coherence` → `h_spectrum_curves_and_spm` → `h_cycle_triplets`, then saves the workspace. Optional steps check their own switch in `C.h_stats`.
 
 - **Primary analysis.** For each pair separately and each band, the DV is the bandwidth-normalized AUC in the POI of the `equalized` coherence. Each band's value comes from its own band-specific dataset, and legs are averaged per participant. The model:
 
@@ -444,13 +456,6 @@ Old steps, replaced and switched off:
 
 ---
 
-## Separate analyses (`analysis/`)
-
-Each folder has its own scripts and `REPORT.md`; outputs go to its `out/` (git-ignored). They read the pipeline's outputs and change nothing in them.
-
-- [analysis/pooled_coherence/](analysis/pooled_coherence/REPORT.md): pooled coherence per age group × surface × pair (Amjad et al. 1997), with 95% confidence limits, surrogate thresholds, age-group difference tests and a homogeneity test. It reuses stage g's functions; `config_emg("alpha_beta_gamma")` gives it the 8–60 Hz set's settings.
-- [analysis/delsys_audit_check/](analysis/delsys_audit_check/REPORT.md): which Delsys bandwidth mode was used, and whether 8–20 Hz EMG is muscle activity or movement artifact.
-
 ## Standalone scripts
 
 - [scripts/tour_one_pair.m](scripts/tour_one_pair.m)
@@ -500,7 +505,7 @@ Each folder has its own scripts and `REPORT.md`; outputs go to its `out/` (git-i
 
 ## Known issues
 
-- `Results/` holds only current outputs: the three band sets (`bands_<set>/`, run 2026-10-25), stages a–e (run 2026-10-24) and the acquisition audit. Everything older (pre-correctness and 8–60 Hz runs, July kinematics results, stale outputs, OneDrive conflict copies) is in `attic/ResultsArchive/`, which git ignores, with a `MANIFEST.csv` of where each file came from.
+- `Results/` holds only current outputs: the analysed band set (`bands_highbeta_gamma/`), stages a–e (run 2026-10-24) and the acquisition audit with the Delsys check. Everything older (pre-correctness and 8–60 Hz runs, the beta_gamma and alpha_beta_gamma comparison sets, July kinematics results, stale outputs, OneDrive conflict copies) is in `attic/ResultsArchive/`, which git ignores, with a `MANIFEST.csv` of where each file came from.
 - **OneDrive and `Results/`.** `Results/` is inside the OneDrive-synced repository. Pause syncing during a run, otherwise a table being rewritten can end up empty with its content in a `<name> 2.csv` copy ([docs/reproduce.md](docs/reproduce.md#pause-onedrive-while-it-runs)). Conflict copies from the 2026-10-24/25 reruns are in `attic/ResultsArchive/_onedrive_conflicts/`.
 - **Residual of the junction fix.** Stage b band-passes each subject's concatenated cycles, across trial boundaries, so a few tens of ms of filter ringing at trial junctions are already in the signal that stage g transforms. Per-trial transforms keep the wavelet from smearing it, but cannot remove it. Fixing it would mean rerunning stages a–e.
 - **N_common = 10.** Equalization uses the smallest cycle count in the dataset, which is set by the 10-cycle inclusion cutoff (`min_cycles_required`). Every signal is therefore analysed with 10 cycles, which keeps signals comparable but discards most of the available cycles for the better recordings.

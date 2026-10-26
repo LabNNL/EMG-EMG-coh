@@ -21,7 +21,7 @@ The repository, and with it `Results/`, sits in a OneDrive folder. The pipeline 
 
 ## Which stages to run
 
-Choose the band set first (`C.analysis.band_set`, top of `config/config_emg.m`). Running another set does not touch the outputs of the others.
+The band set is `C.analysis.band_set` (top of `config/config_emg.m`); the analysis uses `"highbeta_gamma"`. Running another set, for comparison, does not touch the outputs of the others.
 
 Every stage reads the previous stage's `.mat` files from `mat_data/`, so you only rerun from the first stage whose inputs or code changed. The switches are `C.parameters_running.run_*` at the top of `config/config_emg.m`; then run `main_coherence_analysis`.
 
@@ -37,7 +37,7 @@ All in `config/config_emg.m`. Changing any of these changes the results.
 
 | Setting | Value | Meaning |
 |---|---|---|
-| `C.analysis.band_set` | `"highbeta_gamma"`: HighBeta [20 30], Gamma [31 60] Hz | The primary analysis uses ≥ 20 Hz only (see `docs/acquisition.md`, "Why the analysis starts at 20 Hz"). `"beta_gamma"` and `"alpha_beta_gamma"` are kept for comparison. Each set has its own outputs (`mat_data/<stage>/bands_<set>/`, `Results/bands_<set>/`) and needs its own run from stage f, because stage f's cycle-rejection boundaries depend on the lowest band. |
+| `C.analysis.band_set` | `"highbeta_gamma"`: HighBeta [20 30], Gamma [31 60] Hz | The primary analysis uses ≥ 20 Hz only (see `docs/acquisition.md`, "Why the analysis starts at 20 Hz"). `"beta_gamma"` and `"alpha_beta_gamma"` are kept for comparison only; their 2026-10-25 results are archived. Each set has its own outputs (`mat_data/<stage>/bands_<set>/`, `Results/bands_<set>/`) and needs its own run from stage f, because stage f's cycle-rejection boundaries depend on the lowest band. |
 | `C.b_preproc.bandpass` | 8–450 Hz, 4th-order Butterworth, zero phase | Does not bias coherence (see `docs/acquisition.md`). |
 | `C.f_final_signals.params.cycle_policy` | see config | Which cycles are kept, per band. |
 | `C.g_coherence.params.transform_scope` | `"per_trial"` | One wavelet transform per stretch of continuous recording. Before 2026-10 it was one transform over the glued kept cycles (`"concatenated"`), which put artificial jumps into the signal at every trial boundary and every rejected cycle. |
@@ -63,13 +63,15 @@ Results: `Results/bands_<set>/h_coherence_stats_pair_phase_main/tables/CONTINUOU
 
 Figures: the band-triplet, continuous-age and main-effect plots (`main_effects/`; age continuous, age groups, condition) print the Holm-adjusted p-values of the primary model and name it in a footer. Age groups in the boxplots are for display only. The pairwise bars are Mann-Whitney or Wilcoxon tests with FDR correction, on one value per participant. The spectrum SPM follow-ups (condition within each age group, age within each condition) are Bonferroni-corrected over the strata of each figure.
 
+Pooled coherence (`h_pooled_coherence`, switch `C.h_stats.pooled.enable`): a descriptive group-level estimate per age group × surface × pair (Amjad et al. 1997). It recomputes each participant's spectra with stage g's own functions (and stops if they do not reproduce the stored individual coherence), then adds a 95% confidence limit, a cycle-re-pairing surrogate threshold, age-group difference tests and a homogeneity test. Tables in `tables/pooled_coherence/`, figures in `pooled_coherence/`; method and results in [pooled_coherence.md](pooled_coherence.md).
+
 ## Checking a rerun
 
 - Previous outputs:
   - `mat_data/_archive_before_20hz_2026-10/` and `attic/ResultsArchive/_archive_before_20hz_2026-10/`: the 8–60 Hz run with stage-f run ids, just before the ≥ 20 Hz rerun. The `Results` one also holds the transform-scope audit CSVs.
   - `mat_data/_archive_before_junction_fix_2026-10/` and `attic/ResultsArchive/_archive_before_correctness_round/`: from before the 2026-10 correctness round.
 - **`check_against_baseline`** works on the band set chosen in the config and compares every table of stages f, g and h (each CSV, each XLSX sheet) number by number against a saved reference: same columns, same rows, numbers within 1e-10, text identical. Run `check_against_baseline('MakeReference', true)` before a change that should not alter results (one reference per band set, in `Results/bands_<set>/_reference_tables/`), rerun the stages, then `check_against_baseline()`. Everything is deterministic: a rerun of unchanged code gives "same" on all tables, since the SPM permutation tests are seeded (`C.h_stats.spectrum.nonparam_seed`).
-- `Tools/baseline/RESULTS_BASELINE_<date>_band_sets.sha256` lists the checksum of every table and figure of the three band sets (Results/bands_<set>/). From the repository root, `shasum -a 256 -c Tools/baseline/RESULTS_BASELINE_<date>.sha256 | grep -v OK$` lists what differs. Figures can differ byte-wise across MATLAB versions; compare the CSVs first.
+- `Tools/baseline/RESULTS_BASELINE_<date>_highbeta_gamma.sha256` lists the checksum of every table and figure of the analysed band set (`Results/bands_highbeta_gamma/`). From the repository root, `shasum -a 256 -c Tools/baseline/RESULTS_BASELINE_<date>.sha256 | grep -v OK$` lists what differs. Figures can differ byte-wise across MATLAB versions; compare the CSVs first.
 - `Tools/test_compute_pair_tfr` checks the wavelet transform scopes on synthetic data (seconds).
 - `Tools/audit_wavelet_transform_scope` recomputes the equalized coherence of every pair under the old and new transform scopes and reports the differences (~30 min per dataset; `'FromRows'` rebuilds the summary from a saved run).
 - Stage h moves tables and figures it did not rewrite to `attic/ResultsArchive/<same path>/_stale_<time>/` (with a `MANIFEST.csv`), so whatever sits in `tables/`, `models/` and the figure folders comes from the last run.

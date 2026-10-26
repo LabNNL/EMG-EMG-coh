@@ -13,7 +13,9 @@ MATLAB pipeline for EMG-EMG wavelet coherence during gait (stages a→h; see REA
 
 ## Key decisions
 
-- **Band set toggle** `C.analysis.band_set` (top of the config): `highbeta_gamma` (primary), `beta_gamma`, `alpha_beta_gamma`. Each set has its own f/g/h outputs: `mat_data/<stage>/bands_<set>/`, `Results/bands_<set>/`, own regression reference. All three were run on 2026-10-25; comparison in `docs/acquisition.md` ("Other band sets").
+- **HighBeta + Gamma only (decided 2026-10-26).** No Alpha and no Beta 13–30: below 20 Hz the EMG is dominated by movement artifact (`docs/delsys_bandwidth_check.md`).
+  - The band-set toggle `C.analysis.band_set` stays, with `highbeta_gamma` as the analysis; `beta_gamma` and `alpha_beta_gamma` are comparison only.
+  - Their 2026-10-25 results are archived in `attic/ResultsArchive/_archive_alpha_beta_sets_2026-10/` and `mat_data/_archive_alpha_beta_sets_2026-10/`; the comparison is recorded in `docs/acquisition.md` ("Earlier comparison with lower bands").
 - **The primary analysis uses only ≥ 20 Hz**: bands HighBeta [20 30] and Gamma [31 60] Hz, decided 2026-10-24. The Delsys high-pass (10 or 20 Hz) cannot be confirmed for every participant, and below 20 Hz cycle-locked movement artifact inflates coherence. Every stage loops over the band list; band names have no underscore (they prefix columns such as `HighBeta_AUC_norm`). Stage b's 8–450 Hz band-pass stays.
 - Primary model: `AUC_norm ~ AgeYears_z * condition + (1|subject)` per pair (TAprox_TAdist, SOL_GM) and band, POI scope, `equalized` source, legs averaged.
 - Effects coding, REML and Satterthwaite DF for every stage-h model (`C.h_stats.lme`, `fit_h_lme`, `get_lme_term_stats`). The interaction is kept.
@@ -38,7 +40,7 @@ Follow-ups:
 - `ae69497`: SPM spectrum tests, stale metadata, plot guards.
 - `c61ccbb`: cluster p-values (were all NaN).
 - `b5fcf1d`, `27cf7fd`, `b88268b`: acquisition audit and docs. The native sampling rate is unknown; the 963 Hz feature is a harmonic of the sensors' 74 Hz auxiliary-channel comb.
-- Branch `qc-spectral-fullsignal` (2026-10-26): d_b line-noise and spectral-shape checks use a Welch spectrum of the whole signal (were: first 10 s), and the 0–5 Hz rule is gone (it could not fail on the band-passed signal). Only d_b rerun: `QC_bursts_summary.csv` byte-identical, same 39 failed signals (all-zero channels; analysed: CTL_65 right SOL), so e–h unchanged. Check: `analysis/spectral_qc_full_signal/`. Archive: `_archive_before_fullsignal_specqc_2026-10/`.
+- Branch `qc-spectral-fullsignal` (2026-10-26): d_b line-noise and spectral-shape checks use a Welch spectrum of the whole signal (were: first 10 s), and the 0–5 Hz rule is gone (it could not fail on the band-passed signal). Only d_b rerun: `QC_bursts_summary.csv` byte-identical, same 39 failed signals (all-zero channels; analysed: CTL_65 right SOL), so e–h unchanged. Check: `Tools/check_spectral_qc_full_signal.m` → `Results/d_b_rule_based_cleaning/spectral_qc_full_signal/`. Archive: `_archive_before_fullsignal_specqc_2026-10/`.
 
 Correctness round, 2026-10-24 (plan: `~/.claude/plans/ok-good-now-to-melodic-puffin.md`):
 
@@ -69,6 +71,11 @@ Gait (2026-10-25, `gait_*` steps, `docs/gait_manipulation_check.md`):
 - 9 participants have no pelvis markers (heel speed used). CTL_72 is an outlier at 2 m/s, kept in.
 
 `Results/` holds only current outputs; everything older is in `attic/ResultsArchive/` (git-ignored, with MANIFEST.csv). Previous outputs are in `mat_data/_archive_before_20hz_2026-10/` and `attic/ResultsArchive/_archive_before_20hz_2026-10/` (and the older `_archive_before_junction_fix_2026-10/`, `_archive_before_correctness_round/`).
+
+Added 2026-10-26:
+- **Pooled coherence** per age group × surface × pair (Amjad 1997) is the stage-h step `h_pooled_coherence` (`C.h_stats.pooled`); see `docs/pooled_coherence.md`.
+- **Delsys bandwidth check:** `Tools/delsys_bandwidth_check/` → `Results/acquisition_audit/delsys_bandwidth_check/`; see `docs/delsys_bandwidth_check.md`.
+- **No `analysis/` folder any more:** checks of the data live in `Tools/`, outputs in `Results/`, reports in `docs/`.
 
 ## Open
 
