@@ -239,6 +239,13 @@ end
 % Spectra
 % ======================================================================
 
+function b = ac_slope(f, p, lo, hi)
+% Least-squares slope of p (dB) against log2(f) between lo and hi Hz.
+m = f >= lo & f <= hi;
+c = polyfit(log2(f(m)), p(m), 1);
+b = c(1);
+end
+
 function muscles = ac_muscles(m, C)
 % Muscle names (as in Association.m, e.g. "EMG_SOL"), or "all".
 m = string(m);
@@ -383,7 +390,16 @@ catch
     % findpeaks needs the Signal Processing Toolbox; skip quietly
 end
 
+% Roll-off slopes (dB per octave) of the spectrum smoothed by a running
+% median, so the narrow 74 Hz lines do not bias them. Surface EMG falls off
+% gently above its peak; a much steeper stretch is a hardware low-pass.
+pSm = movmedian(p, 61);
+slope = @(lo, hi) ac_slope(fr, pSm, lo, hi);
+slopeMid = slope(150, 300);
+slopeHigh = slope(400, 600);
+
 S = struct('ok', true, 'f', fr, 'p', p, 'fs', fs, 'nSeg', nSeg, ...
+    'slopeMid', slopeMid, 'slopeHigh', slopeHigh, ...
     'nFiles', numel(files), 'peakHz', peakHz, 'cornerHz', cornerHz, ...
     'cutHz', cutHz, 'floorDb', floorDb, 'nfft', nfft, 'floorThr', floorThr, ...
     'combHz', combHz, 'combLines', combLines, 'pMean', pMean, ...
@@ -582,6 +598,8 @@ if S.ok
         [~, i] = min(abs(S.f - v));
         L(end+1) = sprintf("   level at %2g Hz          : %.1f dB below peak", v, S.p(i)); %#ok<AGROW>
     end
+    L(end+1) = sprintf("roll-off 150-300 Hz       : %.1f dB/octave", S.slopeMid);
+    L(end+1) = sprintf("roll-off 400-600 Hz       : %.1f dB/octave", S.slopeHigh);
     L(end+1) = sprintf("noise-floor onset         : %.0f Hz at a %.2f dB threshold (file Nyquist %.0f Hz)", ...
         S.cutHz, S.floorThr, S.fs/2);
     if ~isnan(S.combHz)
@@ -621,12 +639,14 @@ if S.ok
         'Which band looks weakest depends on the estimator, so do not rank them from ' ...
         'this alone - judge a band from the coherence results themselves.']);
     L(end+1) = sprintf([ ...
-        'At 10 Hz the median spectrum is %.1f dB below its peak. A 20 Hz hardware ' ...
-        'high-pass would put 8-12 Hz considerably further down than that, so these ' ...
-        'recordings look more consistent with a 10-850 Hz sensor mode than a 20-450 Hz ' ...
-        'one. Treat that as an argument, not a measurement: the figure moves by several ' ...
-        'dB between samples, so judge it from a run over many files, not a handful.'], ...
-        -ac_level(S, 10));
+        'Sensor mode (10-850 Hz or 20-450 Hz): the two ends of the spectrum point in ' ...
+        'different directions. At 10 Hz the median spectrum is only %.1f dB below its ' ...
+        'peak, which a 20 Hz high-pass alone would not leave; but these are whole walking ' ...
+        'trials, and movement artifact below 20 Hz can refill a band the sensor attenuated, ' ...
+        'so the low end does not decide. The high end is cleaner: the spectrum falls by ' ...
+        '%.1f dB/octave over 400-600 Hz against %.1f dB/octave over 150-300 Hz. %s ' ...
+        'Either way the %g-%g Hz analysis bands sit inside the passband.'], ...
+        -ac_level(S, 10), -S.slopeHigh, -S.slopeMid, ac_rolloff_verdict(S), ac_band_range(C));
     if ~isnan(S.combHz)
         L(end+1) = sprintf([ ...
             'The spectrum carries a comb of narrow lines spaced %.1f Hz apart, all above ' ...
@@ -665,6 +685,16 @@ for i = 1:numel(names)
     pw(i) = mean(lin(m));
 end
 reldb = 10 * log10(pw / max(pw));
+end
+
+function s = ac_rolloff_verdict(S)
+% Natural surface EMG falls off at roughly 12 dB/octave above its peak.
+if S.slopeHigh < 2 * S.slopeMid && S.slopeHigh < -20
+    s = ['That much steeper fall near 450 Hz looks like a hardware low-pass, ' ...
+         'which points to the 20-450 Hz mode.'];
+else
+    s = 'The fall near 450 Hz is not clearly steeper, so the high end does not decide either.';
+end
 end
 
 function r = ac_band_range(C)
