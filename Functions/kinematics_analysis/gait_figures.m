@@ -59,7 +59,7 @@ function fig = parameter_grid(T, params, nRows, CONT, C, rng)
                 v = v(isfinite(v));
                 if isempty(v), continue; end
                 x = ia + off(ic);
-                col = P.condition_colors(ic, :);
+                col = get_condition_color(conds(ic), C);
                 scatter(ax, x + 0.09 * (rand(rng, size(v)) - 0.5), v, 9, col, P.condition_markers{ic}, ...
                     'filled', 'MarkerFaceAlpha', 0.35, 'MarkerEdgeColor', 'none');
                 hLeg(ic) = errorbar(ax, x, mean(v), std(v), P.condition_markers{ic}, 'Color', col, ...
@@ -105,7 +105,7 @@ function fig = speed_age_figure(T, CONT, C)
         h = gobjects(numel(ages), 1);
         for ia = 1:numel(ages)
             k = grp == ages(ia);
-            h(ia) = scatter(ax, age(k), v(k), 22, P.age_colors(ia, :), P.age_markers{ia}, 'filled', ...
+            h(ia) = scatter(ax, age(k), v(k), 22, get_age_color(ages(ia), C), P.age_markers{ia}, 'filled', ...
                 'MarkerEdgeColor', 'w', 'LineWidth', 0.5);
         end
         % age slope of the continuous model, drawn through the participant means
@@ -132,7 +132,7 @@ function fig = forest_figure(SENS, C)
     versions = {"speed_dimless", "original"; "speed_dimless", "original_same_rows"; ...
         "speed_dimless", "speed_adjusted"; "speed_mps", "speed_adjusted"};
     vLab = {'Primary model', 'Same rows', '+ dimensionless speed', '+ speed (m/s)'};
-    vCol = [0.35 0.35 0.35; 0.60 0.60 0.60; P.condition_colors(3, :); P.condition_colors(2, :)];
+    vCol = [0.35 0.35 0.35; 0.65 0.65 0.65; 0.05 0.05 0.05; 0.45 0.45 0.45];   % versions, not conditions: neutral
     vMk = {'o', 'o', 's', '^'};
     fig = new_figure(P.width_cm * 0.6, 2.2 + 1.5 * height(models));
     ax = axes(fig); hold(ax, 'on');

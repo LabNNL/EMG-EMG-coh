@@ -2083,12 +2083,10 @@ C.gait.stats.speed_covariates = ["speed_dimless", "speed_mps"];
 
 C.gait.plot.enable = true;
 C.gait.plot.dpi = 300;
-% Colour-blind safe. Conditions are ordered (Flat < Medium < High): one blue
-% hue light -> dark, plus a marker shape each, so identity is never colour alone.
-% Age groups (scatter plots only): Okabe-Ito, also with marker shapes.
-C.gait.plot.condition_colors = [0.55 0.75 0.88; 0.20 0.50 0.74; 0.03 0.22 0.42];
+% Colours are the project's (C.plotting.colors: reds for conditions, purples
+% for age groups), as in every other figure. Each condition and age group also
+% has its own marker shape, so identity never rests on colour alone.
 C.gait.plot.condition_markers = {'o', 's', '^'};
-C.gait.plot.age_colors = [0.902 0.624 0.000; 0.337 0.706 0.914; 0.000 0.620 0.451; 0.800 0.475 0.655];
 C.gait.plot.age_markers = {'o', 's', 'd', '^'};
 C.gait.plot.width_cm = 18;   % two-column journal width
 
