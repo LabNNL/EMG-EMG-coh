@@ -5,16 +5,22 @@ function gait_figures()
 % Reads   mat_gait_data/bands_<set>/GAIT_TABLES.mat, GAIT_STATS.mat   (gait_participant_tables, gait_stats)
 %         mat_stats_data/bands_<set>/COHERENCE_STATS_...mat           (stage h: T_subj, for the speed-age figure)
 % Writes  Results/bands_<set>/png_visualisation/gait_parameters/  (PNG at C.gait.plot.dpi, and vector PDF)
-%           FIG_GAIT_MAIN                main gait parameters by age group x condition
-%           FIG_GAIT_SUPP_ALL            every analysed parameter (foot clearance: Flat only)
-%           FIG_SPEED_AGE                participant speed against continuous age
-%           FIG_COHERENCE_SPEED_FOREST   age effect on coherence with and without speed
+%   Four layouts, each for three parameter sets: the main figure parameters
+%   (no suffix), every main parameter (_ALL; for FIG_GAIT_MAIN: FIG_GAIT_SUPP_ALL)
+%   and the supplementary parameters (_SUPP_OTHER):
+%           FIG_GAIT_MAIN         age group x surface (mean +/- SD)
+%           FIG_GAIT_SURFACE      surface only: participants per surface, mean +/- 95% CI,
+%                                 brackets = model post hoc contrasts (FDR)
+%           FIG_GAIT_AGE          continuous age: participant means over surfaces,
+%                                 the model's age line with its 95% CI
+%           FIG_GAIT_AGE_GROUPS   the same by age group, mean +/- 95% CI (display only)
+%   and   FIG_SPEED_AGE                speed against age, both speed measures
+%         FIG_COHERENCE_SPEED_FOREST   age effect on coherence with and without speed
 % Settings  C.gait.plot, C.gait.stats
 %
-% Dots are participants (mean over cycles and legs); markers are the mean
-% +/- SD of each age group x condition. Panel-title p-values come from the
-% continuous-age models (FDR across parameters); no model is fitted here
-% except the age line of FIG_SPEED_AGE, refitted with fit_h_lme.
+% Dots are participants (mean over cycles and legs). p-values come from the
+% continuous-age models (FDR within the parameter family). No model is fitted
+% here: age lines use the fixed effects that gait_stats saved (CONT_FIT).
 
     C = config_emg();
     G = C.gait;
@@ -25,13 +31,22 @@ function gait_figures()
     R = load(fullfile(matDir, 'GAIT_STATS.mat'));
     rng = RandStream('twister', 'Seed', 0);   % same jitter on every run
 
-    fig = parameter_grid(S.GAIT_ALL, G.stats.main_figure_parameters, 2, R.CONT, C, rng);
-    save_figure(fig, fullfile(G.io.plot_dir, 'FIG_GAIT_MAIN'), G.plot.dpi);
+    T = S.GAIT_ALL;
+    sets = {"", G.stats.main_figure_parameters; "_ALL", G.stats.parameters; ...
+        "_SUPP_OTHER", G.stats.supplementary_parameters};
+    for k = 1:size(sets, 1)
+        sfx = sets{k,1}; params = sets{k,2};
+        mainName = "FIG_GAIT_MAIN" + sfx;
+        if sfx ~= "", mainName = "FIG_GAIT" + replace(sfx, "_ALL", "_SUPP_ALL"); end   % FIG_GAIT_SUPP_ALL, FIG_GAIT_SUPP_OTHER
+        save_figure(parameter_grid(T, params, R.CONT, C, rng), fullfile(G.io.plot_dir, mainName), G.plot.dpi);
+        save_figure(surface_grid(T, params(params ~= "mfc_m"), R.CONT, R.POSTHOC, C, rng), ...
+            fullfile(G.io.plot_dir, "FIG_GAIT_SURFACE" + sfx), G.plot.dpi);
+        save_figure(age_grid(T, params, R, C), fullfile(G.io.plot_dir, "FIG_GAIT_AGE" + sfx), G.plot.dpi);
+        save_figure(age_group_grid(T, params, R.CONT, C, rng), ...
+            fullfile(G.io.plot_dir, "FIG_GAIT_AGE_GROUPS" + sfx), G.plot.dpi);
+    end
 
-    fig = parameter_grid(S.GAIT_ALL, G.stats.parameters, 3, R.CONT, C, rng);
-    save_figure(fig, fullfile(G.io.plot_dir, 'FIG_GAIT_SUPP_ALL'), G.plot.dpi);
-
-    fig = speed_age_figure(S.GAIT_ALL, R.CONT, C);
+    fig = speed_age_figure(T, R, C);
     save_figure(fig, fullfile(G.io.plot_dir, 'FIG_SPEED_AGE'), G.plot.dpi);
 
     fig = forest_figure(R.SENS, C);
@@ -40,13 +55,12 @@ end
 
 % ---------------------------------------------------------------------------
 
-function fig = parameter_grid(T, params, nRows, CONT, C, rng)
+function fig = parameter_grid(T, params, CONT, C, rng)
+% Age group x surface: participants, and mean +/- SD per cell.
     P = C.gait.plot;
     ages = string(C.plotting.age_order);
     conds = string(C.plotting.condition_order);
-    nCols = ceil(numel(params) / nRows);
-    fig = new_figure(P.width_cm, 5.2 * nRows);
-    tl = tiledlayout(fig, nRows, nCols, 'TileSpacing', 'compact', 'Padding', 'compact');
+    [fig, tl] = new_grid(numel(params), P);
     off = linspace(-0.25, 0.25, numel(conds));
     hLeg = gobjects(numel(conds), 1);
 
@@ -91,7 +105,155 @@ function s = p_lines(CONT, p)
     end
 end
 
-function fig = speed_age_figure(T, CONT, C)
+function fig = surface_grid(T, params, CONT, POSTHOC, C, rng)
+% Surface only: one dot per participant and surface, mean +/- 95% CI, and
+% brackets for the post hoc surface contrasts over all ages that pass FDR.
+    P = C.gait.plot;
+    conds = string(C.plotting.condition_order);
+    [fig, tl] = new_grid(numel(params), P);
+    for ip = 1:numel(params)
+        p = params(ip);
+        ax = nexttile(tl); hold(ax, 'on');
+        top = -Inf;
+        for ic = 1:numel(conds)
+            v = T.(p)(T.condition == conds(ic));
+            v = v(isfinite(v));
+            col = get_condition_color(conds(ic), C);
+            scatter(ax, ic + 0.18 * (rand(rng, size(v)) - 0.5), v, 10, col, P.condition_markers{ic}, ...
+                'filled', 'MarkerFaceAlpha', 0.45, 'MarkerEdgeColor', 'none');
+            errorbar(ax, ic + 0.3, mean(v), ci95(v), P.condition_markers{ic}, 'Color', col * 0.8, ...
+                'MarkerFaceColor', col * 0.8, 'MarkerEdgeColor', 'w', 'MarkerSize', 7, 'LineWidth', 1.4, 'CapSize', 4);
+            top = max([top; v]);
+        end
+        ph = POSTHOC(POSTHOC.parameter == p & POSTHOC.family == "condition_all_ages", :);
+        add_brackets(ax, ph, conds, top);
+        set(ax, 'XTick', 1:numel(conds), 'XTickLabel', cellstr(display_label(conds, C)), 'FontSize', 8, ...
+            'TickDir', 'out', 'Box', 'off');
+        xlim(ax, [0.5 numel(conds) + 0.6]);
+        ylabel(ax, parameter_label(p), 'FontSize', 8);
+        grid(ax, 'on'); ax.GridAlpha = 0.08; ax.XGrid = 'off';
+        title(ax, sprintf('Surface %s', fmt_p(term_p(CONT, p, "condition"))), 'FontSize', 7, ...
+            'FontWeight', 'normal', 'Color', [0.25 0.25 0.25]);
+    end
+    title(tl, {'Effect of the surface (all ages pooled)', ...
+        'Dots: participants. Markers: mean \pm 95% CI. Brackets: model contrasts, FDR (* <0.05, ** <0.01, *** <0.001)'}, 'FontSize', 8);
+end
+
+function fig = age_grid(T, params, R, C)
+% Continuous age: participant means over surfaces and the model's age line
+% (averaged over surfaces) with its 95% CI.
+    P = C.gait.plot;
+    ages = string(C.plotting.age_order);
+    [fig, tl] = new_grid(numel(params), P);
+    h = gobjects(numel(ages), 1);
+    for ip = 1:numel(params)
+        p = params(ip);
+        ax = nexttile(tl); hold(ax, 'on');
+        [age, v, grp] = participant_means(T, p);
+        xs = linspace(min(age), max(age), 100)';
+        [yl, lo, hi] = model_age_line(R, p, xs);
+        fill(ax, [xs; flipud(xs)], [lo; flipud(hi)], [0.85 0.85 0.85], 'EdgeColor', 'none', 'FaceAlpha', 0.7);
+        for ia = 1:numel(ages)
+            k = grp == ages(ia);
+            h(ia) = scatter(ax, age(k), v(k), 16, get_age_color(ages(ia), C), P.age_markers{ia}, 'filled', ...
+                'MarkerEdgeColor', 'w', 'LineWidth', 0.4);
+        end
+        plot(ax, xs, yl, '-', 'Color', [0.15 0.15 0.15], 'LineWidth', 1.3);
+        set(ax, 'FontSize', 8, 'TickDir', 'out', 'Box', 'off'); grid(ax, 'on'); ax.GridAlpha = 0.08;
+        xlabel(ax, 'Age (years)', 'FontSize', 8); ylabel(ax, parameter_label(p), 'FontSize', 8);
+        r = R.CONT(R.CONT.parameter == p & R.CONT.term == "AgeYears_z", :);
+        title(ax, sprintf('Age %s, %+.3g per 10 years', fmt_p(r.p_fdr), r.slope_per_10y), 'FontSize', 7, ...
+            'FontWeight', 'normal', 'Color', [0.25 0.25 0.25]);
+    end
+    lgd = legend(h, cellstr(display_label(ages, C)), 'Orientation', 'horizontal', 'Box', 'off', 'FontSize', 8);
+    lgd.Layout.Tile = 'south';
+    title(tl, {'Effect of age (surfaces pooled)', ...
+        'Dots: participant means over surfaces. Line: model age slope with 95% CI'}, 'FontSize', 8);
+end
+
+function fig = age_group_grid(T, params, CONT, C, rng)
+% The same participant means by age group (display; the test is continuous age).
+    P = C.gait.plot;
+    ages = string(C.plotting.age_order);
+    [fig, tl] = new_grid(numel(params), P);
+    [a0, ~, g0] = participant_means(T, params(1));
+    % two-line names, ages in whole years, so the labels fit side by side
+    tickLab = arrayfun(@(g) sprintf('%s\\newline%.0f–%.0f y', replace(display_label(g, C), " ", "\newline"), ...
+        floor(min(a0(g0 == g))), floor(max(a0(g0 == g)))), ages, 'UniformOutput', false);
+    for ip = 1:numel(params)
+        p = params(ip);
+        ax = nexttile(tl); hold(ax, 'on');
+        [~, v, grp] = participant_means(T, p);
+        for ia = 1:numel(ages)
+            x = v(grp == ages(ia) & isfinite(v));
+            col = get_age_color(ages(ia), C);
+            scatter(ax, ia + 0.18 * (rand(rng, size(x)) - 0.5), x, 12, col, P.age_markers{ia}, ...
+                'filled', 'MarkerFaceAlpha', 0.6, 'MarkerEdgeColor', 'none');
+            errorbar(ax, ia + 0.3, mean(x), ci95(x), P.age_markers{ia}, 'Color', col * 0.75, ...
+                'MarkerFaceColor', col * 0.75, 'MarkerEdgeColor', 'w', 'MarkerSize', 7, 'LineWidth', 1.4, 'CapSize', 4);
+        end
+        set(ax, 'XTick', 1:numel(ages), 'XTickLabel', tickLab, 'TickLabelInterpreter', 'tex', 'FontSize', 6.5, ...
+            'XTickLabelRotation', 0, 'TickDir', 'out', 'Box', 'off');
+        xlim(ax, [0.5 numel(ages) + 0.6]);
+        ylabel(ax, parameter_label(p), 'FontSize', 8);
+        grid(ax, 'on'); ax.GridAlpha = 0.08; ax.XGrid = 'off';
+        title(ax, sprintf('Age (continuous) %s', fmt_p(term_p(CONT, p, "AgeYears_z"))), 'FontSize', 7, ...
+            'FontWeight', 'normal', 'Color', [0.25 0.25 0.25]);
+    end
+    title(tl, {'Age groups (display only; the test is continuous age)', ...
+        'Dots: participant means over surfaces. Markers: group mean \pm 95% CI'}, 'FontSize', 8);
+end
+
+function [age, v, grp] = participant_means(T, p)
+% One value per participant: mean over surfaces.
+    [g, ~] = findgroups(T.subject);
+    age = splitapply(@(x) x(1), T.age_years, g);
+    grp = splitapply(@(x) x(1), T.age_group, g);
+    v = splitapply(@(x) mean(x, 'omitnan'), T.(p), g);
+end
+
+function [y, lo, hi] = model_age_line(R, p, years)
+% Prediction of the continuous-age model at the given ages, averaged over
+% surfaces (effects coding: intercept + age slope), with its 95% CI.
+    F = R.CONT_FIT([R.CONT_FIT.parameter] == p);
+    z = (years - R.muAge) ./ R.sdAge;
+    L = zeros(numel(z), numel(F.beta));
+    L(:, F.names == "(Intercept)") = 1;
+    L(:, F.names == "AgeYears_z") = z;
+    y = L * F.beta;
+    se = sqrt(sum((L * F.cov) .* L, 2));
+    t = tinv(0.975, F.dfe);
+    lo = y - t * se; hi = y + t * se;
+end
+
+function add_brackets(ax, ph, conds, top)
+% Brackets for the contrasts with p_fdr < 0.05, stacked above the data.
+    ph = ph(ph.p_fdr < 0.05, :);
+    if isempty(ph), return; end
+    x1 = arrayfun(@(c) find(conds == c), ph.level_1); x2 = arrayfun(@(c) find(conds == c), ph.level_2);
+    [~, o] = sort(abs(x2 - x1));   % short brackets low, long ones on top
+    yl = ylim(ax); step = 0.12 * diff(yl);
+    y = top + 0.4 * step;
+    for k = o'
+        plot(ax, [x1(k) x1(k) x2(k) x2(k)], [y - 0.2*step, y, y, y - 0.2*step], 'k-', 'LineWidth', 0.8);
+        text(ax, mean([x1(k) x2(k)]), y, p_to_stars(ph.p_fdr(k)), 'HorizontalAlignment', 'center', ...
+            'VerticalAlignment', 'bottom', 'FontSize', 8);
+        y = y + step;
+    end
+    ylim(ax, [yl(1), max(yl(2), y + 0.3 * step)]);
+end
+
+function p = term_p(CONT, param, term)
+    p = CONT.p_fdr(CONT.parameter == param & CONT.term == term);
+    if isempty(p), p = NaN; end
+end
+
+function e = ci95(v)
+    v = v(isfinite(v));
+    e = tinv(0.975, max(numel(v) - 1, 1)) * std(v) / sqrt(numel(v));
+end
+
+function fig = speed_age_figure(T, R, C)
     P = C.gait.plot;
     ages = string(C.plotting.age_order);
     fig = new_figure(P.width_cm, 7);
@@ -108,13 +270,13 @@ function fig = speed_age_figure(T, CONT, C)
             h(ia) = scatter(ax, age(k), v(k), 22, get_age_color(ages(ia), C), P.age_markers{ia}, 'filled', ...
                 'MarkerEdgeColor', 'w', 'LineWidth', 0.5);
         end
-        % age slope of the continuous model, drawn through the participant means
-        R = CONT(CONT.parameter == p & CONT.term == "AgeYears_z", :);
-        ok = isfinite(v);
-        b = R.slope_per_10y / 10;
-        xs = linspace(min(age), max(age), 50);
-        plot(ax, xs, mean(v(ok)) + b * (xs - mean(age(ok))), '-', 'Color', [0.2 0.2 0.2], 'LineWidth', 1.2);
-        text(ax, 0.98, 0.98, sprintf('Age: %+.3f per 10 years, %s', b * 10, fmt_p(R.p_fdr)), ...
+        % the continuous-age model (averaged over surfaces) with its 95% CI
+        r = R.CONT(R.CONT.parameter == p & R.CONT.term == "AgeYears_z", :);
+        xs = linspace(min(age), max(age), 100)';
+        [yl, lo, hi] = model_age_line(R, p, xs);
+        fill(ax, [xs; flipud(xs)], [lo; flipud(hi)], [0.85 0.85 0.85], 'EdgeColor', 'none', 'FaceAlpha', 0.6);
+        plot(ax, xs, yl, '-', 'Color', [0.2 0.2 0.2], 'LineWidth', 1.2);
+        text(ax, 0.98, 0.98, sprintf('Age: %+.3f per 10 years, %s', r.slope_per_10y, fmt_p(r.p_fdr)), ...
             'Units', 'normalized', 'HorizontalAlignment', 'right', 'VerticalAlignment', 'top', 'FontSize', 7);
         xlabel(ax, 'Age (years)', 'FontSize', 8); ylabel(ax, parameter_label(p), 'FontSize', 8);
         set(ax, 'FontSize', 8, 'TickDir', 'out', 'Box', 'off'); grid(ax, 'on'); ax.GridAlpha = 0.08;
@@ -167,7 +329,9 @@ function s = parameter_label(p)
         'step_width_m', 'Step width (m)', 'stance_pct', 'Stance (% cycle)', ...
         'double_support_pct', 'Double support (% cycle)', 'cv_stride_time_pct', 'Stride time CV (%)', ...
         'cv_stride_length_pct', 'Stride length CV (%)', 'cv_step_width_pct', 'Step width CV (%)', ...
-        'mfc_m', 'Min. foot clearance (m), Flat');
+        'mfc_m', 'Min. foot clearance (m), Flat', 'stride_time_s', 'Stride time (s)', ...
+        'stride_length_m', 'Stride length (m)', 'step_length_m', 'Step length (m)', ...
+        'step_asymmetry_pct', 'Step length asymmetry (%)', 'speed_heel_mps', 'Speed from heel (m/s)');
     if isfield(L, p), s = L.(p); else, s = strrep(p, '_', ' '); end
 end
 
@@ -180,12 +344,23 @@ function s = fmt_p(p, name)
     end
 end
 
+function [fig, tl] = new_grid(n, P)
+% 1-3 panels in a row, up to 6 in 2 x 3, more in rows of 4.
+    if n <= 3, nr = 1; nc = n; elseif n <= 6, nr = 2; nc = 3; else, nc = 4; nr = ceil(n / 4); end
+    w = P.width_cm;                      % two-column width for 3-4 columns
+    if nc < 3, w = P.width_cm * nc / 3 + 1; end
+    fig = new_figure(w, 5.4 * nr + 1.2);
+    tl = tiledlayout(fig, nr, nc, 'TileSpacing', 'compact', 'Padding', 'compact');
+end
+
 function fig = new_figure(wCm, hCm)
     fig = figure('Visible', 'off', 'Color', 'w', 'Units', 'centimeters', 'Position', [2 2 wCm hCm]);
 end
 
 function save_figure(fig, base, dpi)
     exportgraphics(fig, base + ".png", 'Resolution', dpi);
+    w = warning('off', 'MATLAB:print:ContentTypeImageSuggested');   % vector PDF on purpose
     exportgraphics(fig, base + ".pdf", 'ContentType', 'vector');
+    warning(w);
     close(fig);
 end

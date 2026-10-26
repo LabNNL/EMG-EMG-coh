@@ -23,11 +23,19 @@ function gait_stats()
     G = C.gait;
     HC = C.h_stats;
     S = load(fullfile(C.paths.mat_dir, 'mat_gait_data', C.paths.band_set_tag, 'GAIT_TABLES.mat'));
-    params = G.stats.parameters;
+    % two FDR families: the main parameters, and the supplementary ones
+    families = {"main", G.stats.parameters; "supplementary", G.stats.supplementary_parameters};
 
-    [TA, sdAge] = prep_table(S.GAIT_ALL, C);
-    CONT = continuous_models(TA, params, HC, sdAge, G);
-    [CAT, POSTHOC] = categorical_models(TA, params, HC, G);
+    [TA, sdAge, muAge] = prep_table(S.GAIT_ALL, C);
+    CONT = table(); CAT = table(); POSTHOC = table(); CONT_FIT = [];
+    for f = 1:size(families, 1)
+        [R, fit] = continuous_models(TA, families{f,2}, HC, sdAge, G);
+        CONT = [CONT; add_family(R, families{f,1})]; %#ok<AGROW>
+        CONT_FIT = [CONT_FIT, fit]; %#ok<AGROW>
+        [R, PH] = categorical_models(TA, families{f,2}, HC, G);
+        CAT = [CAT; add_family(R, families{f,1})]; %#ok<AGROW>
+        POSTHOC = [POSTHOC; add_family(PH, families{f,1})]; %#ok<AGROW>
+    end
 
     CONT_B = table();
     U = unique(S.GAIT_COH(:, {'pair_name','band'}), 'rows');
@@ -35,7 +43,10 @@ function gait_stats()
         pb = U(k, :);
         sel = S.GAIT_COH.pair_name == pb.pair_name & S.GAIT_COH.band == pb.band;
         [TB, sdB] = prep_table(S.GAIT_COH(sel, :), C);
-        R = continuous_models(TB, params, HC, sdB, G);
+        R = table();
+        for f = 1:size(families, 1)
+            R = [R; add_family(continuous_models(TB, families{f,2}, HC, sdB, G), families{f,1})]; %#ok<AGROW>
+        end
         R = addvars(R, repmat(pb.pair_name, height(R), 1), repmat(pb.band, height(R), 1), ...
             'Before', 1, 'NewVariableNames', {'pair_name','band'});
         CONT_B = [CONT_B; R]; %#ok<AGROW>
@@ -52,10 +63,10 @@ function gait_stats()
     writetable(SENS, fullfile(out, 'COHERENCE_SPEED_SENSITIVITY.csv'));
     writetable(COLL, fullfile(out, 'AGE_SPEED_COLLINEARITY.csv'));
     save(fullfile(C.paths.mat_dir, 'mat_gait_data', C.paths.band_set_tag, 'GAIT_STATS.mat'), ...
-        'CONT', 'CAT', 'POSTHOC', 'CONT_B', 'SENS', 'COLL', 'sdAge');
+        'CONT', 'CAT', 'POSTHOC', 'CONT_B', 'SENS', 'COLL', 'CONT_FIT', 'sdAge', 'muAge');
 
     fprintf('\nGait, continuous age (p FDR across parameters):\n');
-    disp(unstack(CONT(:, {'parameter','term','p_fdr'}), 'p_fdr', 'term'));
+    disp(unstack(CONT(:, {'parameter_family','parameter','term','p_fdr'}), 'p_fdr', 'term', 'VariableNamingRule', 'preserve'));
     fprintf('Coherence with and without speed (dimensionless):\n');
     disp(SENS(SENS.speed_measure == "speed_dimless" & SENS.term == "AgeYears_z", ...
         {'pair_name','metric','version','estimate','ci_low','ci_high','p','p_holm'}));
@@ -63,7 +74,12 @@ end
 
 % ---------------------------------------------------------------------------
 
-function [T, sdAge] = prep_table(T, C)
+function T = add_family(T, family)
+% The parameter family (main / supplementary; one FDR family each) as the first column.
+    T = addvars(T, repmat(string(family), height(T), 1), 'Before', 1, 'NewVariableNames', 'parameter_family');
+end
+
+function [T, sdAge, mu] = prep_table(T, C)
 % Factors in plotting order; age z-scored over one row per participant.
     T.subject = categorical(T.subject);
     T.condition = categorical(T.condition, cellstr(C.plotting.condition_order));
@@ -73,8 +89,11 @@ function [T, sdAge] = prep_table(T, C)
     T.AgeYears_z = (T.age_years - mu) ./ sdAge;
 end
 
-function R = continuous_models(T, params, HC, sdAge, G)
+function [R, FIT] = continuous_models(T, params, HC, sdAge, G)
+% FIT keeps each model's fixed effects (names, estimates, covariance, DF) so
+% the figures can draw the age line without refitting.
     rows = {};
+    FIT = struct('parameter', {}, 'names', {}, 'beta', {}, 'cov', {}, 'dfe', {});
     for p = params
         if p == "mfc_m"
             Tm = T(ismember(string(T.condition), G.params.mfc_conditions) & isfinite(T.(p)), :);
@@ -86,6 +105,8 @@ function R = continuous_models(T, params, HC, sdAge, G)
             mdl = fit_h_lme(Tm, char(p + " ~ AgeYears_z * condition + (1|subject)"), HC);
         end
         sdY = std(Tm.(p));
+        FIT(end+1) = struct('parameter', p, 'names', string(mdl.CoefficientNames), ...
+            'beta', mdl.Coefficients.Estimate, 'cov', mdl.CoefficientCovariance, 'dfe', mdl.DFE); %#ok<AGROW>
         for term = terms
             st = term_stats(mdl, HC, term);
             rows(end+1, :) = {p, term, height(Tm), numel(unique(Tm.subject)), st.F, st.df1, st.df2, st.p, ...

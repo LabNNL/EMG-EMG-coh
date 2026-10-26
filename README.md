@@ -401,6 +401,8 @@ Run with [main_time_domain_analysis.m](main_time_domain_analysis.m); the code is
 
 Run with [main_kinematics_analysis.m](main_kinematics_analysis.m); the code is in [Functions/kinematics_analysis/](Functions/kinematics_analysis/). Settings: `C.gait`. Definitions, results and data issues: [docs/gait_manipulation_check.md](docs/gait_manipulation_check.md).
 
+One run of `main_kinematics_analysis.m` makes every table and figure in about 2 min. The C3D extraction runs by itself the first time, or when `run_gait_extract` is set.
+
 - **`gait_extract_cycles`**
   - Reads the C3D files stage a used.
   - For every heel-strike-to-heel-strike cycle it computes:
@@ -418,7 +420,14 @@ Run with [main_kinematics_analysis.m](main_kinematics_analysis.m); the code is i
   - Refits the 4 primary coherence models with walking speed split into between- and within-participant parts.
   - Checks age–speed collinearity.
 - **`gait_figures`**
-  - `FIG_GAIT_MAIN`, `FIG_GAIT_SUPP_ALL`, `FIG_SPEED_AGE`, `FIG_COHERENCE_SPEED_FOREST`, as PNG (300 dpi) and PDF.
+  - Four layouts:
+    - `FIG_GAIT_MAIN`: age group × surface;
+    - `FIG_GAIT_SURFACE`: surface only, with post hoc brackets;
+    - `FIG_GAIT_AGE`: continuous age, with the model line;
+    - `FIG_GAIT_AGE_GROUPS`: by age group.
+  - Each layout is made for the 6 main parameters, for all 11 (`_ALL`; for the first layout `FIG_GAIT_SUPP_ALL`) and for the supplementary parameters (`_SUPP_OTHER`; for the first layout `FIG_GAIT_SUPP_OTHER`).
+  - Also `FIG_SPEED_AGE` and `FIG_COHERENCE_SPEED_FOREST`.
+  - PNG (300 dpi) and PDF.
   - Written to `Results/bands_<set>/png_visualisation/gait_parameters/`.
 
 Old steps, replaced and switched off:

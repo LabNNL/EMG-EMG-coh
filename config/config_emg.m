@@ -34,7 +34,7 @@ C.parameters_running.run_kinematics_build = false;    % If true, run build_kinem
 C.parameters_running.run_kinematics_analysis = false; % If true, run analyze_kinematics_for_coherence_cycles.m
 % Gait parameters (replace the two steps above): cycles from the C3D files,
 % participant tables, models and the speed sensitivity of coherence, figures
-C.parameters_running.run_gait_extract = false;    % gait_extract_cycles.m (reads every C3D, ~20 min, band-independent)
+C.parameters_running.run_gait_extract = false;    % gait_extract_cycles.m (reads every C3D, ~5 min, band-independent; runs anyway when its output is missing)
 C.parameters_running.run_gait_tables  = true;     % gait_participant_tables.m
 C.parameters_running.run_gait_stats   = true;     % gait_stats.m
 C.parameters_running.run_gait_figures = true;     % gait_figures.m
@@ -2075,6 +2075,10 @@ C.gait.params.mfc_conditions = "Flat";
 C.gait.stats.parameters = ["speed_dimless", "speed_mps", "cadence_spm", "stride_length_norm", ...
     "step_width_m", "stance_pct", "double_support_pct", ...
     "cv_stride_time_pct", "cv_stride_length_pct", "cv_step_width_pct", "mfc_m"];
+% Other parameters, for the supplementary figures and tables (their own FDR family,
+% so adding them does not change the p-values of the main parameters)
+C.gait.stats.supplementary_parameters = ["stride_time_s", "stride_length_m", "step_length_m", ...
+    "step_asymmetry_pct", "speed_heel_mps"];
 C.gait.stats.main_figure_parameters = ["speed_dimless", "cadence_spm", "stride_length_norm", ...
     "step_width_m", "double_support_pct", "cv_stride_time_pct"];
 C.gait.stats.fdr_method = "fdr";                % BH, across parameters per term and within post hoc families

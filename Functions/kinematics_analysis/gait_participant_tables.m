@@ -22,6 +22,10 @@ function gait_participant_tables()
     G = C.gait;
     if ~isfolder(G.io.out_dir), mkdir(G.io.out_dir); end
 
+    if ~isfile(G.io.cycles_mat)
+        fprintf('No %s yet: extracting the gait cycles from the C3D files first.\n', G.io.cycles_mat);
+        gait_extract_cycles();
+    end
     L = load(G.io.cycles_mat, 'GAIT_CYCLES');
     GC = L.GAIT_CYCLES;
     GC = GC(~ismember(GC.subject, G.params.exclude_subjects), :);
@@ -33,6 +37,7 @@ function gait_participant_tables()
     GC.stride_length_norm = GC.stride_length_m ./ GC.L0_m;
     GC.step_length_m = (GC.step_length_contra_m + GC.step_length_ipsi_m) / 2;
     GC.step_length_norm = GC.step_length_m ./ GC.L0_m;
+    GC.step_asymmetry_pct = 100 * abs(GC.step_length_contra_m - GC.step_length_ipsi_m) ./ GC.step_length_m;
     GC.mfc_m(~ismember(GC.condition, G.params.mfc_conditions)) = NaN;
 
     QC = groupsummary(GC, {'condition', 'qc_reason'});
@@ -80,7 +85,7 @@ function S = per_leg(T, minCv)
 % length and step width.
     meanVars = {'stride_time_s','cadence_spm','speed_mps','speed_heel_mps','speed_dimless', ...
         'stride_length_m','stride_length_norm','step_length_m','step_length_norm','step_width_m', ...
-        'stance_pct','double_support_pct','mfc_m'};
+        'stance_pct','double_support_pct','mfc_m','step_asymmetry_pct'};
     [g, S] = findgroups(T(:, {'subject','condition','leg'}));
     S.n_cycles = splitapply(@numel, T.stride_time_s, g);
     S.pct_speed_from_heel = splitapply(@(x) 100 * mean(x == "heel"), T.speed_source, g);

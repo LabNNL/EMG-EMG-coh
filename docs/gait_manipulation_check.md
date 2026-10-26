@@ -67,7 +67,17 @@ Medium vs Flat goes the same way with smaller effects (d 0.2–0.5). Stride leng
 - Dimensionless speed does not change with age (p_FDR = 0.27). Once scaled to leg length, all groups walk at a similar relative speed.
 - Cadence, normalised stride length and every variability measure decrease with age (p_FDR < 0.001).
 
-Figures: `FIG_GAIT_MAIN` (main text candidate), `FIG_GAIT_SUPP_ALL`, `FIG_SPEED_AGE`. Tables: `GAIT_LME_CONTINUOUS_AGE.csv`, `GAIT_LME_CATEGORICAL_AGE.csv`, `GAIT_POSTHOC.csv`.
+**Figures**
+- `FIG_GAIT_MAIN` (main text candidate): age group × surface.
+- `FIG_GAIT_SURFACE`: surface only. Participants pooled over ages, mean ± 95% CI, and brackets for the FDR-significant model contrasts.
+- `FIG_GAIT_AGE`: continuous age. Participant means over surfaces, with the model's age line and 95% CI.
+- `FIG_GAIT_AGE_GROUPS`: the same data by age group.
+- Each comes in three versions: the 6 main parameters, `_ALL` (all 11; `FIG_GAIT_SUPP_ALL` for the first) and `_SUPP_OTHER`.
+- Also `FIG_SPEED_AGE`.
+
+**Supplementary parameters** (their own FDR family, so the main p-values above are unchanged): stride time, absolute stride and step length, step-length asymmetry (|left − right step| / mean step) and heel-based speed. - All change with age (p_FDR < 0.001).
+- Asymmetry falls from about 11% in young children to about 5% in adults. It also rises on the uneven surfaces (p_FDR < 0.001), more so in the young (age × surface p_FDR < 0.001).
+- Absolute step length is half the stride length by construction, so its statistics are those of stride length. Tables: `GAIT_LME_CONTINUOUS_AGE.csv`, `GAIT_LME_CATEGORICAL_AGE.csv`, `GAIT_POSTHOC.csv`.
 
 ## 2. Does accounting for speed change the coherence conclusions?
 
