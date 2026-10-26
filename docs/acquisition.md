@@ -93,16 +93,23 @@ Delsys sensors offer a 10–850 Hz and a 20–450 Hz mode. The two ends of the s
 
 The data are the median spectrum of the analysed muscles, pooled over TAprox, TAdist, SOL and GM, both legs: 1,850 channel-spectra from 240 files.
 
-**The low end does not decide.**
-- The spectrum peaks at 19 Hz.
-- It is only 5.4 dB below that peak at 8 Hz, 3.7 dB at 10 Hz and 2.6 dB at 12 Hz. A 20 Hz high-pass alone would push 8 Hz further down, since 8 Hz is more than an octave below the corner.
-- But these are whole walking trials. Movement artifact is concentrated below 20 Hz and can refill a band that the sensor attenuated. So substantial content at 8–15 Hz is consistent with either mode.
+**What can and cannot be read from a spectrum.** The sensor's filter attenuates everything at a given frequency by the same factor, EMG and movement artifact alike. What the spectrum shows is therefore *filter × input*, and the filter can only be read off where the input is known.
+
+**The low end does not decide**, because there the input is unknown.
+- The spectrum is attenuated below its peak at 19 Hz: 2.6 dB down at 12 Hz, 3.7 dB at 10 Hz, 5.4 dB at 8 Hz.
+- Going down, it falls by 6.0 dB per octave over 10–5 Hz and 11.2 dB per octave over 5–2.5 Hz.
+- But the input there includes movement artifact from walking, whose size before the sensor is unknown. It can be far larger than the EMG at a few Hz.
+- A weak filter (10 Hz mode) on a modest input and a stronger filter (20 Hz mode) on a large input would both give this curve.
 
 **The high end is cleaner and points to 20–450 Hz.**
 - Over 150–300 Hz the spectrum falls by 9.8 dB per octave. That is the gentle decline of surface EMG above its peak, which is typically about 12 dB per octave.
 - Over 400–600 Hz it falls by 32.8 dB per octave, more than three times steeper.
-- Such a sudden steepening near 450 Hz is what a hardware low-pass at 450 Hz produces. In the 10–850 Hz mode the response would stay flat to about 850 Hz.
-- Both slopes are measured by `audit_c3d_acquisition` on the median-smoothed spectrum, so the 74 Hz lines do not bias them.
+- Above about 100 Hz there is essentially no movement artifact, so the input is EMG with a steady slope. A sudden steepening can therefore only come from the filter.
+- It matches a hardware low-pass at 450 Hz. The Delsys spec gives 80 dB/decade, i.e. 24 dB/octave, for the 20–450 Hz mode (quoted from memory; check the manual). EMG's own 9.8 plus 24 is about 34 dB/octave, against 32.8 measured.
+- In the 10–850 Hz mode the response would stay flat to about 850 Hz.
+- All slopes are measured by `audit_c3d_acquisition`:
+  - the high-end ones on the spectrum smoothed with a running median, so the 74 Hz lines do not bias them;
+  - the low-end ones unsmoothed.
 
 **Bottom line.** The recordings are more likely 20–450 Hz than 10–850 Hz, but not certainly, and possibly not identically for every participant. The analysis does not depend on it: HighBeta and Gamma (20–60 Hz) lie inside the passband of both modes, which is why the analysis starts at 20 Hz.
 
@@ -110,7 +117,13 @@ The data are the median spectrum of the analysed muscles, pooled over TAprox, TA
 
 An earlier run over all 16 EMG channels (640 channel-spectra from 40 files) gave the same picture: a peak at 15–18 Hz, about 4 dB below it at 8 Hz.
 
-*Correction (2026-10-26):* an earlier version of this section concluded "probably 10–850 Hz". It read the low end as decisive, and the high-end steepening as equally explainable by EMG having little power there. The measured roll-off, 33 against 10 dB per octave, is too steep for that, and the low end is the part contaminated by artifact. The conclusion is reversed above.
+*Correction (2026-10-26):* an earlier version of this section concluded "probably 10–850 Hz". It read the low end as decisive, and the high-end steepening as equally explainable by EMG having little power there.
+
+Both readings were wrong:
+- Low power does not bend a spectrum; on a log scale EMG declines at a roughly constant slope. The measured change from 10 to 33 dB per octave is a bend.
+- The low end only shows filter × an unknown input.
+
+The conclusion is reversed above.
 
 Being an argument from a pooled spectrum, it also cannot show that every
 participant was recorded in the same mode. That is the reason the coherence
