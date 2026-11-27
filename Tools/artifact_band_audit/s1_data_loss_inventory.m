@@ -114,6 +114,33 @@ PK = KEEP(i1, :, :) & KEEP(i2, :, :);
 fprintf('CHECK pair cycles: FULL differs from pair_cycle_keep in %d, Gamma from pair_cycle_keep_gamma in %d (of %d)\n', ...
     sum(PK(:, 1, 1) ~= tolog(PQ.pair_cycle_keep)), sum(PK(:, 1, 2) ~= tolog(PQ.pair_cycle_keep_gamma)), height(PQ));
 
+% QC group of every pair cycle (FULL mask), shared with step 2:
+%   kept         kept now
+%   rej_da_only  kept if d_a is ignored, not if d_b is ignored
+%   rej_db_only  kept if d_b is ignored, not if d_a is ignored
+%   rej_either   kept if either rule is ignored
+%   rej_both     kept only without any burst rejection
+%   rej_other    rejected in every scenario (no burst or flatline in a muscle)
+fprintf('CHECK pair cycle bounds: muscle1 = muscle2 = pair table in %d / %d pair cycles\n', ...
+    sum(CQ.cycle_start_idx(i1) == PQ.cycle_start_idx & CQ.cycle_start_idx(i2) == PQ.cycle_start_idx & ...
+        CQ.cycle_end_idx(i1) == PQ.cycle_end_idx & CQ.cycle_end_idx(i2) == PQ.cycle_end_idx), height(PQ));
+iS = @(name) find([SC.name] == name);
+k0 = PK(:, iS("current"), 1); kDb = PK(:, iS("db_only"), 1); kDa = PK(:, iS("da_only"), 1); kAll = PK(:, iS("no_burst_qc"), 1);
+grp = repmat("rej_other", height(PQ), 1);
+grp(~k0 & kAll) = "rej_both";
+grp(~k0 & kDb & kDa) = "rej_either";
+grp(~k0 & kDb & ~kDa) = "rej_da_only";
+grp(~k0 & kDa & ~kDb) = "rej_db_only";
+grp(k0) = "kept";
+G = PQ(:, {'subject', 'condition', 'leg', 'pair_name', 'muscle1', 'muscle2', 'cycle_number', 'cycle_start_idx', 'cycle_end_idx'});
+G.qc_group = grp;
+for s = 1:nS
+    G.("keep_" + SC(s).name) = PK(:, s, 1);
+end
+writetable(G, fullfile(outDir, 'S1_PAIR_CYCLE_GROUPS.csv'));
+fprintf('\n== Pair cycles by QC group (FULL) ==\n');
+disp(groupsummary(G, {'pair_name', 'qc_group'}));
+
 PQ.sk = PQ.subject + "|" + PQ.condition + "|" + PQ.leg + "|" + PQ.pair_name;
 FS.sk = FS.subject + "|" + FS.condition + "|" + FS.leg + "|" + FS.pair_name;
 [gs, sk] = findgroups(PQ.sk);
