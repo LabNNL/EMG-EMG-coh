@@ -120,6 +120,7 @@ EMG-EMG-coh/
 │   ├── check_against_baseline.m     # are the f/g/h tables still the same numbers?
 │   ├── audit_c3d_acquisition.m      # what the .c3d files say about the recording
 │   ├── delsys_bandwidth_check/      # Delsys bandwidth mode; is 8-20 Hz EMG or artifact? (docs/delsys_bandwidth_check.md)
+│   ├── gait_checks/                 # gait analysis checks: plausibility, kept cycles, event timing (docs/gait_manipulation_check.md §3)
 │   ├── check_spectral_qc_full_signal.m  # d_b spectral QC: first 10 s vs whole signal
 │   ├── audit_wavelet_transform_scope.m  # coherence under per-trial vs concatenated transforms
 │   ├── test_compute_pair_tfr.m      # synthetic checks of the stage-g transform
@@ -181,6 +182,13 @@ check_repo('Save', 'report.txt')            % also write it to a file
 It reports config settings read by code but not defined, config fields assigned twice or never read, duplicate `.m` filenames, project function names that also resolve outside the repository, functions called but not resolvable, and Code Analyzer messages.
 
 `Tools/delsys_bandwidth_check/` goes further on the EMG hardware: which Delsys bandwidth mode was used, and whether the 8–20 Hz EMG is muscle activity or movement artifact. Run it with `run_delsys_bandwidth_check.m`, about 30 min; outputs go to `Results/acquisition_audit/delsys_bandwidth_check/`, findings to [docs/delsys_bandwidth_check.md](docs/delsys_bandwidth_check.md).
+
+`Tools/gait_checks/` checks the gait analysis (read-only):
+- `gc1_plausibility`: plausibility of each cycle and steady-state walking.
+- `gc2_kept_vs_dropped`: whether the cycles kept for coherence are representative; it loads the stage f files.
+- `gc1b_events`: Nexus events against an independent detection; it reads every C3D, about 8 min.
+
+Run each with `matlab -batch "run('Tools/gait_checks/<name>.m')"`. Outputs go to `Results/gait_checks/`, findings to [docs/gait_manipulation_check.md](docs/gait_manipulation_check.md) §3.
 
 `Tools/audit_c3d_acquisition.m` is the companion tool for the recordings rather than the code:
 
@@ -437,7 +445,7 @@ One run of `main_kinematics_analysis.m` makes every table and figure in about 2 
     - `FIG_GAIT_SURFACE`: surface only, with post hoc brackets;
     - `FIG_GAIT_AGE`: continuous age, with the model line;
     - `FIG_GAIT_AGE_GROUPS`: by age group.
-  - Each layout is made for the 6 main parameters, for all 11 (`_ALL`; for the first layout `FIG_GAIT_SUPP_ALL`) and for the supplementary parameters (`_SUPP_OTHER`; for the first layout `FIG_GAIT_SUPP_OTHER`).
+  - Each layout is made for the 4 main parameters (speed, stride length, step width, stride-time CV), for all 11 (`_ALL`; for the first layout `FIG_GAIT_SUPP_ALL`) and for the supplementary parameters (`_SUPP_OTHER`; for the first layout `FIG_GAIT_SUPP_OTHER`).
   - `_CATEGORICAL` versions of the age group × surface, surface and age figures take their p-values and brackets from the age-group model instead of continuous age (`FIG_GAIT_AGE_CATEGORICAL`: age-group contrasts, FDR).
   - Also `FIG_SPEED_AGE` and `FIG_COHERENCE_SPEED_FOREST`.
   - PNG (300 dpi) and PDF.

@@ -69,6 +69,12 @@ Gait (2026-10-25, `gait_*` steps, `docs/gait_manipulation_check.md`):
 - The surfaces slow and shorten gait and make it more variable at every age; young children are the most affected.
 - Adjusting for walking speed leaves the coherence age and surface effects in place. With dimensionless speed, TA Gamma age is p_Holm = 0.050; with m/s, SOL_GM HighBeta age is 0.094.
 - 9 participants have no pelvis markers (heel speed used). CTL_72 is an outlier at 2 m/s, kept in.
+- Checks (2026-11, `Tools/gait_checks/` → `Results/gait_checks/`, doc §3):
+  - The parameters recompute exactly from the C3D files.
+  - Kept coherence cycles are like the dropped ones of the same leg, but fewer are kept on High.
+  - On the 4 reduced datasets the surface effect holds pooled over ages; per age group it holds for TA but loses power for SOL–GM.
+  - Nexus events are the ground truth. Against an independent detection (Zeni), the sign of the stance and double-support surface effect flips, so both are supplementary only.
+  - The main gait figures show 4 parameters: speed, stride length, step width, stride-time CV.
 
 `Results/` holds only current outputs; everything older is in `attic/ResultsArchive/` (git-ignored, with MANIFEST.csv). Previous outputs are in `mat_data/_archive_before_20hz_2026-10/` and `attic/ResultsArchive/_archive_before_20hz_2026-10/` (and the older `_archive_before_junction_fix_2026-10/`, `_archive_before_correctness_round/`).
 
@@ -82,3 +88,4 @@ Added 2026-10-26:
 1. Stages a–e were all rerun on 2026-10-24 between 08:05 and 08:52, probably from all-on switches. Not yet confirmed with the user that this was intended; the archives and every result since build on that run.
 2. Optional: run `surrogate_delta` to test how much HighBeta/Gamma coherence is cycle-locked commonality.
 3. Junction residual: stage b filters across trial boundaries (would need a rerun of a–e to fix).
+4. 55 cycles start at sample 1: a Nexus heel strike before the recording start is mapped to sample 1 by `get_event_indices`. This affects 34 of 7,792 kept Gamma cycles; a fix needs a rerun of a–e (`docs/gait_manipulation_check.md` §4, item 9).

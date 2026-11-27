@@ -1,6 +1,6 @@
 # Gait parameters: manipulation check and walking speed
 
-Run on 2026-10-25 with band set `highbeta_gamma`, for 80 participants and 10,675 gait cycles.
+Run on 2026-10-25 with band set `highbeta_gamma`, for 80 participants and 10,675 gait cycles. Rerun on 2026-11-27: the tables are byte-identical, and the post hoc tests and figures for the reduced datasets were added (§3.3).
 
 - **Code:** `main_kinematics_analysis.m`, which runs `gait_extract_cycles` → `gait_participant_tables` → `gait_stats` → `gait_figures`.
 - **Tables:** `Results/bands_highbeta_gamma/gait_parameters/`.
@@ -52,12 +52,17 @@ Flat vs High, pooled over age groups (difference, Cohen's d):
 | Double support | 1.9 % of cycle **shorter** on High (see note) | 0.58 |
 | Stride-time CV | 2.0 points higher | 1.19 |
 
-**Note (corrected 2026-11-25):** an earlier version of this table said stance and double support were *longer* on High. The model contrasts (`GAIT_POSTHOC.csv`, Flat − High = +0.9 and +1.9 points) and the raw means (stance 64.1 / 63.5 / 63.2 %, double support 28.3 / 27.0 / 26.3 % on Flat / Medium / High) show they are **shorter**. That is unexpected for a slower, more cautious gait. The events were placed by hand in Vicon Nexus, so this is not an artifact of an automatic detection threshold. It is reported as measured.
+**Note on stance and double support (corrected 2026-11-25, updated 2026-11-27):**
+- An earlier version of this table said they were *longer* on High.
+- The model contrasts (`GAIT_POSTHOC.csv`) and the raw means show they are **shorter** with the Nexus events:
+  - stance 64.1 / 63.5 / 63.2 % on Flat / Medium / High;
+  - double support 28.3 / 27.0 / 26.3 %.
+- With an independent event detection the sign reverses (§3.4). Their surface effect is therefore not interpreted, and they appear only in the supplementary figures.
 
 Medium vs Flat goes the same way with smaller effects (d 0.2–0.5). Stride length is the exception: it does not differ between Flat and Medium.
 
 **By age group**
-- **Flat vs High** is significant in all four age groups for speed, cadence and stride-time variability (p_FDR ≤ 0.004), and for stance (p_FDR ≤ 0.043). Double support is significant in every group except the young children (p_FDR = 0.050).
+- **Flat vs High** is significant in all four age groups for speed, cadence and stride-time variability (p_FDR ≤ 0.004), and for stance (p_FDR ≤ 0.043). Double support is significant in every group except the young children (p_FDR = 0.050). For stance and double support, see the note above and §3.4.
 - **Young children are the most sensitive.**
   - They already slow down on Medium (dimensionless speed, d = 0.75; children d = 0.33; adolescents and adults n.s.).
   - Their strides shorten most on High (stride length / L0, d = 0.85; n.s. in the other groups).
@@ -74,7 +79,8 @@ Medium vs Flat goes the same way with smaller effects (d 0.2–0.5). Stride leng
 - `FIG_GAIT_SURFACE`: surface only. Participants pooled over ages, mean ± 95% CI, and brackets for the FDR-significant model contrasts.
 - `FIG_GAIT_AGE`: continuous age. Participant means over surfaces, with the model's age line and 95% CI.
 - `FIG_GAIT_AGE_GROUPS`: the same data by age group.
-- Each comes in three versions: the 6 main parameters, `_ALL` (all 11; `FIG_GAIT_SUPP_ALL` for the first) and `_SUPP_OTHER`.
+- Each comes in three versions: the 4 main parameters (dimensionless speed, stride length / L0, step width, stride-time CV), `_ALL` (all 11; `FIG_GAIT_SUPP_ALL` for the first) and `_SUPP_OTHER`.
+- Stance and double support are only in the `_ALL` figures and the tables. An independent event detection (`Tools/gait_checks/gc1b_events.m`) gives the opposite sign for their surface effect, so it depends on how heel strike is defined on uneven ground.
 - `_CATEGORICAL` versions take their statistics from the age-group model (`param ~ age_group * condition + (1|subject)`). `FIG_GAIT_AGE_CATEGORICAL` shows the age-group pairs that differ: model contrasts averaged over surfaces, FDR, in `GAIT_POSTHOC.csv` family `age_all_conditions`.
   - The age-group model gives the same picture as continuous age.
   - One exception: the age × surface interaction for stride length / L0 reaches p_FDR = 0.035 with age groups, against 0.056 with continuous age. The youngest group shortens its stride most on High.
@@ -120,7 +126,109 @@ Medium vs Flat goes the same way with smaller effects (d 0.2–0.5). Stride leng
 
 Figure: `FIG_COHERENCE_SPEED_FOREST`. Tables: `COHERENCE_SPEED_SENSITIVITY.csv`, `AGE_SPEED_COLLINEARITY.csv`.
 
-## 3. Data issues found
+## 3. Checks of the gait analysis (2026-11, read-only)
+
+- **Scripts:** `Tools/gait_checks/`.
+- **Outputs:** `Results/gait_checks/`.
+- **Inputs:** the gait cycles, stage f, the C3D files.
+- None of the checks changes the pipeline. Step 3.3 adds tables and figures to `gait_stats` and `gait_figures` without changing the existing ones.
+
+### 3.1 Per-cycle plausibility (`gc1_plausibility`)
+
+**Correct computation**
+- Recomputing two trials (a young child, an adult) directly from the C3D event times gives identical stride time, stance and speed.
+- Internal consistency:
+  - double support = 2·stance − 100 (median difference 0);
+  - the two steps add up to the stride;
+  - left and right stance never differ by more than 5 points (240 participant × condition).
+
+**Flagged cycles**
+- 294 of 10,675 cycles fall outside plausibility ranges or more than 5 MAD from their leg's median.
+- Most are young children (3.5–5.5 years) with strides longer than 2.2 × L0. That is plausible, and nothing was removed.
+
+**Steady-state walking**
+- A trial has a median of 2 cycles per leg.
+- In trials with at least 3 cycles, the last cycle is about 2 % slower than the middle ones (ratio 0.975 / 0.99 / 0.986 on Flat / Medium / High).
+- The first cycles do not differ, and neither do stride time or stance.
+
+**Variability between trials**
+- Per leg and surface, 47–70 % of the stride-time variance lies between trials, so the pooled CVs include trial-to-trial differences.
+- The within-trial CV still rises with the surface: 2.0 / 3.2 / 5.1 % (medians).
+
+### 3.2 Are the cycles kept for coherence representative? (`gc2_kept_vs_dropped`)
+
+**Kept vs dropped cycles of the same leg signal, in all 4 datasets**
+- No difference in speed, stride time, stride length or step width (< 1.5 % or 0.4 cm), and no dependence on the surface (p ≥ 0.13).
+- Stride-time CV is the same on the kept cycles as on all cycles of the leg (difference ≤ 0.1 point).
+- On High, kept cycles lie slightly *further* from the leg's median stride time (+0.5 to +0.7 point). The selection does not favour the steadier strides.
+
+**Fewer cycles are kept on the uneven surfaces**
+- Example: TA, children: 53 % of cycles kept on Flat against 35 % on High.
+- Logistic mixed model: surface p < 10⁻³⁵, age group × surface p < 10⁻¹⁰.
+- Most of the loss is whole leg signals excluded (TA: 276 included of about 480).
+- The reduced datasets therefore differ in composition across surfaces, which §3.3 checks.
+
+### 3.3 Manipulation check on the reduced datasets (`gait_stats`, `gait_figures`)
+
+The dataset (a) models and post hoc tests were run on each dataset (b).
+- Tables: `GAIT_LME_CATEGORICAL_AGE_COHERENCE_CYCLES.csv`, `GAIT_POSTHOC_COHERENCE_CYCLES.csv`.
+- Figures: `FIG_GAIT_SURFACE_COH_<PAIR>_<BAND>`, and `FIG_GAIT_EFFECT_SIZES_DATASETS` (Cohen's d, all cycles against each reduced dataset).
+- One contrast refitted by hand (TA Gamma, speed Flat − High) matches the table to 10⁻¹⁰.
+
+**All ages pooled:** the surface effect is significant for all 10 parameters in all 4 datasets (p_FDR ≤ 0.012). The direction is the same as on all cycles, and the effect sizes overlap.
+
+**Within age groups** (Flat vs High; parameters with p_FDR < 0.05, out of 10):
+
+| | All cycles | TA HighBeta, Gamma | SOL–GM HighBeta, Gamma |
+|---|---|---|---|
+| Young children | 9 | 8, 8 | 8, 8 |
+| Children | 8 | 8, 8 | 4, 4 |
+| Adolescents | 8 | 6, 6 | 1, 1 |
+| Adults | 9 | 8, 8 | 5, 5 |
+
+- **TA:** the per-age-group surface effects hold.
+- **SOL–GM:** power is lost (10 adolescents and 13 adults remain). Gait claims on the SOL–GM data should stay at the pooled level.
+- **The young children's sensitivity holds in every dataset:**
+  - slowdown on Medium, d = 0.53–0.74 (all cycles: 0.75);
+  - stride shortening on High, d = 0.87–1.15 (0.85).
+
+Participants per age group:
+
+| | All cycles | TA Gamma | SOL–GM Gamma |
+|---|---|---|---|
+| Young children | 15 | 10 | 13 |
+| Children | 24 | 20 | 17 |
+| Adolescents | 17 | 16 | 10 |
+| Adults | 24 | 19 | 13 |
+
+### 3.4 Event timing: Nexus events vs an independent detection (`gc1b_events`)
+
+The Nexus events (placed by hand) remain the ground truth of the pipeline. The independent detection (Zeni et al. 2008: heel and toe position relative to the pelvis, along the direction of progression) is only a check, and it has its own limits on uneven ground. The 267 trials of the 9 participants without pelvis markers are left out, so 73 participants are compared.
+
+**Event by event**
+
+| | Matched within ±100 ms | Zeni − Nexus, Flat / Medium / High (median) | Change with the surface |
+|---|---|---|---|
+| Toe-off | 99 % | −14 / −14 / −13 ms | none (p ≥ 0.4) |
+| Heel strike | 90–92 % | −12 / −21 / −28 ms | −16 ms on High (p < 10⁻²⁹); spread doubles |
+
+**Consequences**
+- **Stride time is unaffected** (median difference 0.1 ms), and so are speed, cadence and stride length.
+- **Stance and double support:** the sign of the surface effect depends on the event set.
+
+| High − Flat | Nexus | Zeni |
+|---|---|---|
+| Stance | −1.1 points | +0.6 points |
+| Double support | −2.1 points | +1.1 points |
+
+  - The 16 ms heel-strike shift accounts for the whole difference.
+  - Without force plates it cannot be said which is right, so these two parameters are not interpreted.
+- **Stride-time CV rises with the surface with both event sets:**
+  - High − Flat: +1.9 points with Nexus, +1.0 with Zeni (both p < 10⁻⁴);
+  - participant-level r = 0.98 between the two.
+  - The direction is robust. Part of the Nexus increase may come from how heel strike is placed on High.
+
+## 4. Data issues found
 
 1. **No pelvis markers for 9 participants:** CTL_08, 30, 32, 33, 35, 68, 69, 72 and 76 were recorded with a reduced, lower-limb marker set. Their speed is heel stride length ÷ stride time.
    - Where both measures exist, heel and pelvis speed agree: median difference −0.1%, IQR ±1.5%.
@@ -143,3 +251,7 @@ Figure: `FIG_COHERENCE_SPEED_FOREST`. Tables: `COHERENCE_SPEED_SENSITIVITY.csv`,
 
    The new steps replace it.
 8. **Equalized coherence:** coherence uses an equalized number of cycles drawn from the kept cycles. Dataset (b) averages gait over all kept cycles of each pair × band, not over each draw.
+9. **55 cycles start at sample 1 (found 2026-11-27, open):**
+   - In 55 trials a Nexus heel strike lies before the start of the recording. `get_event_indices` maps it to sample 1, so the first cycle starts at the beginning of the file instead of at the heel strike.
+   - This affects stage a in the same way as the gait cycles: 55 of 10,858 cycles, 54 of them pass the gait QC, and 34 of the 7,792 kept Gamma coherence cycles (0.4 %).
+   - A fix (drop events before the first frame) needs a rerun of stages a–e.
