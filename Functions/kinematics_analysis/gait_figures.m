@@ -16,6 +16,10 @@ function gait_figures()
 %           FIG_GAIT_AGE_GROUPS   the same by age group, mean +/- 95% CI (display only)
 %   and   FIG_SPEED_AGE                speed against age, both speed measures
 %         FIG_COHERENCE_SPEED_FOREST   age effect on coherence with and without speed
+%   Supplementary, on the cycles kept for coherence (gait_stats CONT_B, POSTHOC_B):
+%         FIG_GAIT_SURFACE_COH_<PAIR>_<BAND>   FIG_GAIT_SURFACE_ALL on one coherence dataset
+%         FIG_GAIT_EFFECT_SIZES_DATASETS       Cohen's d of Medium - Flat and High - Flat,
+%                                              all gait cycles vs each coherence dataset
 % Settings  C.gait.plot, C.gait.stats
 %
 % Dots are participants (mean over cycles and legs). p-values come from the
@@ -58,6 +62,23 @@ function gait_figures()
 
     fig = forest_figure(R.SENS, C);
     save_figure(fig, fullfile(G.io.plot_dir, 'FIG_COHERENCE_SPEED_FOREST'), G.plot.dpi);
+
+    % supplementary: the manipulation check on the cycles kept for coherence
+    surfParams = G.stats.parameters(G.stats.parameters ~= "mfc_m");
+    U = unique(S.GAIT_COH(:, {'pair_name','band'}), 'rows');
+    for k = 1:height(U)
+        pb = U(k, :);
+        inSet = @(X) X.pair_name == pb.pair_name & X.band == pb.band;
+        Tb = S.GAIT_COH(inSet(S.GAIT_COH), :);
+        Rb = struct('CONT', R.CONT_B(inSet(R.CONT_B), :), 'CAT', R.CAT_B(inSet(R.CAT_B), :), ...
+            'POSTHOC', R.POSTHOC_B(inSet(R.POSTHOC_B), :));
+        fig = surface_grid(Tb, surfParams, Rb, "continuous", C, rng);
+        tl = findobj(fig, 'Type', 'tiledlayout');
+        tl.Title.String = [{sprintf('Cycles kept for coherence: %s, %s (%d participants)', ...
+            strrep(pb.pair_name, '_', '–'), pb.band, numel(unique(Tb.subject)))}; tl.Title.String(:)];
+        save_figure(fig, fullfile(G.io.plot_dir, "FIG_GAIT_SURFACE_COH_" + upper(pb.pair_name) + "_" + upper(pb.band)), G.plot.dpi);
+    end
+    save_figure(effect_size_figure(R, surfParams, C), fullfile(G.io.plot_dir, 'FIG_GAIT_EFFECT_SIZES_DATASETS'), G.plot.dpi);
 end
 
 % ---------------------------------------------------------------------------
@@ -354,6 +375,60 @@ function fig = forest_figure(SENS, C)
     xlim(ax, [min(A.ci_low) * 1.1 - 0.002, max(A.ci_high) * 1.35]);
     xlabel(ax, 'Age effect on coherence (AUC_{norm} per SD of age, 95% CI)', 'FontSize', 8);
     legend(ax, h, vLab, 'Location', 'southoutside', 'Orientation', 'horizontal', 'Box', 'off', 'FontSize', 7, 'NumColumns', 2);
+end
+
+function fig = effect_size_figure(R, params, C)
+% Cohen's d of Medium - Flat and High - Flat over all ages (age-group model
+% contrasts, d = difference / sqrt(subject + residual variance)), on all gait
+% cycles and on the cycles kept for each coherence dataset. Positive = higher
+% on the uneven surface.
+    P = C.gait.plot;
+    sets = {"All gait cycles", R.POSTHOC};
+    U = unique(R.POSTHOC_B(:, {'pair_name','band'}), 'rows');
+    for k = 1:height(U)
+        sets(end+1, :) = {sprintf('Kept: %s %s', strrep(U.pair_name(k), '_', '–'), U.band(k)), ...
+            R.POSTHOC_B(R.POSTHOC_B.pair_name == U.pair_name(k) & R.POSTHOC_B.band == U.band(k), :)}; %#ok<AGROW>
+    end
+    nS = size(sets, 1);
+    sCol = [0.05 0.05 0.05; repmat(0.55, nS - 1, 3)];   % datasets, not conditions: neutral
+    sMk = {'o', 's', '^', 'd', 'v', '>'};
+    contrasts = ["Medium", "High"];
+    fig = new_figure(P.width_cm, 3 + 0.75 * numel(params));
+    tl = tiledlayout(fig, 1, numel(contrasts), 'TileSpacing', 'compact', 'Padding', 'compact');
+    h = gobjects(nS, 1);
+    for ic = 1:numel(contrasts)
+        ax = nexttile(tl); hold(ax, 'on');
+        for ip = 1:numel(params)
+            y0 = numel(params) - ip + 1;
+            for j = 1:nS
+                ph = sets{j, 2};
+                r = ph(ph.parameter == params(ip) & ph.family == "condition_all_ages" & ...
+                    ph.level_1 == "Flat" & ph.level_2 == contrasts(ic), :);
+                if isempty(r), continue; end
+                scale = r.cohens_d / r.difference;   % 1 / sd_total
+                y = y0 + (j - (nS + 1) / 2) * 0.13;
+                if isfinite(scale)
+                    plot(ax, -[r.ci_high r.ci_low] * scale, [y y], '-', 'Color', sCol(j, :), 'LineWidth', 1);
+                end
+                h(j) = plot(ax, -r.cohens_d, y, sMk{j}, 'Color', sCol(j, :), 'MarkerFaceColor', sCol(j, :), ...
+                    'MarkerEdgeColor', 'w', 'MarkerSize', 5);
+            end
+        end
+        xline(ax, 0, ':', 'Color', [0.4 0.4 0.4]);
+        set(ax, 'YTick', 1:numel(params), 'YTickLabel', cellstr(arrayfun(@parameter_label, flip(params), 'UniformOutput', false)), ...
+            'FontSize', 8, 'TickDir', 'out', 'Box', 'off');
+        if ic > 1, ax.YTickLabel = {}; end
+        ylim(ax, [0.4 numel(params) + 0.6]);
+        grid(ax, 'on'); ax.GridAlpha = 0.08; ax.YGrid = 'off';
+        xlabel(ax, sprintf('Cohen''s d, %s − Flat (95%% CI)', contrasts(ic)), 'FontSize', 8);
+        title(ax, sprintf('%s vs Flat', contrasts(ic)), 'FontSize', 8, 'FontWeight', 'normal');
+    end
+    linkaxes(findobj(fig, 'Type', 'axes'), 'x');
+    lgd = legend(h(isgraphics(h)), cellstr(string(sets(isgraphics(h), 1))), 'Orientation', 'horizontal', ...
+        'Box', 'off', 'FontSize', 7, 'NumColumns', 3);
+    lgd.Layout.Tile = 'south';
+    title(tl, {'Effect of the surface on gait: all gait cycles vs the cycles kept for each coherence dataset', ...
+        'Contrasts of the age-group model over all ages; positive = higher on the uneven surface'}, 'FontSize', 8);
 end
 
 % ---------------------------------------------------------------------------

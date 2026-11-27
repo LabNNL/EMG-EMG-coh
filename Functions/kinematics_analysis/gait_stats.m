@@ -10,6 +10,8 @@ function gait_stats()
 %           GAIT_LME_CATEGORICAL_AGE.csv          param ~ age_group * condition + (1|subject), all cycles
 %           GAIT_POSTHOC.csv                      model-based contrasts with 95% CI and Cohen's d
 %           GAIT_LME_CONTINUOUS_AGE_COHERENCE_CYCLES.csv   the continuous model per pair x band dataset
+%           GAIT_LME_CATEGORICAL_AGE_COHERENCE_CYCLES.csv  the age-group model per pair x band dataset
+%           GAIT_POSTHOC_COHERENCE_CYCLES.csv     its post hoc contrasts (FDR within each dataset and family)
 %           COHERENCE_SPEED_SENSITIVITY.csv       primary coherence models with and without speed
 %           AGE_SPEED_COLLINEARITY.csv            age vs speed correlations and VIFs
 %         mat_gait_data/bands_<set>/GAIT_STATS.mat
@@ -37,19 +39,24 @@ function gait_stats()
         POSTHOC = [POSTHOC; add_family(PH, families{f,1})]; %#ok<AGROW>
     end
 
-    CONT_B = table();
+    % the same models on the cycles kept for each coherence dataset (pair x band):
+    % does the manipulation check hold on the reduced data?
+    CONT_B = table(); CAT_B = table(); POSTHOC_B = table();
     U = unique(S.GAIT_COH(:, {'pair_name','band'}), 'rows');
     for k = 1:height(U)
         pb = U(k, :);
         sel = S.GAIT_COH.pair_name == pb.pair_name & S.GAIT_COH.band == pb.band;
         [TB, sdB] = prep_table(S.GAIT_COH(sel, :), C);
-        R = table();
+        R = table(); Rc = table(); PHc = table();
         for f = 1:size(families, 1)
             R = [R; add_family(continuous_models(TB, families{f,2}, HC, sdB, G), families{f,1})]; %#ok<AGROW>
+            [Rcf, PHf] = categorical_models(TB, families{f,2}, HC, G);
+            Rc = [Rc; add_family(Rcf, families{f,1})]; %#ok<AGROW>
+            PHc = [PHc; add_family(PHf, families{f,1})]; %#ok<AGROW>
         end
-        R = addvars(R, repmat(pb.pair_name, height(R), 1), repmat(pb.band, height(R), 1), ...
-            'Before', 1, 'NewVariableNames', {'pair_name','band'});
-        CONT_B = [CONT_B; R]; %#ok<AGROW>
+        CONT_B = [CONT_B; add_dataset(R, pb)]; %#ok<AGROW>
+        CAT_B = [CAT_B; add_dataset(Rc, pb)]; %#ok<AGROW>
+        POSTHOC_B = [POSTHOC_B; add_dataset(PHc, pb)]; %#ok<AGROW>
     end
 
     [SENS, VIF] = coherence_speed_sensitivity(G, HC, S.GAIT_COH);
@@ -60,10 +67,12 @@ function gait_stats()
     writetable(CAT, fullfile(out, 'GAIT_LME_CATEGORICAL_AGE.csv'));
     writetable(POSTHOC, fullfile(out, 'GAIT_POSTHOC.csv'));
     writetable(CONT_B, fullfile(out, 'GAIT_LME_CONTINUOUS_AGE_COHERENCE_CYCLES.csv'));
+    writetable(CAT_B, fullfile(out, 'GAIT_LME_CATEGORICAL_AGE_COHERENCE_CYCLES.csv'));
+    writetable(POSTHOC_B, fullfile(out, 'GAIT_POSTHOC_COHERENCE_CYCLES.csv'));
     writetable(SENS, fullfile(out, 'COHERENCE_SPEED_SENSITIVITY.csv'));
     writetable(COLL, fullfile(out, 'AGE_SPEED_COLLINEARITY.csv'));
     save(fullfile(C.paths.mat_dir, 'mat_gait_data', C.paths.band_set_tag, 'GAIT_STATS.mat'), ...
-        'CONT', 'CAT', 'POSTHOC', 'CONT_B', 'SENS', 'COLL', 'CONT_FIT', 'sdAge', 'muAge');
+        'CONT', 'CAT', 'POSTHOC', 'CONT_B', 'CAT_B', 'POSTHOC_B', 'SENS', 'COLL', 'CONT_FIT', 'sdAge', 'muAge');
 
     fprintf('\nGait, continuous age (p FDR across parameters):\n');
     disp(unstack(CONT(:, {'parameter_family','parameter','term','p_fdr'}), 'p_fdr', 'term', 'VariableNamingRule', 'preserve'));
@@ -77,6 +86,12 @@ end
 function T = add_family(T, family)
 % The parameter family (main / supplementary; one FDR family each) as the first column.
     T = addvars(T, repmat(string(family), height(T), 1), 'Before', 1, 'NewVariableNames', 'parameter_family');
+end
+
+function T = add_dataset(T, pb)
+% The coherence dataset (pair, band) as the first two columns.
+    T = addvars(T, repmat(pb.pair_name, height(T), 1), repmat(pb.band, height(T), 1), ...
+        'Before', 1, 'NewVariableNames', {'pair_name','band'});
 end
 
 function [T, sdAge, mu] = prep_table(T, C)
