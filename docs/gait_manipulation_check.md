@@ -187,19 +187,31 @@ The dataset (a) models and post hoc tests were run on each dataset (b).
 | Adults | 9 | 8, 8 | 5, 5 |
 
 - **TA:** the per-age-group surface effects hold.
-- **SOL–GM:** power is lost (10 adolescents and 13 adults remain). Gait claims on the SOL–GM data should stay at the pooled level.
+- **SOL–GM:** fewer contrasts are significant, but this is a loss of power, not a weaker disturbance (see below). Gait claims on the SOL–GM data should stay at the pooled level.
 - **The young children's sensitivity holds in every dataset:**
   - slowdown on Medium, d = 0.53–0.74 (all cycles: 0.75);
   - stride shortening on High, d = 0.87–1.15 (0.85).
 
-Participants per age group:
+Participants per age group (in brackets: those with both Flat and High, on which the Flat − High contrast rests):
 
 | | All cycles | TA Gamma | SOL–GM Gamma |
 |---|---|---|---|
-| Young children | 15 | 10 | 13 |
-| Children | 24 | 20 | 17 |
-| Adolescents | 17 | 16 | 10 |
-| Adults | 24 | 19 | 13 |
+| Young children | 15 (15) | 10 (9) | 13 (8) |
+| Children | 24 (24) | 20 (16) | 17 (8) |
+| Adolescents | 17 (17) | 16 (12) | 10 (6) |
+| Adults | 24 (24) | 19 (14) | 13 (6) |
+
+**Why the SOL–GM age-group contrasts are weaker.** Many SOL–GM legs are excluded on High, so only 6–8 participants per age group have both Flat and High, against 15–24 on all cycles. The effect sizes are mostly preserved. Cohen's d, High − Flat, all cycles → SOL–GM Gamma:
+
+| | Young children | Children | Adolescents | Adults |
+|---|---|---|---|---|
+| Dimensionless speed | −0.99 → −1.20 | −0.54 → −0.35 | −0.57 → −0.43 | −0.42 → −0.81 |
+| Step width | 0.60 → 1.15 | 0.00 → −0.39 | 0.48 → 0.61 | 0.69 → 1.20 |
+| Stride-time CV | 0.99 → 1.85 | 1.01 → 0.56 | 1.31 → 1.22 | 1.46 → 1.46 |
+
+- Cadence and stride length follow the same pattern.
+- The stride-length and step-width CVs shrink more in some groups (e.g. stride-length CV in adults, 0.63 → 0.37). These CVs are computed from fewer cycles in the reduced dataset and are noisier.
+- A non-significant SOL–GM contrast in one age group (e.g. adolescents, n = 6 paired) is therefore not evidence that gait is undisturbed in that group. For per-age-group statements, cite all cycles or TA.
 
 ### 3.4 Event timing: Nexus events vs an independent detection (`gc1b_events`)
 
