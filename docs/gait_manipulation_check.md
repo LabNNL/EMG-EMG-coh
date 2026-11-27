@@ -52,7 +52,7 @@ Flat vs High, pooled over age groups (difference, Cohen's d):
 | Double support | 1.9 % of cycle **shorter** on High (see note) | 0.58 |
 | Stride-time CV | 2.0 points higher | 1.19 |
 
-**Note (corrected 2026-11-25):** an earlier version of this table said stance and double support were *longer* on High. The model contrasts (`GAIT_POSTHOC.csv`, Flat − High = +0.9 and +1.9 points) and the raw means (stance 64.1 / 63.5 / 63.2 %, double support 28.3 / 27.0 / 26.3 % on Flat / Medium / High) show they are **shorter**. That is unexpected for a slower, more cautious gait. It may reflect how the events are detected on raised, uneven floors; `Tools/gait_checks/` is checking this.
+**Note (corrected 2026-11-25):** an earlier version of this table said stance and double support were *longer* on High. The model contrasts (`GAIT_POSTHOC.csv`, Flat − High = +0.9 and +1.9 points) and the raw means (stance 64.1 / 63.5 / 63.2 %, double support 28.3 / 27.0 / 26.3 % on Flat / Medium / High) show they are **shorter**. That is unexpected for a slower, more cautious gait. The events were placed by hand in Vicon Nexus, so this is not an artifact of an automatic detection threshold. It is reported as measured.
 
 Medium vs Flat goes the same way with smaller effects (d 0.2–0.5). Stride length is the exception: it does not differ between Flat and Medium.
 
