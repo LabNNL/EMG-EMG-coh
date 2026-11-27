@@ -174,7 +174,7 @@ function fig = surface_grid(T, params, R, model, C, rng)
             'FontWeight', 'normal', 'Color', [0.25 0.25 0.25]);
     end
     title(tl, {sprintf('Effect of the surface (all ages pooled; p from the %s-age model)', model), ...
-        'Dots: participants. Markers: mean \pm 95% CI. Brackets: model contrasts, FDR (* <0.05, ** <0.01, *** <0.001)'}, 'FontSize', 8);
+        'Dots: participants. Markers: mean \pm 95% CI.', 'Brackets: model contrasts, FDR (* <0.05, ** <0.01, *** <0.001)'}, 'FontSize', 8);
 end
 
 function fig = age_grid(T, params, R, C)
@@ -249,7 +249,8 @@ function fig = age_group_grid(T, params, R, model, C, rng)
     end
     if model == "categorical"
         head = {'Effect of age group (surfaces pooled; age-group model)', ...
-            'Dots: participant means over surfaces. Markers: group mean \pm 95% CI. Brackets: model contrasts, FDR (* <0.05, ** <0.01, *** <0.001)'};
+            'Dots: participant means over surfaces. Markers: group mean \pm 95% CI.', ...
+            'Brackets: model contrasts, FDR (* <0.05, ** <0.01, *** <0.001)'};
     else
         head = {'Age groups (display only; the test is continuous age)', ...
             'Dots: participant means over surfaces. Markers: group mean \pm 95% CI'};
@@ -455,8 +456,8 @@ function s = fmt_p(p, name)
 end
 
 function [fig, tl] = new_grid(n, P)
-% 1-3 panels in a row, up to 6 in 2 x 3, more in rows of 4.
-    if n <= 3, nr = 1; nc = n; elseif n <= 6, nr = 2; nc = 3; else, nc = 4; nr = ceil(n / 4); end
+% 1-3 panels in a row, 4 in 2 x 2, 5-6 in 2 x 3, more in rows of 4.
+    if n <= 3, nr = 1; nc = n; elseif n == 4, nr = 2; nc = 2; elseif n <= 6, nr = 2; nc = 3; else, nc = 4; nr = ceil(n / 4); end
     w = P.width_cm;                      % two-column width for 3-4 columns
     if nc < 3, w = P.width_cm * nc / 3 + 1; end
     fig = new_figure(w, 5.4 * nr + 1.2);

@@ -2092,8 +2092,12 @@ C.gait.stats.parameters = ["speed_dimless", "speed_mps", "cadence_spm", "stride_
 % so adding them does not change the p-values of the main parameters)
 C.gait.stats.supplementary_parameters = ["stride_time_s", "stride_length_m", "step_length_m", ...
     "step_asymmetry_pct", "speed_heel_mps"];
-C.gait.stats.main_figure_parameters = ["speed_dimless", "cadence_spm", "stride_length_norm", ...
-    "step_width_m", "double_support_pct", "cv_stride_time_pct"];
+% Main figures: the 4 parameters that best show the gait disturbance. Cadence is
+% left out (speed = cadence x stride length / 2). Stance and double support stay
+% in the _ALL figures and tables only: the sign of their surface effect depends on
+% how heel strike is defined on uneven ground (Tools/gait_checks/gc1b_events.m).
+C.gait.stats.main_figure_parameters = ["speed_dimless", "stride_length_norm", ...
+    "step_width_m", "cv_stride_time_pct"];
 C.gait.stats.fdr_method = "fdr";                % BH, across parameters per term and within post hoc families
 % Coherence sensitivity: speed measure split into between- and within-participant parts
 C.gait.stats.speed_covariates = ["speed_dimless", "speed_mps"];
