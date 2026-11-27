@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-MATLAB pipeline for EMG-EMG wavelet coherence during gait (stages a→h; see README.md, docs/reproduce.md). Work on branch `repo-cleanup`; nothing is pushed without the user's say-so.
+MATLAB pipeline for EMG-EMG wavelet coherence during gait (stages a→h; see README.md, docs/reproduce.md). Work directly on `main`, with no branches: Lio works alone on the repo (decided 2026-11-27, when all branches were merged into `main` and deleted). Lio commits from their own terminal, so give the `git add` / `git commit` commands rather than committing. Nothing is pushed without the user's say-so.
 
 ## Working rules
 
@@ -83,9 +83,30 @@ Added 2026-10-26:
 - **Delsys bandwidth check:** `Tools/delsys_bandwidth_check/` → `Results/acquisition_audit/delsys_bandwidth_check/`; see `docs/delsys_bandwidth_check.md`.
 - **No `analysis/` folder any more:** checks of the data live in `Tools/`, outputs in `Results/`, reports in `docs/`.
 
+Added 2026-10-27 and 2026-11-27 (both read-only; pipeline and results unchanged):
+- **Validity checks** (`Tools/validity_checks/`, `docs/validity_checks.md`):
+  - Both pairs share a zero-lag, inverted-polarity component (probable cross-talk), strongest in young children's TA.
+  - Coherence does not follow muscle activity inside the POI.
+  - Pooled coherence magnifies the age differences through phase consistency.
+- **Artifact band audit** (`Tools/artifact_band_audit/s1…s7`, `docs/artifact_band_audit.md`; revert tag `before-artifact-audit`). It answers a colleague's objection that small artifacts escape the QC.
+  - Envelope runs < 50 ms (`min_run_1`) and the inter-burst background are never checked, but carry 5–8 % of the analysed 20–60 Hz energy and look like muscle activity.
+  - The d_b + d_a QC also protects the 20–60 Hz band; relaxing d_a is not supported.
+  - An extra 18 Hz high-pass changes HighBeta by −1 % and Gamma by 0 %.
+  - Cycle-shuffled coherence sits at the 1/N floor.
+  - The TA age and TA Gamma condition effects hold in every variant; SOL_GM HighBeta age is fragile (p_Holm 0.06 without the cycle-locked part).
+  - The burst QC rules (`medfreq`, d_a) separate physiological from artifact bursts. Band-specific checks go beside them, not instead, and the QC stays the method.
+- **Cross-talk controls** (`Tools/crosstalk_controls/cc1…cc4`, `docs/crosstalk_controls.md`). The question is common drive (a) against shared signal on both electrodes (b).
+  - The TA age effect (HighBeta, Gamma) survives three tests: subtracting a silent-phase baseline, partialling out SOL/GM, and restricting the metric to co-active instants (also with a common window that equalises duration and phase composition). It sits mainly in the swing burst.
+  - TAdist–SOL share a zero-lag component as strongly as TAprox–TAdist, but it does not drive TA–TA coherence.
+  - With active instants only, the TA Gamma surface effect weakens (p_Holm 0.06 at θ 0.5) and the SOL_GM HighBeta age effect disappears; the latter lives in early stance where SOL–GM are inactive.
+  - Intramuscular volume conduction of the TA cannot be excluded.
+  - The partial-coherence formulas are tested in `cc_test_partial_coherence.m`.
+
 ## Open
 
 1. Stages a–e were all rerun on 2026-10-24 between 08:05 and 08:52, probably from all-on switches. Not yet confirmed with the user that this was intended; the archives and every result since build on that run.
-2. Optional: run `surrogate_delta` to test how much HighBeta/Gamma coherence is cycle-locked commonality.
+2. Interpretation of the zero-lag shared component: the leg-wide and silent-phase explanations are ruled out for the TA age effect (`docs/crosstalk_controls.md`). Intramuscular volume conduction of the TA remains possible and goes in the article's limitations. Still to decide with Lio:
+   - whether the primary metric should count only co-active instants (it changes the TA Gamma surface effect and removes SOL_GM HighBeta age);
+   - how to report SOL_GM HighBeta.
 3. Junction residual: stage b filters across trial boundaries (would need a rerun of a–e to fix).
 4. 55 cycles start at sample 1: a Nexus heel strike before the recording start is mapped to sample 1 by `get_event_indices`. This affects 34 of 7,792 kept Gamma cycles; a fix needs a rerun of a–e (`docs/gait_manipulation_check.md` §4, item 9).
