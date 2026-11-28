@@ -72,6 +72,15 @@ Raw files and the visual-QC spreadsheet use `Plat` instead of `Flat`; stage a re
 
 POI windows live in `C.physio.phase_windows_pct`.
 
+**Coherence metric** (`C.analysis.coherence_metric`, top of `config/config_emg.m`):
+
+| Value | Instants averaged | Outputs of g and h |
+|---|---|---|
+| `"coactive"` (default) | POI instants where both muscles are in a burst in ≥ 50 % of the cycles of the map (`C.g_coherence.params.poi_gating`) | **the analysis** since 2026-11-27, in folders with the suffix `_coactive` |
+| `"poi"` | every POI instant | the metric used until 2026-11-27; sensitivity analysis, in the folders without suffix |
+
+The reasons and the checks are in `docs/crosstalk_controls.md`. Stage f does not depend on the metric. The read-only checks in `Tools/` use `config_emg('coherence_metric', "poi")`.
+
 **Frequency bands**: chosen by `C.analysis.band_set` at the top of `config/config_emg.m`:
 
 | `band_set` | Bands | |
@@ -364,7 +373,7 @@ Runs once per input dataset: `FULL` (all bands of the set, e.g. 20–60 Hz) and 
 
 `h_coherence_stats` runs one function per step, in `Functions/h_stats/h_stats_steps/`: `h_build_tables` → `h_age_correlations` → `h_continuous_age_models` → `h_power_correlations` → `h_sample_recap` → `h_descriptives_and_categorical_models` → `h_power_control_models` → `h_band_triplet_figures` → `h_main_effect_figures` → `h_pooled_coherence` → `h_spectrum_curves_and_spm` → `h_cycle_triplets`, then saves the workspace. Optional steps check their own switch in `C.h_stats`.
 
-- **Primary analysis.** For each pair separately and each band, the DV is the bandwidth-normalized AUC in the POI of the `equalized` coherence. Each band's value comes from its own band-specific dataset, and legs are averaged per participant. The model:
+- **Primary analysis.** For each pair separately and each band, the DV is the bandwidth-normalized AUC of the `equalized` coherence over the co-active POI instants (`C.analysis.coherence_metric`). Each band's value comes from its own band-specific dataset, and legs are averaged per participant. The model:
 
   ```
   AUC_norm ~ AgeYears_z * condition + (1|subject)

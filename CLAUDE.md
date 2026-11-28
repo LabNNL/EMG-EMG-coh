@@ -18,6 +18,18 @@ MATLAB pipeline for EMG-EMG wavelet coherence during gait (stages a→h; see REA
   - Their 2026-10-25 results are archived in `attic/ResultsArchive/_archive_alpha_beta_sets_2026-10/` and `mat_data/_archive_alpha_beta_sets_2026-10/`; the comparison is recorded in `docs/acquisition.md` ("Earlier comparison with lower bands").
 - **The primary analysis uses only ≥ 20 Hz**: bands HighBeta [20 30] and Gamma [31 60] Hz, decided 2026-10-24. The Delsys high-pass (10 or 20 Hz) cannot be confirmed for every participant, and below 20 Hz cycle-locked movement artifact inflates coherence. Every stage loops over the band list; band names have no underscore (they prefix columns such as `HighBeta_AUC_norm`). Stage b's 8–450 Hz band-pass stays.
 - Primary model: `AUC_norm ~ AgeYears_z * condition + (1|subject)` per pair (TAprox_TAdist, SOL_GM) and band, POI scope, `equalized` source, legs averaged.
+- **Co-active metric (decided 2026-11-27).** The metrics average only the POI instants where both muscles are in a burst in ≥ 50 % of the cycles that build the map (`C.analysis.coherence_metric = "coactive"`, `C.g_coherence.params.poi_gating`, `compute_coactive_poi_gating`). Coherence means common drive only while both pools fire (`docs/crosstalk_controls.md`).
+  - `"poi"` (the whole POI, used until then) stays as a sensitivity analysis.
+  - g/h outputs carry the suffix `_coactive`: `mat_coherence_data/bands_<set>_coactive/`, `mat_stats_data/…_coactive/`, `Results/bands_<set>/{g_emg_emg_wavelet_coherence,h_coherence_stats_pair_phase_main}_coactive/`. Stage f is shared.
+  - Verified: `"coactive"` reproduces cc4 (per signal ≤ 1e-15, models identical); `"poi"` reproduces the earlier outputs exactly (0 difference).
+  - The read-only checks in `Tools/` (audit, controls, validity checks) call `config_emg('coherence_metric', "poi")`: they check the whole-POI results.
+  - Results (Holm):
+    - TA HighBeta age 0.0008 (holds in every stage h sensitivity variant);
+    - TA Gamma age 0.015 (borderline with quadratic age 0.06, raw + log cycles 0.05, cycle-bias-corrected 0.06; it was already borderline in the last two with the whole POI);
+    - TA Gamma condition 0.058;
+    - SOL_GM: no effect;
+    - no interactions.
+  - The TA age effect lies in early swing (67–76 %, cc5).
 - Effects coding, REML and Satterthwaite DF for every stage-h model (`C.h_stats.lme`, `fit_h_lme`, `get_lme_term_stats`). The interaction is kept.
 - Holm correction per term across the pair × band models (currently 4).
 - Wavelet transforms run per trial run (`C.g_coherence.params.transform_scope = "per_trial"`, `context_policy = "trial_run_safe"`, `min_pad_sec = 0.6`), not over the glued kept cycles.
@@ -105,8 +117,8 @@ Added 2026-10-27 and 2026-11-27 (both read-only; pipeline and results unchanged)
 ## Open
 
 1. Stages a–e were all rerun on 2026-10-24 between 08:05 and 08:52, probably from all-on switches. Not yet confirmed with the user that this was intended; the archives and every result since build on that run.
-2. Interpretation of the zero-lag shared component: the leg-wide and silent-phase explanations are ruled out for the TA age effect (`docs/crosstalk_controls.md`). Intramuscular volume conduction of the TA remains possible and goes in the article's limitations. Still to decide with Lio:
-   - whether the primary metric should count only co-active instants (it changes the TA Gamma surface effect and removes SOL_GM HighBeta age);
-   - how to report SOL_GM HighBeta.
+2. Interpretation of the zero-lag shared component: the leg-wide and silent-phase explanations are ruled out for the TA age effect (`docs/crosstalk_controls.md`). Intramuscular volume conduction of the TA remains possible and goes in the article's limitations. The co-active metric is now primary (see Key decisions). Not yet done:
+   - gait steps (`gait_*`, speed covariate) and stage i read the stage h / g folders of the current metric; they have not been rerun on the co-active outputs;
+   - Lio still has to confirm the switch with their supervisors.
 3. Junction residual: stage b filters across trial boundaries (would need a rerun of a–e to fix).
 4. 55 cycles start at sample 1: a Nexus heel strike before the recording start is mapped to sample 1 by `get_event_indices`. This affects 34 of 7,792 kept Gamma cycles; a fix needs a rerun of a–e (`docs/gait_manipulation_check.md` §4, item 9).

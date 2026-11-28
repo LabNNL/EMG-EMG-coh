@@ -38,6 +38,7 @@ All in `config/config_emg.m`. Changing any of these changes the results.
 | Setting | Value | Meaning |
 |---|---|---|
 | `C.analysis.band_set` | `"highbeta_gamma"`: HighBeta [20 30], Gamma [31 60] Hz | The primary analysis uses ≥ 20 Hz only (see `docs/acquisition.md`, "Why the analysis starts at 20 Hz"). `"beta_gamma"` and `"alpha_beta_gamma"` are kept for comparison only; their 2026-10-25 results are archived. Each set has its own outputs (`mat_data/<stage>/bands_<set>/`, `Results/bands_<set>/`) and needs its own run from stage f, because stage f's cycle-rejection boundaries depend on the lowest band. |
+| `C.analysis.coherence_metric` | `"coactive"` | The metrics average only the POI instants where both muscles are in a burst in ≥ 50 % of the cycles of the map (decided 2026-11-27, `docs/crosstalk_controls.md`). `"poi"` (every POI instant) is the earlier metric, kept for sensitivity. g and h write each metric to its own folders (suffix `_coactive`). |
 | `C.b_preproc.bandpass` | 8–450 Hz, 4th-order Butterworth, zero phase | Does not bias coherence (see `docs/acquisition.md`). |
 | `C.f_final_signals.params.cycle_policy` | see config | Which cycles are kept, per band. |
 | `C.g_coherence.params.transform_scope` | `"per_trial"` | One wavelet transform per stretch of continuous recording. Before 2026-10 it was one transform over the glued kept cycles (`"concatenated"`), which put artificial jumps into the signal at every trial boundary and every rejected cycle. |
@@ -49,7 +50,7 @@ All in `config/config_emg.m`. Changing any of these changes the results.
 
 ## The primary analysis
 
-For each muscle pair (TAprox–TAdist, SOL–GM) and band (HighBeta 20–30 Hz, Gamma 31–60 Hz), the outcome is the bandwidth-normalized area under the equalized coherence in the pair's phase of interest. Legs are averaged per participant. The model is:
+For each muscle pair (TAprox–TAdist, SOL–GM) and band (HighBeta 20–30 Hz, Gamma 31–60 Hz), the outcome is the bandwidth-normalized area under the equalized coherence over the co-active instants of the pair's phase of interest: those where both muscles are in a burst in at least half of the 10 cycles. Legs are averaged per participant. The model is:
 
 ```
 AUC_norm ~ AgeYears_z * condition + (1|subject)
@@ -57,7 +58,7 @@ AUC_norm ~ AgeYears_z * condition + (1|subject)
 
 It is fitted with effects coding, REML and Satterthwaite degrees of freedom. Under effects coding, the `AgeYears_z` row is the age slope averaged over the three conditions. Under MATLAB's default reference coding, which earlier versions used, it was the slope on flat ground only. The p-values for age, condition and age × condition are Holm-adjusted across the 4 models (2 pairs × 2 bands), in the `*_holm` columns. The current numbers, and how they differ from the earlier 8–60 Hz results, are in `docs/acquisition.md`.
 
-Results: `Results/bands_<set>/h_coherence_stats_pair_phase_main/tables/CONTINUOUS_AGE_LME_TABLE.csv`, with one model report per pair and band in `models/continuous_age_models/` and residual QQ plots in `models/continuous_age_lmm_diagnostics/`.
+Results: `Results/bands_<set>/h_coherence_stats_pair_phase_main_coactive/tables/CONTINUOUS_AGE_LME_TABLE.csv` (the whole-POI version: the same path without `_coactive`), with one model report per pair and band in `models/continuous_age_models/` and residual QQ plots in `models/continuous_age_lmm_diagnostics/`.
 
 `tables/SENSITIVITY_CONTINUOUS_AGE.csv` refits the same model with quadratic age, log(age), Fisher-z coherence, raw coherence plus log(number of cycles), and cycle-bias-corrected coherence. A conclusion that only holds in the primary row should be reported with that caveat.
 

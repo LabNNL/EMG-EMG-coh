@@ -143,6 +143,17 @@ The statistics average the coherence over every POI instant with equal weight, b
 ![](../Results/crosstalk_controls/cc5_spm_along_cycle/CC5_SPM_BY_AGE.png)
 ![](../Results/crosstalk_controls/cc5_spm_along_cycle/CC5_SPM_BY_SURFACE.png)
 
+## Decision: the co-active metric is primary (2026-11-27)
+
+Following §4–§5, stages g and h now compute the metrics over the co-active POI instants by default (`C.analysis.coherence_metric = "coactive"`, threshold 0.5, at least 50 instants).
+- **Code:** `compute_coactive_poi_gating` builds the mask from the stage c bursts stored by stage f. Each metric uses the mask of the cycles that build its map (equalized for the statistics).
+- **Downstream:** stage h's POI-averaged spectra and pooled coherence use the same instants.
+- **Verification:**
+  - the pipeline's co-active values equal cc4's (826 / 826 signals, ≤ 1e-15; identical models);
+  - running with `"poi"` reproduces the earlier outputs exactly.
+- **Outputs:** in the folders with the suffix `_coactive`. The whole-POI results stay in the folders without suffix and are the sensitivity analysis.
+- **Checks in this report:** the read-only checks (artifact audit, cc1–cc5, validity checks) call `config_emg('coherence_metric', "poi")`, because they are checks of the whole-POI results.
+
 ## What remains
 
 - **Intramuscular volume conduction of the TA** (its own motor units on both electrodes) cannot be separated from common drive with these data. Lag-sensitive measures (imaginary coherency) would remove it, but they would also remove a genuine near-synchronous drive, so a null result would be ambiguous.

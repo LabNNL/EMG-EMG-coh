@@ -337,6 +337,26 @@ was supportable.
 
 ### What the coherence results actually show
 
+**The analysis since 2026-11-27: the co-active metric.** `AUC_norm` is now averaged only over the POI instants where both muscles are in a burst in at least half of the cycles. The reasons and checks are in `docs/crosstalk_controls.md`.
+
+Primary model, Holm across the 4 models (`h_coherence_stats_pair_phase_main_coactive/tables/CONTINUOUS_AGE_LME_TABLE.csv`):
+
+| Pair | Band | Age | Condition | Age × condition |
+|---|---|---|---|---|
+| TAprox_TAdist | HighBeta | **0.0008** (decreases with age) | 1 | 0.44 |
+| TAprox_TAdist | Gamma | **0.015** (decreases with age) | 0.058 | 1 |
+| SOL_GM | HighBeta | 0.44 | 1 | 1 |
+| SOL_GM | Gamma | 0.83 | 0.71 | 0.26 |
+
+Sensitivity variants (`SENSITIVITY_CONTINUOUS_AGE.csv`):
+- **TA HighBeta age** holds in every variant (Holm p ≤ 0.007).
+- **TA Gamma age** holds with log(age) (0.018) and Fisher z (0.012), but is borderline with quadratic age (0.060), raw + log cycles (0.052) and cycle-bias correction (0.062).
+- **TA Gamma condition** is 0.03–0.13 across variants.
+
+The SPM along the cycle (cc5) places the TA age effect in early swing (67–76 % of the cycle).
+
+The rest of this section describes the whole-POI metric used until 2026-11-27 (`C.analysis.coherence_metric = "poi"`), now a sensitivity analysis.
+
 Mean `AUC_norm` per participant, `T_subject_after_leg_average.csv`, 20–60 Hz
 analysis:
 
