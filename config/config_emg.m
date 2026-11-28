@@ -1573,6 +1573,25 @@ C.h_stats.spectrum.freq_max = C.shared_wavelet.FreqMax;
 C.h_stats.analysis.spectrum_freq_range = [C.h_stats.spectrum.freq_min, C.h_stats.spectrum.freq_max];
 
 C.h_stats.spectrum.run_spm_age = true;
+C.h_stats.spectrum.run_spm_age_continuous = true;   % also regress each participant's spectrum on age in years (SPECTRUM_AGE_CONTINUOUS_SPM__*)
+
+% ---------- Coherence along the gait cycle (h_cycle_profile_spm) ----------
+% Band-integrated coherence at every point of the normalised cycle, per age
+% group and surface, tested over the common co-active window only (POI
+% instants where >= common_threshold of all legs have both muscles in a burst
+% in >= C.g_coherence.params.poi_gating.threshold of their cycles); segments
+% shorter than min_segment_points are dropped. Tests: age in years (regression
+% of each participant's mean curve) and age group x surface (anova2onerm, complete
+% cases); SnPM on each segment (Bonferroni over segments) for the figures, and
+% parametric SPM with the window as ROI for the table. Runs only with the
+% co-active metric (it needs the burst probabilities stored by stage g).
+C.h_stats.cycle_profile = struct( ...
+    'enable', true, ...
+    'common_threshold', 0.5, ...
+    'min_segment_points', 20, ...
+    'alpha', 0.05, ...
+    'nonparam_iterations', 1000, ...
+    'nonparam_seed', 0);
 C.h_stats.spectrum.run_spm_condition = true;
 C.h_stats.spectrum.spm_alpha = 0.05;
 C.h_stats.spectrum.show_spm_subplot = false; 

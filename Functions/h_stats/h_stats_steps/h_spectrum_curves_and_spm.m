@@ -409,6 +409,55 @@ function h_spectrum_curves_and_spm(COH_DEFAULT, allCoh, subjects, C, HC)
                 saveas(fig2, fullfile(HS.out_dir, sprintf('SPECTRUM_AGE_SPM__%s__%s__%s.png', char(string(pairName)), lower(char(string(HS.scope))), HS.spectrum_source)));
                 close(fig2);
 
+                % ---------- AGE AS A CONTINUOUS VARIABLE ----------
+                % Same curves (by age group, for display); the test is a regression of
+                % each participant's spectrum on age in years. Lower panel: slope per
+                % 10 years with its 95 % CI.
+                if isfield(HS, 'run_spm_age_continuous') && HS.run_spm_age_continuous
+                    ageY = get_subject_age_years(string(Tp_age.subject), C);
+                    spmCont = run_spm_age_continuous_on_spectrum(Tp_age, ageY, freqRef, HS);
+
+                    fig3 = figure('Visible', HC.plot.visible, 'Color', 'w', 'Position', [100 100 1000 760]);
+                    tl3 = tiledlayout(fig3, 3, 1, 'TileSpacing', 'compact', 'Padding', 'compact');
+                    ax5 = nexttile(tl3, [2 1]); hold(ax5, 'on');
+                    [hAge3, lAge3] = plot_mean_spectrum_by_group(ax5, Tp_age, 'age_group', ageLevels, @(x)get_age_color(x,C), freqRef, HS);
+                    ylabel(ax5, yLabelTxt); grid(ax5, 'on'); xlim(ax5, [HS.freq_min HS.freq_max]);
+                    apply_shared_coherence_ylim(ax5, HC);
+                    if ~isempty(hAge3), legend(ax5, hAge3, lAge3, 'Location', 'best', 'Interpreter', 'none'); end
+                    if spmCont.ok && HS.show_cluster_stars
+                        add_spm_significance_bars_frequency(ax5, spmCont.spmi, freqRef, 'y_frac', 0.85, 'line_width', 1.5, 'color', [0 0 0], 'show_stars', true);
+                    end
+                    ax6 = nexttile(tl3); hold(ax6, 'on');
+                    if spmCont.ok
+                        fill(ax6, [freqRef(:)' fliplr(freqRef(:)')], [spmCont.ci10(1, :) fliplr(spmCont.ci10(2, :))], [0.5 0.5 0.5], ...
+                            'FaceAlpha', 0.25, 'EdgeColor', 'none');
+                        plot(ax6, freqRef, spmCont.slope10, 'k-', 'LineWidth', 1.4);
+                    end
+                    yline(ax6, 0, ':', 'Color', [0.3 0.3 0.3]);
+                    grid(ax6, 'on'); xlim(ax6, [HS.freq_min HS.freq_max]);
+                    xlabel(ax6, 'Frequency (Hz)'); ylabel(ax6, 'Slope per 10 years (95% CI)');
+                    title(ax6, sprintf('Age as a continuous variable: %s', spmCont.label), 'FontWeight', 'normal', 'Interpreter', 'none');
+                    sgtitle(sprintf('%s | age (continuous) spectrum analysis | %s', string(pairName), get_pair_phase_text(pairName, C)), 'Interpreter', 'none');
+                    saveas(fig3, fullfile(HS.out_dir, sprintf('SPECTRUM_AGE_CONTINUOUS_SPM__%s__%s__%s.png', char(string(pairName)), lower(char(string(HS.scope))), HS.spectrum_source)));
+                    close(fig3);
+                    if spmCont.ok
+                        % spm1d keeps clusters as a cell of objects (get_cluster_p reads p)
+                        cls = spmCont.spmi.clusters; nCl = numel(cls);
+                        f1 = nan(nCl, 1); f2 = nan(nCl, 1); pc = nan(nCl, 1);
+                        for ic3 = 1:nCl
+                            ep = cls{ic3}.endpoints;
+                            f1(ic3) = interp1(1:numel(freqRef), freqRef, ep(1), 'linear', 'extrap');
+                            f2(ic3) = interp1(1:numel(freqRef), freqRef, ep(2), 'linear', 'extrap');
+                            pc(ic3) = get_cluster_p(cls, ic3);
+                        end
+                        rowsC = table(repmat(string(pairName), nCl, 1), repmat(spmCont.testName, nCl, 1), ...
+                            f1, f2, pc, repmat(spmCont.n, nCl, 1), ...
+                            'VariableNames', {'pair_name', 'test', 'f_start_hz', 'f_end_hz', 'cluster_p', 'n_subjects'});
+                        fC = fullfile(HS.tables_dir, sprintf('SPECTRUM_AGE_CONTINUOUS_CLUSTERS__%s.csv', char(string(pairName))));
+                        writetable(rowsC, fC);
+                    end
+                end
+
                 % ---------- EXTRA SPECTRUM FOLLOW-UP FIGURES ----------
                 % 1) Condition effect within each age group: 4 subplots
                 % 2) Age effect within each condition: 3 subplots

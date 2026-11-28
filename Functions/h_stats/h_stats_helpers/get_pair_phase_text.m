@@ -21,8 +21,7 @@ function txt = get_pair_phase_text(pairName, C)
             txt = sprintf('POI: %d–100%% + 0–%d%% gait cycle', s, e);
         end
         if isfield(C, 'analysis') && isfield(C.analysis, 'coherence_metric') && C.analysis.coherence_metric == "coactive"
-            txt = [txt sprintf(', co-active instants (both in burst in >= %g%% of cycles)', ...
-                100 * C.g_coherence.params.poi_gating.threshold)];
+            txt = [txt ', co-active'];
         end
     catch
         txt = 'POI: unknown';

@@ -30,6 +30,7 @@ MATLAB pipeline for EMG-EMG wavelet coherence during gait (stages a→h; see REA
     - SOL_GM: no effect;
     - no interactions.
   - The TA age effect lies in early swing (67–76 %, cc5).
+  - Stage h also runs SnPM on the spectrum against age in years and `h_cycle_profile_spm` (coherence along the cycle on the common co-active window; `C.h_stats.cycle_profile`), added 2026-11-28; see `docs/reproduce.md`.
 - Effects coding, REML and Satterthwaite DF for every stage-h model (`C.h_stats.lme`, `fit_h_lme`, `get_lme_term_stats`). The interaction is kept.
 - Holm correction per term across the pair × band models (currently 4).
 - Wavelet transforms run per trial run (`C.g_coherence.params.transform_scope = "per_trial"`, `context_policy = "trial_run_safe"`, `min_pad_sec = 0.6`), not over the glued kept cycles.
@@ -79,7 +80,7 @@ Results (Holm):
 
 Gait (2026-10-25, `gait_*` steps, `docs/gait_manipulation_check.md`):
 - The surfaces slow and shorten gait and make it more variable at every age; young children are the most affected.
-- Adjusting for walking speed leaves the coherence age and surface effects in place. With dimensionless speed, TA Gamma age is p_Holm = 0.050; with m/s, SOL_GM HighBeta age is 0.094.
+- Adjusting for walking speed leaves the coherence age effects in place. Co-active metric (2026-11-28): TA HighBeta age p_Holm = 0.006 (dimensionless speed) / 2.6e-5 (m/s); TA Gamma age 0.042 / 0.010. Whole POI (before): TA Gamma age 0.050 with dimensionless speed, SOL_GM HighBeta age 0.094 with m/s.
 - 9 participants have no pelvis markers (heel speed used). CTL_72 is an outlier at 2 m/s, kept in.
 - Checks (2026-11, `Tools/gait_checks/` → `Results/gait_checks/`, doc §3):
   - The parameters recompute exactly from the C3D files.
@@ -118,7 +119,7 @@ Added 2026-10-27 and 2026-11-27 (both read-only; pipeline and results unchanged)
 
 1. Stages a–e were all rerun on 2026-10-24 between 08:05 and 08:52, probably from all-on switches. Not yet confirmed with the user that this was intended; the archives and every result since build on that run.
 2. Interpretation of the zero-lag shared component: the leg-wide and silent-phase explanations are ruled out for the TA age effect (`docs/crosstalk_controls.md`). Intramuscular volume conduction of the TA remains possible and goes in the article's limitations. The co-active metric is now primary (see Key decisions). Not yet done:
-   - gait steps (`gait_*`, speed covariate) and stage i read the stage h / g folders of the current metric; they have not been rerun on the co-active outputs;
+   - stage i reads the stage h / g folders of the current metric and has not been rerun on the co-active outputs. The gait steps were rerun on 2026-11-28: only the speed sensitivity changed (TA age effects hold with either speed measure; `docs/gait_manipulation_check.md` §2);
    - Lio still has to confirm the switch with their supervisors.
 3. Junction residual: stage b filters across trial boundaries (would need a rerun of a–e to fix).
 4. 55 cycles start at sample 1: a Nexus heel strike before the recording start is mapped to sample 1 by `get_event_indices`. This affects 34 of 7,792 kept Gamma cycles; a fix needs a rerun of a–e (`docs/gait_manipulation_check.md` §4, item 9).
