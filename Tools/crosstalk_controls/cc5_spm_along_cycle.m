@@ -127,7 +127,7 @@ disp(U(~U.any_cluster, :));
 
 %% Figures: mean curves by age group and by surface, domain shaded, clusters as bars
 St = vc_style();
-condCol = [0.55 0.10 0.10; 0.85 0.35 0.25; 0.98 0.70 0.55];
+condCol = St.cond_cols;   % project reds, Flat -> High
 for what = ["age", "surface"]
     f = figure('Visible', 'off', 'Color', 'w', 'Position', [50 50 1400 820]);
     tl = tiledlayout(f, numel(pairs), numel(bands), 'TileSpacing', 'compact', 'Padding', 'compact');
@@ -136,8 +136,8 @@ for what = ["age", "surface"]
             Q = PLOT.(bands(ib)).(pairs(ip));
             ax = nexttile(tl); hold(ax, 'on');
             yl = [0.04 0.38];
-            local_shade(ax, tp, Q.poi & ~Q.roi, yl, [0.95 0.93 0.86]);
-            local_shade(ax, tp, Q.roi, yl, [0.85 0.90 0.97]);
+            local_shade(ax, tp, Q.poi & ~Q.roi, yl, St.window_rest);
+            local_shade(ax, tp, Q.roi, yl, St.window);
             if what == "age"
                 levels = ageOrder; lab = ["Jeunes enfants", "Enfants", "Adolescents", "Adultes"]; cols = St.age_cols;
                 [us, ~, j] = unique(Q.subj); Ym = zeros(numel(us), nT);
@@ -174,7 +174,7 @@ for what = ["age", "surface"]
             end
             xlim(ax, [0 112]); ylim(ax, yl); ax.YGrid = 'on'; ax.GridColor = St.grid; set(ax, 'XColor', St.ink, 'YColor', St.ink, 'XTick', 0:10:100);
             title(ax, sprintf('%s %s', strrep(pairs(ip), '_', '–'), bands(ib)), 'FontWeight', 'normal', 'Color', St.ink);
-            xlabel(ax, '% du cycle (bleu : domaine testé = POI co-actif ; beige : POI exclu)');
+            xlabel(ax, '% du cycle (gris : domaine testé = POI co-actif ; gris clair : reste du POI)');
             ylabel(ax, 'Cohérence (AUC_{norm} instantanée)');
             if ip == 1 && ib == 1, legend(hh, lab, 'Location', 'northwest', 'Box', 'off', 'FontSize', 8); end
         end

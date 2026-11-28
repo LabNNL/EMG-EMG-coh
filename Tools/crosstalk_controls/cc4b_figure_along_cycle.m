@@ -1,14 +1,15 @@
 % CC4B_FIGURE_ALONG_CYCLE  Figure from cc4's saved profiles (read-only): the
 % coherence at every instant of the gait cycle per age group, above the share
 % of legs where both muscles are in a burst, with the POI split into its
-% co-active part (blue: common active window) and the rest (beige).
+% co-active part (grey: common active window) and the rest (light grey).
 %
 % Reads   Results/crosstalk_controls/cc4_active_only_auc/CC4_PROFILES.mat (run cc4 first)
 % Writes  Results/crosstalk_controls/cc4_active_only_auc/CC4_COHERENCE_AND_COACTIVATION_ALONG_CYCLE.png
 
 here = fileparts(mfilename('fullpath')); root = fullfile(here, '..', '..');
 run(fullfile(root,'startup.m')); addpath(fullfile(root,'Tools','validity_checks'));
-C = config_emg('coherence_metric', "poi");   % checks of the whole-POI results St = vc_style();
+C = config_emg('coherence_metric', "poi");   % checks of the whole-POI results
+St = vc_style();
 L = load(fullfile(root,'Results','crosstalk_controls','cc4_active_only_auc','CC4_PROFILES.mat'));
 R = L.R; A = L.A; P1 = L.P1; P2 = L.P2; tp = L.tp;
 ages = ["JeunesEnfants","Enfants","Adolescents","Adultes"]; agesFR = ["Jeunes enfants","Enfants","Adolescents","Adultes"];
@@ -24,8 +25,8 @@ for ip = 1:2
     % --- coherence panel
     ax = nexttile(tl, (ip-1)*4 + ib); hold(ax,'on');
     yl = [0.08 0.30];
-    shade(ax, tp, poi & coact>=0.5, yl, [0.80 0.88 0.97]);   % POI and co-active (common window)
-    shade(ax, tp, poi & coact<0.5, yl, [0.95 0.93 0.86]);    % POI but not co-active
+    shade(ax, tp, poi & coact>=0.5, yl, St.window);   % POI and co-active (common window)
+    shade(ax, tp, poi & coact<0.5, yl, St.window_rest);    % POI but not co-active
     hh = gobjects(1,4);
     for ia = 1:4
       s = sel0 & R.age_group==ages(ia);
@@ -38,8 +39,8 @@ for ip = 1:2
     if ip==1 && ib==1, legend(hh, agesFR, 'Location','northoutside','Orientation','horizontal','Box','off'); end
     % --- activity panel
     ax = nexttile(tl, (ip-1)*4 + 2 + ib); hold(ax,'on');
-    shade(ax, tp, poi & coact>=0.5, [0 1], [0.80 0.88 0.97]);
-    shade(ax, tp, poi & coact<0.5, [0 1], [0.95 0.93 0.86]);
+    shade(ax, tp, poi & coact>=0.5, [0 1], St.window);
+    shade(ax, tp, poi & coact<0.5, [0 1], St.window_rest);
     for ia = 1:4
       s = sel0 & R.age_group==ages(ia);
       plot(ax, tp, mean(P1(s,:)>=0.5 & P2(s,:)>=0.5,1), '-', 'Color', St.age_cols(ia,:), 'LineWidth', 1.2);
@@ -49,7 +50,7 @@ for ip = 1:2
     ylabel(ax, 'Part des jambes co-actives'); xlabel(ax, '% du cycle de marche (0 = contact du talon)');
   end
 end
-annotation(f,'textbox',[0.52 0.965 0.47 0.03],'String','Bleu : POI où les deux muscles sont co-actifs   |   Beige : POI où ils ne le sont pas','EdgeColor','none','HorizontalAlignment','center','Color',St.ink,'FontSize',10);
+annotation(f,'textbox',[0.52 0.965 0.47 0.03],'String','Gris : POI où les deux muscles sont co-actifs   |   Gris clair : POI où ils ne le sont pas','EdgeColor','none','HorizontalAlignment','center','Color',St.ink,'FontSize',10);
 exportgraphics(f, fullfile(root,'Results','crosstalk_controls','cc4_active_only_auc','CC4_COHERENCE_AND_COACTIVATION_ALONG_CYCLE.png'), 'Resolution', 140);
 close(f);
 function shade(ax, tp, m, yl, col)

@@ -250,7 +250,7 @@ for ib = 1:numel(bands)
         yy = [0 1];
         d = diff([false, cw, false]); st = find(d == 1); en = find(d == -1) - 1;
         for k = 1:numel(st)
-            patch(ax, tp([st(k) en(k) en(k) st(k)]), yy([1 1 2 2]), [0.85 0.90 0.97], 'EdgeColor', 'none', 'HandleVisibility', 'off');
+            patch(ax, tp([st(k) en(k) en(k) st(k)]), yy([1 1 2 2]), St.window, 'EdgeColor', 'none', 'HandleVisibility', 'off');
         end
         hh = gobjects(1, numel(ageOrder));
         for ia = 1:numel(ageOrder)
@@ -259,7 +259,7 @@ for ib = 1:numel(bands)
         end
         yline(ax, 0.5, ':', 'Color', St.ink, 'HandleVisibility', 'off');
         set(ax, 'XColor', St.ink, 'YColor', St.ink); ax.YGrid = 'on'; ax.GridColor = St.grid; xlim(ax, [0 100]); ylim(ax, yy);
-        title(ax, sprintf('%s %s : co-activation (bleu : fenêtre active commune)', bands(ib), strrep(pairs(ip), '_', '–')), ...
+        title(ax, sprintf('%s %s : co-activation (gris : fenêtre active commune)', bands(ib), strrep(pairs(ip), '_', '–')), ...
             'FontWeight', 'normal', 'Color', St.ink, 'FontSize', 9);
         xlabel(ax, '% du cycle de marche'); ylabel(ax, 'Part des jambes co-actives');
     end
