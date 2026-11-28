@@ -48,7 +48,7 @@
 here = fileparts(mfilename('fullpath'));
 run(fullfile(here, '..', '..', 'startup.m'));
 addpath(here); addpath(fullfile(here, '..', 'validity_checks'));   % cc_fit_primary, vc_style
-C = config_emg();
+C = config_emg('coherence_metric', "poi");   % checks of the whole-POI results
 outDir = fullfile(C.paths.results_dir, 'crosstalk_controls', 'cc4_active_only_auc');
 if ~isfolder(outDir), mkdir(outDir); end
 logf = fullfile(outDir, 'cc4.log');

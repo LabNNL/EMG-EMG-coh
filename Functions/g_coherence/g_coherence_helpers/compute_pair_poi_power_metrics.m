@@ -1,5 +1,7 @@
 function powerMetrics = compute_pair_poi_power_metrics( ...
-    PowSpec_s1, PowSpec_s2, Freq, pairName, C, FreqBands_this)
+    PowSpec_s1, PowSpec_s2, Freq, pairName, C, FreqBands_this, timeMask)
+% Band power of both signals over the POI. timeMask (optional, as in
+% compute_pair_poi_coherence_metrics) keeps only the co-active POI instants.
 
     powerMetrics = struct();
 
@@ -43,6 +45,13 @@ function powerMetrics = compute_pair_poi_power_metrics( ...
 
     if isempty(poi_idx)
         return;
+    end
+
+    if nargin >= 7 && ~isempty(timeMask)
+        poi_idx = poi_idx(timeMask(poi_idx));
+        if isempty(poi_idx)
+            return;
+        end
     end
 
     for bandName = fieldnames(FreqBands_this)'

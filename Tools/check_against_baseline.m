@@ -23,7 +23,7 @@ function R = check_against_baseline(varargin)
 % "missing" (in the current run) or "new" (not in the reference).
 
 opt = parse_args(varargin);
-C   = config_emg();
+C   = config_emg('coherence_metric', "poi");   % checks of the whole-POI results
 root = C.paths.band_results_dir;   % this band set's tables
 fprintf('Band set: %s\n', C.analysis.band_set);
 if isempty(opt.Reference)

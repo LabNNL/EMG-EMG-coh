@@ -1,5 +1,9 @@
 function poiMetrics = compute_pair_poi_coherence_metrics( ...
-    CoherenceMap, Freq, pairName, C, FreqBands_this, FullBandRange_this, computeFullBandMetrics)
+    CoherenceMap, Freq, pairName, C, FreqBands_this, FullBandRange_this, computeFullBandMetrics, timeMask)
+% Scalar coherence metrics over the pair's phase of interest (POI).
+% timeMask (optional, 1 x nTime logical; compute_coactive_poi_gating): keep
+% only the POI instants where it is true (co-active instants). Empty or
+% absent = the whole POI. A mask with no true POI instant gives NaN metrics.
 
     poiMetrics = struct();
 
@@ -59,6 +63,13 @@ function poiMetrics = compute_pair_poi_coherence_metrics( ...
 
     if isempty(poi_idx)
         return;
+    end
+
+    if nargin >= 8 && ~isempty(timeMask)
+        poi_idx = poi_idx(timeMask(poi_idx));
+        if isempty(poi_idx)
+            return;   % no co-active POI instant: the metrics stay NaN
+        end
     end
 
     poiMetrics.poi_indices = poi_idx;

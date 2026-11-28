@@ -31,7 +31,7 @@
 here = fileparts(mfilename('fullpath'));
 run(fullfile(here, '..', '..', 'startup.m'));
 addpath(here); addpath(fullfile(here, '..', 'validity_checks'));   % vc_style
-C = config_emg();
+C = config_emg('coherence_metric', "poi");   % checks of the whole-POI results
 outDir = fullfile(C.paths.results_dir, 'crosstalk_controls', 'cc5_spm_along_cycle');
 if ~isfolder(outDir), mkdir(outDir); end
 logf = fullfile(outDir, 'cc5.log');

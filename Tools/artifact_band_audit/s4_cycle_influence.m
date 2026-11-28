@@ -25,7 +25,7 @@
 here = fileparts(mfilename('fullpath'));
 run(fullfile(here, '..', '..', 'startup.m'));
 addpath(fullfile(here, '..', 'validity_checks'));   % vc_style
-C = config_emg();
+C = config_emg('coherence_metric', "poi");   % checks of the whole-POI results
 outDir = fullfile(C.paths.results_dir, 'artifact_band_audit', 'step4_cycle_influence');
 if ~isfolder(outDir), mkdir(outDir); end
 logf = fullfile(outDir, 's4.log');

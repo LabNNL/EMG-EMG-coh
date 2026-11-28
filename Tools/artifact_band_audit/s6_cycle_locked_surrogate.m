@@ -37,7 +37,7 @@
 here = fileparts(mfilename('fullpath'));
 run(fullfile(here, '..', '..', 'startup.m'));
 addpath(fullfile(here, '..', 'validity_checks'));   % vc_style
-C = config_emg();
+C = config_emg('coherence_metric', "poi");   % checks of the whole-POI results
 outDir = fullfile(C.paths.results_dir, 'artifact_band_audit', 'step6_cycle_locked_surrogate');
 if ~isfolder(outDir), mkdir(outDir); end
 logf = fullfile(outDir, 's6.log');

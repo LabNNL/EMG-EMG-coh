@@ -1,4 +1,8 @@
-function C = config_emg()
+function C = config_emg(varargin)
+% C = config_emg()                               the analysis as configured below
+% C = config_emg('coherence_metric', "poi")      override the coherence metric
+%                                                (e.g. for the read-only checks in Tools/
+%                                                that refer to the whole-POI results)
 
 %% ===================== FREQUENCY BAND SET =====================
 % Which frequency bands stages f, g and h analyse. The analysis uses
@@ -14,6 +18,32 @@ function C = config_emg()
 %   "beta_gamma"       Beta 13-30, Gamma 31-60 Hz       (comparison only)
 %   "alpha_beta_gamma" Alpha 8-12, Beta 13-30, Gamma 31-60 Hz (comparison only; the bands used before 2026-10)
 C.analysis.band_set = "highbeta_gamma";
+
+%% ===================== COHERENCE METRIC =====================
+% Which instants of the phase of interest (POI) the scalar coherence metrics
+% (AUC_norm etc.) and the POI-averaged spectra average over:
+%   "coactive"  only POI instants where BOTH muscles are in a burst (stage c
+%               burst mask) in at least C.g_coherence.params.poi_gating.threshold
+%               of the cycles that build the coherence map (the analysis, decided
+%               2026-11-27). Coherence reflects common drive only while both
+%               motor pools fire; at inactive instants small common content
+%               dominates it (docs/crosstalk_controls.md).
+%   "poi"       every POI instant, equal weight (the metric used until 2026-11-27;
+%               kept as a sensitivity analysis)
+% Stages g and h write each metric to its own folders: "coactive" adds the
+% suffix _coactive to mat_coherence_data/, mat_stats_data/ and the g/h result
+% folders, so the two versions sit side by side. Stage f is not affected.
+C.analysis.coherence_metric = "coactive";
+for iOpt = 1:2:numel(varargin)
+    switch lower(string(varargin{iOpt}))
+        case "coherence_metric"
+            C.analysis.coherence_metric = string(varargin{iOpt + 1});
+        otherwise
+            error('config_emg: unknown option "%s".', string(varargin{iOpt}));
+    end
+end
+assert(ismember(C.analysis.coherence_metric, ["coactive", "poi"]), ...
+    'C.analysis.coherence_metric must be "coactive" or "poi".');
 
 %% ===================== PIPELINE TOGGLING PARAMETERS =====================
 
@@ -102,8 +132,10 @@ C.paths.burst_decision_dir = fullfile(C.paths.mat_dir, 'mat_final_burst_decision
 % Stages f, g and h depend on the band set: one subfolder per set
 C.paths.band_set_tag = char("bands_" + C.analysis.band_set);
 C.paths.final_signals_dir = fullfile(C.paths.mat_dir, 'mat_final_paired_signals', C.paths.band_set_tag);
-C.paths.coherence_dir = fullfile(C.paths.mat_dir, 'mat_coherence_data', C.paths.band_set_tag);
-C.paths.stats_dir = fullfile(C.paths.mat_dir, 'mat_stats_data', C.paths.band_set_tag);
+% Stages g and h also depend on the coherence metric (C.analysis.coherence_metric)
+if C.analysis.coherence_metric == "coactive", C.paths.metric_suffix = '_coactive'; else, C.paths.metric_suffix = ''; end
+C.paths.coherence_dir = fullfile(C.paths.mat_dir, 'mat_coherence_data', [C.paths.band_set_tag C.paths.metric_suffix]);
+C.paths.stats_dir = fullfile(C.paths.mat_dir, 'mat_stats_data', [C.paths.band_set_tag C.paths.metric_suffix]);
 
 % The results will be saved in a "Results" folder within the code directory, with subfolders for plots and other outputs.
 C.paths.results_dir   = fullfile(C.paths.code_dir, 'Results');
@@ -1064,13 +1096,13 @@ C.g_coherence.io = struct();
 C.g_coherence.io.final_paired_mat = fullfile(C.paths.final_signals_dir, 'FINAL_PAIRED_SIGNALS.mat'); % fichier d'entrée principal
 C.g_coherence.io.out_dir = C.paths.coherence_dir;                                                    % dossier de sortie principal
 C.g_coherence.io.out_mat = fullfile(C.g_coherence.io.out_dir, 'COHERENCE_RESULTS.mat');             % fichier .mat final
-C.g_coherence.io.summary_csv_dir = fullfile(C.paths.band_results_dir, 'g_emg_emg_wavelet_coherence');    % dossier pour les csv/résumés éventuels
+C.g_coherence.io.summary_csv_dir = fullfile(C.paths.band_results_dir, ['g_emg_emg_wavelet_coherence' C.paths.metric_suffix]);    % dossier pour les csv/résumés éventuels
 
 % ===================== Plot settings =====================
 C.g_coherence.plot = struct();
 C.g_coherence.plot.enable = false;   % setting to false makes it much faster                                                                  % true = faire les plots individuels
 C.g_coherence.plot.save_png = true;                                                                  % true = sauvegarder les figures en png
-C.g_coherence.plot.dir = fullfile(C.paths.band_plot_dir, 'g_emg_emg_wavelet_coherence');                 % dossier global des plots
+C.g_coherence.plot.dir = fullfile(C.paths.band_plot_dir, ['g_emg_emg_wavelet_coherence' C.paths.metric_suffix]);                 % dossier global des plots
 C.g_coherence.plot.individual_plots_dir = fullfile(C.g_coherence.plot.dir, 'individual_plots');     % cartes de cohérence par signal
 C.g_coherence.plot.before_after_plots_dir = fullfile(C.g_coherence.plot.dir, 'before_after_plots'); % plots raw vs thresholded / avant-après
 C.g_coherence.plot.delete_old_png = false;                                                           % true si tu veux supprimer les anciens plots à chaque run
@@ -1192,7 +1224,7 @@ C.g_coherence.plot.cycle_band_qc.max_pooled = 20;
 % ===================== Edge-effect QC =====================
 C.g_coherence.params.qc_edge.enable = true;
 C.g_coherence.params.qc_edge.dir = fullfile(C.g_coherence.plot.dir, 'edge_effect_qc');
-C.g_coherence.params.qc_edge.csv_dir = fullfile(C.paths.band_results_dir, 'g_emg_emg_wavelet_coherence', 'edge_effect_qc');
+C.g_coherence.params.qc_edge.csv_dir = fullfile(C.paths.band_results_dir, ['g_emg_emg_wavelet_coherence' C.paths.metric_suffix], 'edge_effect_qc');
 
 
 % ===================== Frequency bands =====================
@@ -1241,6 +1273,18 @@ C.g_coherence.params.store_final_concatenated_signals = true;
 C.g_coherence.params.store_analysis_concatenated_signals = true;
 
 % ===================== Surrogate / randomized coherence (https://www.biorxiv.org/content/10.1101/2023.07.21.550018v1.full.pdf+html) Charalambous et al., 2023 preprint =====================
+% ---------- POI gating: which POI instants the metrics average over ----------
+% mode = C.analysis.coherence_metric (top of this file). For "coactive", an
+% instant counts when the burst probability over the cycles that build the map
+% (stage c burst mask) is >= threshold in both muscles; a map with fewer than
+% min_points such instants gets NaN metrics. Checked in
+% Tools/crosstalk_controls/cc4_active_only_auc.m (duration, thresholds 0.3-0.7,
+% common window) and cc5_spm_along_cycle.m.
+C.g_coherence.params.poi_gating = struct( ...
+    'mode', C.analysis.coherence_metric, ...
+    'threshold', 0.5, ...
+    'min_points', 50);
+
 C.g_coherence.params.surrogate_delta = struct();
 
 % Enable computation if metric_sources_to_save includes "surrogate_delta" or "all"
@@ -1365,10 +1409,10 @@ C.h_stats.io = struct();
 C.h_stats.io.coh_mat = fullfile(C.paths.coherence_dir, 'COHERENCE_RESULTS_FULL.mat');
 
 C.h_stats.io.mat_dir = C.paths.stats_dir;
-C.h_stats.io.out_dir = fullfile(C.paths.band_results_dir, 'h_coherence_stats_pair_phase_main');
+C.h_stats.io.out_dir = fullfile(C.paths.band_results_dir, ['h_coherence_stats_pair_phase_main' C.paths.metric_suffix]);
 C.h_stats.io.tables_dir = fullfile(C.h_stats.io.out_dir, 'tables');
 C.h_stats.io.models_dir = fullfile(C.h_stats.io.out_dir, 'models');
-C.h_stats.io.plots_dir = fullfile(C.paths.band_plot_dir, 'h_coherence_stats_pair_phase_main');
+C.h_stats.io.plots_dir = fullfile(C.paths.band_plot_dir, ['h_coherence_stats_pair_phase_main' C.paths.metric_suffix]);
 C.h_stats.io.workspace_mat = fullfile(C.h_stats.io.mat_dir, 'COHERENCE_STATS_PAIR_PHASE_MAIN.mat');
 C.h_stats.io.band_triplet_dir = fullfile(C.h_stats.io.plots_dir, 'band_triplets');
 C.h_stats.io.archive_stale_outputs = true; % move tables/models/plots not rewritten by this run to attic/ResultsArchive/.../_stale_<time>/ (never deletes)

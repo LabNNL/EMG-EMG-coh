@@ -20,7 +20,7 @@
 
 here = fileparts(mfilename('fullpath'));
 run(fullfile(here, '..', '..', 'startup.m'));
-C = config_emg();
+C = config_emg('coherence_metric', "poi");   % checks of the whole-POI results
 outDir = fullfile(C.paths.results_dir, 'validity_checks', 'vc3_activity');
 if ~isfolder(outDir), mkdir(outDir); end
 diary(fullfile(outDir, 'vc3a.log')); diary on

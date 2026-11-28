@@ -1,4 +1,4 @@
-function g_emg_emg_wavelet_coherence()
+function g_emg_emg_wavelet_coherence(C)
 % G_EMG_EMG_WAVELET_COHERENCE  Stage g: wavelet coherence for every included
 % muscle pair.
 %
@@ -18,7 +18,10 @@ function g_emg_emg_wavelet_coherence()
 % Steps: g_run_dataset (one dataset) and g_compute_pair_coherence (one pair),
 % in Functions/g_coherence/g_coherence_steps/.
 
-    C = config_emg();
+    % C (optional): a config struct, e.g. config_emg('coherence_metric', "poi")
+    if nargin < 1 || isempty(C)
+        C = config_emg();
+    end
 
     addpath(genpath(C.paths.helpers.general));
     addpath(genpath(C.paths.helpers.coherence));

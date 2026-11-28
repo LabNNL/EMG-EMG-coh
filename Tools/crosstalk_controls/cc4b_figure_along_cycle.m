@@ -8,7 +8,7 @@
 
 here = fileparts(mfilename('fullpath')); root = fullfile(here, '..', '..');
 run(fullfile(root,'startup.m')); addpath(fullfile(root,'Tools','validity_checks'));
-C = config_emg(); St = vc_style();
+C = config_emg('coherence_metric', "poi");   % checks of the whole-POI results St = vc_style();
 L = load(fullfile(root,'Results','crosstalk_controls','cc4_active_only_auc','CC4_PROFILES.mat'));
 R = L.R; A = L.A; P1 = L.P1; P2 = L.P2; tp = L.tp;
 ages = ["JeunesEnfants","Enfants","Adolescents","Adultes"]; agesFR = ["Jeunes enfants","Enfants","Adolescents","Adultes"];

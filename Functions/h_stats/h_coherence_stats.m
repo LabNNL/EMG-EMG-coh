@@ -1,4 +1,4 @@
-function h_coherence_stats()
+function h_coherence_stats(C)
 % H_COHERENCE_STATS  Stage h: statistics on the stage-g coherence results.
 %
 % Reads   mat_coherence_data/COHERENCE_RESULTS_FULL.mat and _<BAND>.mat (stage g)
@@ -18,7 +18,10 @@ function h_coherence_stats()
 
     %% ===================== SETUP =====================
 
-    C = config_emg();
+    % C (optional): a config struct, e.g. config_emg('coherence_metric', "poi")
+    if nargin < 1 || isempty(C)
+        C = config_emg();
+    end
 
     addpath(genpath(C.paths.helpers.general));
     addpath(genpath(C.paths.helpers.stats));

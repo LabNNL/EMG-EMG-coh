@@ -65,6 +65,9 @@ function [R, ACC] = g_compute_pair_coherence(P, subjID, cond, leg, pairName, N_c
         analysis_cycle_mask_equalized = select_equalized_cycle_mask( analysis_cycle_mask, N_common_equalized, W.cycle_equalization, subjID, cond, leg, pairName);
     end
 
+    % ---------- POI gating (W.poi_gating: whole POI, or co-active instants only) ----------
+    G = compute_coactive_poi_gating(P, Tseg, analysis_cycle_mask, analysis_cycle_mask_equalized, pairName, C, W);
+
     % ---------- Toe-off summary ----------
     [toeoff_percentages, toeoff_percent, toeoff_index, stance_phase_indices, swing_phase_indices] = compute_toeoff_segmentation(P, Tseg, W);
 
@@ -441,7 +444,7 @@ function [R, ACC] = g_compute_pair_coherence(P, subjID, cond, leg, pairName, N_c
 
         metrics_sig = compute_coherence_scalar_metrics( Coherence_sig, Freq, DS.FreqBands_this, DS.FullBandRange_this, DS.computeFullBandMetrics, stance_phase_indices, swing_phase_indices);
 
-        poiMetrics_sig = compute_pair_poi_coherence_metrics( Coherence_sig, Freq, pairName, C, DS.FreqBands_this, DS.FullBandRange_this, DS.computeFullBandMetrics);
+        poiMetrics_sig = compute_pair_poi_coherence_metrics( Coherence_sig, Freq, pairName, C, DS.FreqBands_this, DS.FullBandRange_this, DS.computeFullBandMetrics, G.mask_all);
 
         R.Metrics.sig = package_full_stance_swing_metrics(metrics_sig);
         R.Metrics.sig.poi = package_poi_metrics(poiMetrics_sig);
@@ -451,7 +454,7 @@ function [R, ACC] = g_compute_pair_coherence(P, subjID, cond, leg, pairName, N_c
 
         metrics_raw = compute_coherence_scalar_metrics( core.Coherence, Freq, DS.FreqBands_this, DS.FullBandRange_this, DS.computeFullBandMetrics, stance_phase_indices, swing_phase_indices);
 
-        poiMetrics_raw = compute_pair_poi_coherence_metrics( core.Coherence, Freq, pairName, C, DS.FreqBands_this, DS.FullBandRange_this, DS.computeFullBandMetrics);
+        poiMetrics_raw = compute_pair_poi_coherence_metrics( core.Coherence, Freq, pairName, C, DS.FreqBands_this, DS.FullBandRange_this, DS.computeFullBandMetrics, G.mask_all);
 
         R.Metrics.raw = package_full_stance_swing_metrics(metrics_raw);
         R.Metrics.raw.poi = package_poi_metrics(poiMetrics_raw);
@@ -463,7 +466,7 @@ function [R, ACC] = g_compute_pair_coherence(P, subjID, cond, leg, pairName, N_c
 
             metrics_sig_equalized = compute_coherence_scalar_metrics( Coherence_sig_equalized, Freq, DS.FreqBands_this, DS.FullBandRange_this, DS.computeFullBandMetrics, stance_phase_indices, swing_phase_indices);
 
-            poiMetrics_sig_equalized = compute_pair_poi_coherence_metrics( Coherence_sig_equalized, Freq, pairName, C, DS.FreqBands_this, DS.FullBandRange_this, DS.computeFullBandMetrics);
+            poiMetrics_sig_equalized = compute_pair_poi_coherence_metrics( Coherence_sig_equalized, Freq, pairName, C, DS.FreqBands_this, DS.FullBandRange_this, DS.computeFullBandMetrics, G.mask_eq);
 
             R.Metrics.sig_equalized = package_full_stance_swing_metrics(metrics_sig_equalized);
             R.Metrics.sig_equalized.poi = package_poi_metrics(poiMetrics_sig_equalized);
@@ -479,7 +482,7 @@ function [R, ACC] = g_compute_pair_coherence(P, subjID, cond, leg, pairName, N_c
 
             metrics_sig_common = compute_coherence_scalar_metrics( Coherence_sig_common_threshold, Freq, DS.FreqBands_this, DS.FullBandRange_this, DS.computeFullBandMetrics, stance_phase_indices, swing_phase_indices);
 
-            poiMetrics_sig_common = compute_pair_poi_coherence_metrics( Coherence_sig_common_threshold, Freq, pairName, C, DS.FreqBands_this, DS.FullBandRange_this, DS.computeFullBandMetrics);
+            poiMetrics_sig_common = compute_pair_poi_coherence_metrics( Coherence_sig_common_threshold, Freq, pairName, C, DS.FreqBands_this, DS.FullBandRange_this, DS.computeFullBandMetrics, G.mask_all);
 
             R.Metrics.sig_common_threshold = package_full_stance_swing_metrics(metrics_sig_common);
             R.Metrics.sig_common_threshold.poi = package_poi_metrics(poiMetrics_sig_common);
@@ -495,7 +498,7 @@ function [R, ACC] = g_compute_pair_coherence(P, subjID, cond, leg, pairName, N_c
 
             metrics_zcoh_bokil = compute_coherence_scalar_metrics( Coherence_zcoh_bokil, Freq, DS.FreqBands_this, DS.FullBandRange_this, DS.computeFullBandMetrics, stance_phase_indices, swing_phase_indices);
 
-            poiMetrics_zcoh_bokil = compute_pair_poi_coherence_metrics( Coherence_zcoh_bokil, Freq, pairName, C, DS.FreqBands_this, DS.FullBandRange_this, DS.computeFullBandMetrics);
+            poiMetrics_zcoh_bokil = compute_pair_poi_coherence_metrics( Coherence_zcoh_bokil, Freq, pairName, C, DS.FreqBands_this, DS.FullBandRange_this, DS.computeFullBandMetrics, G.mask_all);
 
             R.Metrics.zcoh_bokil = package_full_stance_swing_metrics(metrics_zcoh_bokil);
             R.Metrics.zcoh_bokil.poi = package_poi_metrics(poiMetrics_zcoh_bokil);
@@ -511,7 +514,7 @@ function [R, ACC] = g_compute_pair_coherence(P, subjID, cond, leg, pairName, N_c
 
             metrics_surrogate_delta = compute_coherence_scalar_metrics( Coherence_surrogate_delta, Freq, DS.FreqBands_this, DS.FullBandRange_this, DS.computeFullBandMetrics, stance_phase_indices, swing_phase_indices);
 
-            poiMetrics_surrogate_delta = compute_pair_poi_coherence_metrics( Coherence_surrogate_delta, Freq, pairName, C, DS.FreqBands_this, DS.FullBandRange_this, DS.computeFullBandMetrics);
+            poiMetrics_surrogate_delta = compute_pair_poi_coherence_metrics( Coherence_surrogate_delta, Freq, pairName, C, DS.FreqBands_this, DS.FullBandRange_this, DS.computeFullBandMetrics, G.mask_all);
 
             R.Metrics.surrogate_delta = package_full_stance_swing_metrics(metrics_surrogate_delta);
             R.Metrics.surrogate_delta.poi = package_poi_metrics(poiMetrics_surrogate_delta);
@@ -527,7 +530,7 @@ function [R, ACC] = g_compute_pair_coherence(P, subjID, cond, leg, pairName, N_c
 
             metrics_equalized = compute_coherence_scalar_metrics( core_equalized.Coherence, Freq, DS.FreqBands_this, DS.FullBandRange_this, DS.computeFullBandMetrics, stance_phase_indices, swing_phase_indices);
 
-            poiMetrics_equalized = compute_pair_poi_coherence_metrics( core_equalized.Coherence, Freq, pairName, C, DS.FreqBands_this, DS.FullBandRange_this, DS.computeFullBandMetrics);
+            poiMetrics_equalized = compute_pair_poi_coherence_metrics( core_equalized.Coherence, Freq, pairName, C, DS.FreqBands_this, DS.FullBandRange_this, DS.computeFullBandMetrics, G.mask_eq);
 
             R.Metrics.equalized = package_full_stance_swing_metrics(metrics_equalized);
             R.Metrics.equalized.poi = package_poi_metrics(poiMetrics_equalized);
@@ -543,7 +546,7 @@ function [R, ACC] = g_compute_pair_coherence(P, subjID, cond, leg, pairName, N_c
 
             metrics_cycle_bias_corrected = compute_coherence_scalar_metrics( Coherence_cycle_bias_corrected, Freq, DS.FreqBands_this, DS.FullBandRange_this, DS.computeFullBandMetrics, stance_phase_indices, swing_phase_indices);
 
-            poiMetrics_cycle_bias_corrected = compute_pair_poi_coherence_metrics( Coherence_cycle_bias_corrected, Freq, pairName, C, DS.FreqBands_this, DS.FullBandRange_this, DS.computeFullBandMetrics);
+            poiMetrics_cycle_bias_corrected = compute_pair_poi_coherence_metrics( Coherence_cycle_bias_corrected, Freq, pairName, C, DS.FreqBands_this, DS.FullBandRange_this, DS.computeFullBandMetrics, G.mask_all);
 
             R.Metrics.cycle_bias_corrected = package_full_stance_swing_metrics(metrics_cycle_bias_corrected);
             R.Metrics.cycle_bias_corrected.poi = package_poi_metrics(poiMetrics_cycle_bias_corrected);
@@ -599,6 +602,17 @@ function [R, ACC] = g_compute_pair_coherence(P, subjID, cond, leg, pairName, N_c
     % Same POI window for raw and significant metrics
     R.POI = get_pair_poi_metadata(pairName, C, W.n_interp_time);
 
+    % Co-active gating (C.analysis.coherence_metric = "coactive"): the stored POI
+    % indices become the co-active instants of the equalized cycles, so the
+    % stage h POI-averaged spectra and pooled coherence use the same instants
+    % as the scalar metrics. The whole POI stays in R.POI.indices_full.
+    R.POI.gating = G;
+    R.POI.indices_full = R.POI.indices;
+    if G.mode == "coactive"
+        R.POI.indices = find(G.mask_eq);
+        R.POI.has_poi = R.POI.has_poi && ~isempty(R.POI.indices);
+    end
+
     % Optional direct fields for quick inspection / backward readability
     R.HasPOI           = R.POI.has_poi;
     R.POI_StartPercent = R.POI.start_pct;
@@ -608,7 +622,7 @@ function [R, ACC] = g_compute_pair_coherence(P, subjID, cond, leg, pairName, N_c
     % ============================================================
     % POWER / SNR-LIKE DIAGNOSTICS IN POI
     % ============================================================
-    powerMetrics = compute_pair_poi_power_metrics( core.PowSpec_s1, core.PowSpec_s2, Freq, pairName, C, DS.FreqBands_this);
+    powerMetrics = compute_pair_poi_power_metrics( core.PowSpec_s1, core.PowSpec_s2, Freq, pairName, C, DS.FreqBands_this, G.mask_all);
 
     R.PowerPOI_signal1 = powerMetrics.power_poi_signal1;
     R.PowerPOI_signal2 = powerMetrics.power_poi_signal2;

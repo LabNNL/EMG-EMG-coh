@@ -41,7 +41,7 @@ function [T, S] = audit_wavelet_transform_scope(varargin)
 % cycle_run_id (2026-10 and later).
 
 opt = parse_args(varargin);
-C   = config_emg();
+C   = config_emg('coherence_metric', "poi");   % checks of the whole-POI results
 addpath(genpath(C.paths.helpers.coherence));
 addpath(genpath(C.paths.toolboxes.wtc));
 
