@@ -449,15 +449,13 @@ One run of `main_kinematics_analysis.m` makes every table and figure in about 2 
   - Refits the 4 primary coherence models with walking speed split into between- and within-participant parts.
   - Checks age–speed collinearity.
 - **`gait_figures`**
-  - Four layouts:
-    - `FIG_GAIT_MAIN`: age group × surface;
-    - `FIG_GAIT_SURFACE`: surface only, with post hoc brackets;
+  - Three layouts, for all cycles and, in `reduced_datasets/<PAIR>_<BAND>/`, for the cycles kept for each coherence dataset:
     - `FIG_GAIT_AGE`: continuous age, with the model line;
-    - `FIG_GAIT_AGE_GROUPS`: by age group.
-  - Each layout is made for the 4 main parameters (speed, stride length, step width, stride-time CV), for all 11 (`_ALL`; for the first layout `FIG_GAIT_SUPP_ALL`) and for the supplementary parameters (`_SUPP_OTHER`; for the first layout `FIG_GAIT_SUPP_OTHER`).
-  - `_CATEGORICAL` versions of the age group × surface, surface and age figures take their p-values and brackets from the age-group model instead of continuous age (`FIG_GAIT_AGE_CATEGORICAL`: age-group contrasts, FDR).
-  - Also `FIG_SPEED_AGE` and `FIG_COHERENCE_SPEED_FOREST`.
-  - PNG (300 dpi) and PDF.
+    - `FIG_GAIT_SURFACE`: surface only, with post hoc brackets;
+    - `FIG_GAIT_AGE_X_SURFACE`: age group × surface.
+  - Across datasets: `FIG_GAIT_EFFECT_SIZES_DATASETS` (surface effect sizes, all cycles vs each reduced dataset) and `FIG_COHERENCE_SPEED_FOREST` (age effect on coherence with and without speed).
+  - The 4 main parameters (speed, stride length, step width, stride-time CV). Parameters, layouts, reduced datasets, extra figures and formats are set at the top of `gait_figures.m`.
+  - PNG (300 dpi).
   - Written to `Results/figures/gait/`.
 
 Old steps, replaced and switched off:

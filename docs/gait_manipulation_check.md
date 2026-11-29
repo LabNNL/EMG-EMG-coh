@@ -9,8 +9,8 @@ Rerun on 2026-11-28 on the **co-active** stage h outputs (the coherence analysis
 - Rerun again the same day after the 20 Hz edge fix of stages g and h (`freq_in_band`; HighBeta now includes its 20 Hz bin). Only the HighBeta rows of `COHERENCE_SPEED_SENSITIVITY.csv` changed. Gamma estimates and raw p-values are identical; three Gamma Holm p-values of non-significant speed terms moved, because Holm runs across the four models. Archive: `_archive_before_gait_20hz_edge_fix_2026-11/` (same two places).
 
 - **Code:** `main_kinematics_analysis.m`, which runs `gait_extract_cycles` → `gait_participant_tables` → `gait_stats` → `gait_figures`.
-- **Tables:** `Results/bands_highbeta_gamma/gait_parameters/`.
-- **Figures:** `Results/bands_highbeta_gamma/png_visualisation/gait_parameters/`, as PNG at 300 dpi and as vector PDF.
+- **Tables:** `Results/tables/gait/`.
+- **Figures:** `Results/figures/gait/`, PNG at 300 dpi (PDF on request: `formats` in the settings block of `gait_figures.m`).
 
 ## What was computed
 
@@ -80,17 +80,18 @@ Medium vs Flat goes the same way with smaller effects (d 0.2–0.5). Stride leng
 - Dimensionless speed does not change with age (p_FDR = 0.27). Once scaled to leg length, all groups walk at a similar relative speed.
 - Cadence, normalised stride length and every variability measure decrease with age (p_FDR < 0.001).
 
-**Figures**
-- `FIG_GAIT_MAIN` (main text candidate): age group × surface.
-- `FIG_GAIT_SURFACE`: surface only. Participants pooled over ages, mean ± 95% CI, and brackets for the FDR-significant model contrasts.
-- `FIG_GAIT_AGE`: continuous age. Participant means over surfaces, with the model's age line and 95% CI.
-- `FIG_GAIT_AGE_GROUPS`: the same data by age group.
-- Each comes in three versions: the 4 main parameters (dimensionless speed, stride length / L0, step width, stride-time CV), `_ALL` (all 11; `FIG_GAIT_SUPP_ALL` for the first) and `_SUPP_OTHER`.
-- Stance and double support are only in the `_ALL` figures and the tables. An independent event detection (`Tools/gait_checks/gc1b_events.m`) gives the opposite sign for their surface effect, so it depends on how heel strike is defined on uneven ground.
-- `_CATEGORICAL` versions take their statistics from the age-group model (`param ~ age_group * condition + (1|subject)`). `FIG_GAIT_AGE_CATEGORICAL` shows the age-group pairs that differ: model contrasts averaged over surfaces, FDR, in `GAIT_POSTHOC.csv` family `age_all_conditions`.
-  - The age-group model gives the same picture as continuous age.
+**Figures** (since 2026-11-28; PNG, the 4 main parameters: dimensionless speed, stride length / L0, step width, stride-time CV)
+- `FIG_GAIT_AGE`: continuous age. Participant means over surfaces, with the model's age line and 95% CI. Header: A.
+- `FIG_GAIT_SURFACE`: surface only. Participants pooled over ages, mean ± 95% CI, and brackets for the FDR-significant model contrasts. Header: S.
+- `FIG_GAIT_AGE_X_SURFACE` (main text candidate): age group × surface, mean ± SD. Headers: S, A, A×S.
+- The same three for each reduced dataset (§3.3), with that dataset's own models, in `reduced_datasets/<PAIR>_<BAND>/` (suffix `_REDUCED_<PAIR>_<BAND>`).
+- `FIG_GAIT_EFFECT_SIZES_DATASETS`: Cohen's d of Medium − Flat and High − Flat, all cycles against each reduced dataset.
+- `FIG_COHERENCE_SPEED_FOREST`: see §2.
+- Panel headers are the continuous-age model's p_FDR. The parameters, layouts, reduced datasets and formats are set in the settings block at the top of `gait_figures.m`.
+- Stance and double support are left out of the figures. An independent event detection (`Tools/gait_checks/gc1b_events.m`) gives the opposite sign for their surface effect, so it depends on how heel strike is defined on uneven ground.
+- The age-group model (`param ~ age_group * condition + (1|subject)`, `GAIT_LME_CATEGORICAL_AGE.csv`, age-group contrasts in `GAIT_POSTHOC.csv` family `age_all_conditions`) gives the same picture as continuous age.
   - One exception: the age × surface interaction for stride length / L0 reaches p_FDR = 0.035 with age groups, against 0.056 with continuous age. The youngest group shortens its stride most on High.
-- Also `FIG_SPEED_AGE`.
+- Until 2026-11-28 the step also drew `_ALL`, `_SUPP_OTHER` and `_CATEGORICAL` versions, `FIG_GAIT_AGE_GROUPS` and `FIG_SPEED_AGE` (archived in `attic/ResultsArchive/_archive_before_gait_figures_simplified_2026-11/`; code in git before that date).
 
 **Supplementary parameters** (their own FDR family, so the main p-values above are unchanged): stride time, absolute stride and step length, step-length asymmetry (|left − right step| / mean step) and heel-based speed. - All change with age (p_FDR < 0.001).
 - Asymmetry falls from about 11% in young children to about 5% in adults. It also rises on the uneven surfaces (p_FDR < 0.001), more so in the young (age × surface p_FDR < 0.001).
@@ -180,7 +181,7 @@ Figure: `FIG_COHERENCE_SPEED_FOREST` (primary model, + dimensionless speed, + m/
 
 The dataset (a) models and post hoc tests were run on each dataset (b).
 - Tables: `GAIT_LME_CATEGORICAL_AGE_COHERENCE_CYCLES.csv`, `GAIT_POSTHOC_COHERENCE_CYCLES.csv`.
-- Figures: `FIG_GAIT_SURFACE_COH_<PAIR>_<BAND>`, and `FIG_GAIT_EFFECT_SIZES_DATASETS` (Cohen's d, all cycles against each reduced dataset).
+- Figures: the three layouts per dataset in `Results/figures/gait/reduced_datasets/<PAIR>_<BAND>/`, and `FIG_GAIT_EFFECT_SIZES_DATASETS` (Cohen's d, all cycles against each reduced dataset).
 - One contrast refitted by hand (TA Gamma, speed Flat − High) matches the table to 10⁻¹⁰.
 
 **All ages pooled:** the surface effect is significant for all 10 parameters in all 4 datasets (p_FDR ≤ 0.012). The direction is the same as on all cycles, and the effect sizes overlap.
