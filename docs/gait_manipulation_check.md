@@ -2,6 +2,12 @@
 
 Run on 2026-10-25 with band set `highbeta_gamma`, for 80 participants and 10,675 gait cycles. Rerun on 2026-11-27: the tables are byte-identical, and the post hoc tests and figures for the reduced datasets were added (§3.3).
 
+Rerun on 2026-11-28 on the **co-active** stage h outputs (the coherence analysis since 2026-11-27):
+- Only `COHERENCE_SPEED_SENSITIVITY.csv` changed (§2). Every gait table is byte-identical, because the gait analysis depends only on stage f, which both coherence metrics share.
+- The figures lost their embedded titles (the legends go in the article). Panel headers use S (surface), A (age) and A×S (interaction), and give exact FDR p-values.
+- Archive: `attic/ResultsArchive/_archive_before_gait_coactive_2026-11/`, `mat_data/_archive_before_gait_coactive_2026-11/`.
+- Rerun again the same day after the 20 Hz edge fix of stages g and h (`freq_in_band`; HighBeta now includes its 20 Hz bin). Only the HighBeta rows of `COHERENCE_SPEED_SENSITIVITY.csv` changed. Gamma estimates and raw p-values are identical; three Gamma Holm p-values of non-significant speed terms moved, because Holm runs across the four models. Archive: `_archive_before_gait_20hz_edge_fix_2026-11/` (same two places).
+
 - **Code:** `main_kinematics_analysis.m`, which runs `gait_extract_cycles` → `gait_participant_tables` → `gait_stats` → `gait_figures`.
 - **Tables:** `Results/bands_highbeta_gamma/gait_parameters/`.
 - **Figures:** `Results/bands_highbeta_gamma/png_visualisation/gait_parameters/`, as PNG at 300 dpi and as vector PDF.
@@ -101,30 +107,32 @@ Medium vs Flat goes the same way with smaller effects (d 0.2–0.5). Stride leng
 - Holm correction across the 4 models, as in the primary analysis.
 - The refit without speed reproduces the published table exactly. Every model row had a speed value, so no rows were lost.
 
-**Age effect on coherence** (estimate per SD of age [95% CI], p_Holm):
+**Age effect on coherence, co-active metric** (estimate per SD of age [95% CI], p_Holm; rerun 2026-11-28):
 
 | Model | Primary | + dimensionless speed | + speed (m/s) |
 |---|---|---|---|
-| TA HighBeta | −0.021 [−0.032, −0.011], 0.0005 | −0.018 [−0.028, −0.008], 0.003 | −0.026 [−0.037, −0.015], < 0.001 |
-| TA Gamma | −0.021 [−0.037, −0.005], 0.028 | −0.019 [−0.035, −0.002], 0.050 | −0.022 [−0.040, −0.005], 0.033 |
-| SOL–GM HighBeta | +0.014 [0.004, 0.024], 0.028 | +0.014 [0.004, 0.024], 0.024 | +0.011 [0.000, 0.023], 0.094 |
-| SOL–GM Gamma | −0.001, 0.91 | 0.000, 1.00 | −0.006, 0.40 |
+| TA HighBeta | −0.023 [−0.035, −0.011], 0.0014 | −0.018 [−0.029, −0.007], 0.010 | −0.029 [−0.041, −0.017], 4.8 × 10⁻⁵ |
+| TA Gamma | −0.025 [−0.042, −0.008], 0.015 | −0.022 [−0.039, −0.005], 0.042 | −0.028 [−0.046, −0.010], 0.010 |
+| SOL–GM HighBeta | +0.007 [−0.004, 0.018], 0.43 | +0.007 [−0.004, 0.017], 0.42 | +0.004 [−0.008, 0.016], 1.00 |
+| SOL–GM Gamma | +0.002, 0.83 | +0.003, 0.73 | −0.005, 1.00 |
 
-- **TA HighBeta age effect:** unchanged with either speed measure.
-- **TA Gamma age effect:** keeps its direction and size. It sits at the significance threshold with dimensionless speed (p_Holm = 0.050) and remains significant with absolute speed.
-- **SOL–GM HighBeta:** unchanged with dimensionless speed, but no longer significant with absolute speed. Absolute speed is itself correlated with age (r = 0.47), so adjusting for it removes part of the age effect by construction. Dimensionless speed is not correlated with age (r = −0.12) and is the cleaner control.
-- **TA Gamma surface effect:** unchanged (p_Holm = 0.0005 with dimensionless speed, 0.0003 with m/s). Within-participant speed is never significant (p ≥ 0.13), so higher Gamma coherence on High is not explained by walking more slowly.
+- **TA age effects (HighBeta, Gamma):** remain significant with either speed measure. With dimensionless speed the estimate shrinks by 22% (HighBeta) and 12% (Gamma).
+- **SOL–GM:** no age effect with or without speed (with the co-active metric there is none to begin with).
+- **TA Gamma surface effect:** p_Holm = 0.058 in the primary model; 0.031 with dimensionless speed and 0.026 with m/s. Adjusting for speed does not remove it.
+- **Within-participant speed** is never significant (p ≥ 0.12). The surface effects on coherence are therefore not explained by walking more slowly.
 - **Interactions:** none appears in any model.
-- **Between-participant speed** predicts TA HighBeta coherence: +0.015 per SD of dimensionless speed, p = 0.004 (m/s: +0.012, p = 0.03). Faster walkers have higher coherence, independently of age. It predicts none of the other three models (p ≥ 0.08).
+- **Between-participant speed** predicts TA HighBeta coherence: +0.021 per SD of dimensionless speed, p = 0.0003 (m/s: +0.018, p = 0.004). Faster walkers have higher coherence, independently of age. It predicts none of the other three models (p ≥ 0.10).
+
+Whole-POI metric (before 2026-11-27, now a sensitivity analysis), for reference: TA HighBeta age 0.0005 → 0.003 (dimensionless speed) → < 0.001 (m/s); TA Gamma age 0.028 → 0.050 → 0.033; SOL–GM HighBeta age 0.028 → 0.024 → 0.094; TA Gamma surface unchanged (0.0005, 0.0003). Archived tables: `attic/ResultsArchive/_archive_before_gait_coactive_2026-11/`.
 
 **Collinearity**
 - Age vs dimensionless speed: r = −0.12 (Spearman −0.15).
 - Age vs absolute speed: r = 0.47 (Spearman 0.56).
 - All VIFs ≤ 1.8, so collinearity does not limit the adjusted models.
 
-**Conclusion:** speed does not account for the main coherence findings. One qualification: with absolute speed the SOL–GM HighBeta age effect loses significance. This is a weaker finding anyway, and it also depends on the shape of the age curve (see `docs/acquisition.md`).
+**Conclusion (co-active metric):** speed does not account for the coherence findings. Both TA age effects stay significant with either speed measure, and within-participant speed never predicts coherence.
 
-Figure: `FIG_COHERENCE_SPEED_FOREST`. Tables: `COHERENCE_SPEED_SENSITIVITY.csv`, `AGE_SPEED_COLLINEARITY.csv`.
+Figure: `FIG_COHERENCE_SPEED_FOREST` (primary model, + dimensionless speed, + m/s; the same-rows refit equals the primary model and is only in the CSV). Tables: `COHERENCE_SPEED_SENSITIVITY.csv`, `AGE_SPEED_COLLINEARITY.csv`.
 
 ## 3. Checks of the gait analysis (2026-11, read-only)
 

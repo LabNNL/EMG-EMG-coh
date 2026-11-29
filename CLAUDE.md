@@ -80,7 +80,7 @@ Results (Holm):
 
 Gait (2026-10-25, `gait_*` steps, `docs/gait_manipulation_check.md`):
 - The surfaces slow and shorten gait and make it more variable at every age; young children are the most affected.
-- Adjusting for walking speed leaves the coherence age effects in place. Co-active metric (2026-11-28): TA HighBeta age p_Holm = 0.006 (dimensionless speed) / 2.6e-5 (m/s); TA Gamma age 0.042 / 0.010. Whole POI (before): TA Gamma age 0.050 with dimensionless speed, SOL_GM HighBeta age 0.094 with m/s.
+- Adjusting for walking speed leaves the coherence age effects in place. Co-active metric, after the 20 Hz edge fix (2026-11-28): TA HighBeta age p_Holm = 0.010 (dimensionless speed) / 4.8e-5 (m/s); TA Gamma age 0.042 / 0.010. Whole POI (before): TA Gamma age 0.050 with dimensionless speed, SOL_GM HighBeta age 0.094 with m/s.
 - 9 participants have no pelvis markers (heel speed used). CTL_72 is an outlier at 2 m/s, kept in.
 - Checks (2026-11, `Tools/gait_checks/` → `Results/gait_checks/`, doc §3):
   - The parameters recompute exactly from the C3D files.

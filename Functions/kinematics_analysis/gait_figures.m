@@ -72,10 +72,7 @@ function gait_figures()
         Tb = S.GAIT_COH(inSet(S.GAIT_COH), :);
         Rb = struct('CONT', R.CONT_B(inSet(R.CONT_B), :), 'CAT', R.CAT_B(inSet(R.CAT_B), :), ...
             'POSTHOC', R.POSTHOC_B(inSet(R.POSTHOC_B), :));
-        fig = surface_grid(Tb, surfParams, Rb, "continuous", C, rng);
-        tl = findobj(fig, 'Type', 'tiledlayout');
-        tl.Title.String = [{sprintf('Cycles kept for coherence: %s, %s (%d participants)', ...
-            strrep(pb.pair_name, '_', '–'), pb.band, numel(unique(Tb.subject)))}; tl.Title.String(:)];
+        fig = surface_grid(Tb, surfParams, Rb, "continuous", C, rng);   % dataset in the file name
         save_figure(fig, fullfile(G.io.plot_dir, "FIG_GAIT_SURFACE_COH_" + upper(pb.pair_name) + "_" + upper(pb.band)), G.plot.dpi);
     end
     save_figure(effect_size_figure(R, surfParams, C), fullfile(G.io.plot_dir, 'FIG_GAIT_EFFECT_SIZES_DATASETS'), G.plot.dpi);
@@ -121,9 +118,10 @@ function fig = parameter_grid(T, params, R, model, C, rng)
 end
 
 function s = p_lines(R, model, p)
-% Surface, age and interaction p (FDR) of the continuous-age or age-group model.
+% Surface (S), age (A) and interaction (A×S) p (FDR) of the continuous-age or
+% age-group model; the abbreviations are defined in the figure legends.
     [tbl, terms] = model_terms(R, model);
-    lab = ["Surface", "Age", "Age × surface"];
+    lab = ["S:", "A:", "A×S:"];
     s = {};
     for i = 1:3
         q = term_p(tbl, p, terms(i));
@@ -170,11 +168,10 @@ function fig = surface_grid(T, params, R, model, C, rng)
         ylabel(ax, parameter_label(p), 'FontSize', 8);
         grid(ax, 'on'); ax.GridAlpha = 0.08; ax.XGrid = 'off';
         [tbl, terms] = model_terms(R, model);
-        title(ax, sprintf('Surface %s', fmt_p(term_p(tbl, p, terms(1)))), 'FontSize', 7, ...
+        title(ax, sprintf('S: %s', fmt_p(term_p(tbl, p, terms(1)))), 'FontSize', 7, ...
             'FontWeight', 'normal', 'Color', [0.25 0.25 0.25]);
     end
-    title(tl, {sprintf('Effect of the surface (all ages pooled; p from the %s-age model)', model), ...
-        'Dots: participants. Markers: mean \pm 95% CI.', 'Brackets: model contrasts, FDR (* <0.05, ** <0.01, *** <0.001)'}, 'FontSize', 8);
+    % no figure title: what the markers and brackets show goes in the legend
 end
 
 function fig = age_grid(T, params, R, C)
@@ -200,13 +197,11 @@ function fig = age_grid(T, params, R, C)
         set(ax, 'FontSize', 8, 'TickDir', 'out', 'Box', 'off'); grid(ax, 'on'); ax.GridAlpha = 0.08;
         xlabel(ax, 'Age (years)', 'FontSize', 8); ylabel(ax, parameter_label(p), 'FontSize', 8);
         r = R.CONT(R.CONT.parameter == p & R.CONT.term == "AgeYears_z", :);
-        title(ax, sprintf('Age %s, %+.3g per 10 years', fmt_p(r.p_fdr), r.slope_per_10y), 'FontSize', 7, ...
+        title(ax, sprintf('A: %s, %+.3g per 10 y', fmt_p(r.p_fdr), r.slope_per_10y), 'FontSize', 7, ...
             'FontWeight', 'normal', 'Color', [0.25 0.25 0.25]);
     end
     lgd = legend(h, cellstr(display_label(ages, C)), 'Orientation', 'horizontal', 'Box', 'off', 'FontSize', 8);
     lgd.Layout.Tile = 'south';
-    title(tl, {'Effect of age (surfaces pooled)', ...
-        'Dots: participant means over surfaces. Line: model age slope with 95% CI'}, 'FontSize', 8);
 end
 
 function fig = age_group_grid(T, params, R, model, C, rng)
@@ -241,21 +236,10 @@ function fig = age_group_grid(T, params, R, model, C, rng)
         [tbl, terms] = model_terms(R, model);
         if model == "categorical"
             add_brackets(ax, R.POSTHOC(R.POSTHOC.parameter == p & R.POSTHOC.family == "age_all_conditions", :), ages, top);
-            ttl = sprintf('Age group %s', fmt_p(term_p(tbl, p, terms(2))));
-        else
-            ttl = sprintf('Age (continuous) %s', fmt_p(term_p(tbl, p, terms(2))));
         end
+        ttl = sprintf('A: %s', fmt_p(term_p(tbl, p, terms(2))));
         title(ax, ttl, 'FontSize', 7, 'FontWeight', 'normal', 'Color', [0.25 0.25 0.25]);
     end
-    if model == "categorical"
-        head = {'Effect of age group (surfaces pooled; age-group model)', ...
-            'Dots: participant means over surfaces. Markers: group mean \pm 95% CI.', ...
-            'Brackets: model contrasts, FDR (* <0.05, ** <0.01, *** <0.001)'};
-    else
-        head = {'Age groups (display only; the test is continuous age)', ...
-            'Dots: participant means over surfaces. Markers: group mean \pm 95% CI'};
-    end
-    title(tl, head, 'FontSize', 8);
 end
 
 function [age, v, grp] = participant_means(T, p)
@@ -333,14 +317,13 @@ function fig = speed_age_figure(T, R, C)
         [yl, lo, hi] = model_age_line(R, p, xs);
         fill(ax, [xs; flipud(xs)], [lo; flipud(hi)], [0.85 0.85 0.85], 'EdgeColor', 'none', 'FaceAlpha', 0.6);
         plot(ax, xs, yl, '-', 'Color', [0.2 0.2 0.2], 'LineWidth', 1.2);
-        text(ax, 0.98, 0.98, sprintf('Age: %+.3f per 10 years, %s', r.slope_per_10y, fmt_p(r.p_fdr)), ...
+        text(ax, 0.98, 0.98, sprintf('A: %+.3f per 10 y, %s', r.slope_per_10y, fmt_p(r.p_fdr)), ...
             'Units', 'normalized', 'HorizontalAlignment', 'right', 'VerticalAlignment', 'top', 'FontSize', 7);
         xlabel(ax, 'Age (years)', 'FontSize', 8); ylabel(ax, parameter_label(p), 'FontSize', 8);
         set(ax, 'FontSize', 8, 'TickDir', 'out', 'Box', 'off'); grid(ax, 'on'); ax.GridAlpha = 0.08;
     end
     lgd = legend(h, cellstr(display_label(ages, C)), 'Orientation', 'horizontal', 'Box', 'off', 'FontSize', 8);
     lgd.Layout.Tile = 'south';
-    title(tl, 'Walking speed (participant mean over surfaces)', 'FontSize', 9);
 end
 
 function fig = forest_figure(SENS, C)
@@ -348,11 +331,12 @@ function fig = forest_figure(SENS, C)
     P = C.gait.plot;
     A = SENS(SENS.term == "AgeYears_z", :);
     models = unique(A(:, {'pair_name','metric'}), 'stable');
-    versions = {"speed_dimless", "original"; "speed_dimless", "original_same_rows"; ...
-        "speed_dimless", "speed_adjusted"; "speed_mps", "speed_adjusted"};
-    vLab = {'Primary model', 'Same rows', '+ dimensionless speed', '+ speed (m/s)'};
-    vCol = [0.35 0.35 0.35; 0.65 0.65 0.65; 0.05 0.05 0.05; 0.45 0.45 0.45];   % versions, not conditions: neutral
-    vMk = {'o', 'o', 's', '^'};
+    % "original_same_rows" is not drawn: every model row has a speed value, so it
+    % equals the primary model (checked in gait_stats; both are in the CSV)
+    versions = {"speed_dimless", "original"; "speed_dimless", "speed_adjusted"; "speed_mps", "speed_adjusted"};
+    vLab = {'Primary model', '+ dimensionless speed', '+ speed (m/s)'};
+    vCol = [0.35 0.35 0.35; 0.05 0.05 0.05; 0.55 0.55 0.55];   % versions, not conditions: neutral
+    vMk = {'o', 's', '^'};
     fig = new_figure(P.width_cm * 0.6, 2.2 + 1.5 * height(models));
     ax = axes(fig); hold(ax, 'on');
     yt = []; ytl = {};
@@ -365,7 +349,8 @@ function fig = forest_figure(SENS, C)
             y = y0 - v;
             plot(ax, [r.ci_low r.ci_high], [y y], '-', 'Color', vCol(v, :), 'LineWidth', 1.2);
             h(v) = plot(ax, r.estimate, y, vMk{v}, 'Color', vCol(v, :), 'MarkerFaceColor', vCol(v, :), 'MarkerSize', 5);
-            text(ax, max(A.ci_high) * 1.05, y, fmt_p(r.p_holm, 'p_{Holm}'), 'FontSize', 7, 'VerticalAlignment', 'middle');
+            text(ax, max(A.ci_high) + 0.03 * (max(A.ci_high) - min(A.ci_low)), y, fmt_p(r.p_holm, 'p_{Holm}'), ...
+                'FontSize', 7, 'VerticalAlignment', 'middle');
         end
         yt(end+1) = y0 - (size(versions, 1) + 1) / 2; %#ok<AGROW>
         ytl{end+1} = sprintf('%s | %s', strrep(models.pair_name(m), '_', '–'), extractBefore(models.metric(m), '_')); %#ok<AGROW>
@@ -373,7 +358,9 @@ function fig = forest_figure(SENS, C)
     xline(ax, 0, ':', 'Color', [0.4 0.4 0.4]);
     [yt, o] = sort(yt);
     set(ax, 'YTick', yt, 'YTickLabel', ytl(o), 'FontSize', 8, 'TickDir', 'out', 'Box', 'off');
-    xlim(ax, [min(A.ci_low) * 1.1 - 0.002, max(A.ci_high) * 1.35]);
+    xr = max(A.ci_high) - min(A.ci_low);
+    xlim(ax, [min(A.ci_low) - 0.05 * xr, max(A.ci_high) + 0.32 * xr]);   % room for the p labels
+    ax.Clipping = 'off';
     xlabel(ax, 'Age effect on coherence (AUC_{norm} per SD of age, 95% CI)', 'FontSize', 8);
     legend(ax, h, vLab, 'Location', 'southoutside', 'Orientation', 'horizontal', 'Box', 'off', 'FontSize', 7, 'NumColumns', 2);
 end
@@ -387,7 +374,7 @@ function fig = effect_size_figure(R, params, C)
     sets = {"All gait cycles", R.POSTHOC};
     U = unique(R.POSTHOC_B(:, {'pair_name','band'}), 'rows');
     for k = 1:height(U)
-        sets(end+1, :) = {sprintf('Kept: %s %s', strrep(U.pair_name(k), '_', '–'), U.band(k)), ...
+        sets(end+1, :) = {sprintf('%s %s', strrep(strrep(U.pair_name(k), 'TAprox_TAdist', 'TA'), '_', '–'), U.band(k)), ...
             R.POSTHOC_B(R.POSTHOC_B.pair_name == U.pair_name(k) & R.POSTHOC_B.band == U.band(k), :)}; %#ok<AGROW>
     end
     nS = size(sets, 1);
@@ -428,8 +415,6 @@ function fig = effect_size_figure(R, params, C)
     lgd = legend(h(isgraphics(h)), cellstr(string(sets(isgraphics(h), 1))), 'Orientation', 'horizontal', ...
         'Box', 'off', 'FontSize', 7, 'NumColumns', 3);
     lgd.Layout.Tile = 'south';
-    title(tl, {'Effect of the surface on gait: all gait cycles vs the cycles kept for each coherence dataset', ...
-        'Contrasts of the age-group model over all ages; positive = higher on the uneven surface'}, 'FontSize', 8);
 end
 
 % ---------------------------------------------------------------------------
@@ -447,11 +432,18 @@ function s = parameter_label(p)
 end
 
 function s = fmt_p(p, name)
+% Exact p: three decimals from 0.001 up, otherwise m × 10^e (TeX).
     if nargin < 2, name = 'p'; end
-    if p < 0.001
-        s = sprintf('%s < 0.001', name);
-    else
+    if isnan(p)
+        s = sprintf('%s = n/a', name);
+    elseif p >= 0.001
         s = sprintf('%s = %.3f', name, p);
+    elseif p < 1e-16
+        s = sprintf('%s < 10^{-16}', name);   % below double precision of the tests
+    else
+        e = floor(log10(p)); m = p / 10^e;
+        if round(m, 1) >= 10, m = m / 10; e = e + 1; end
+        s = sprintf('%s = %.1f\\times10^{%d}', name, m, e);
     end
 end
 
