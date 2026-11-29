@@ -8,7 +8,7 @@
 here = fileparts(mfilename('fullpath'));
 run(fullfile(here, '..', '..', 'startup.m'));
 C = config_emg();
-outDir = fullfile(C.paths.results_dir, 'validity_checks', 'vc1_crosstalk');
+outDir = fullfile(C.paths.checks_dir, 'validity_checks', 'vc1_crosstalk');
 U = readtable(fullfile(outDir, 'ANALYSED_TA_ROWS_CHECKED.csv'), 'TextType', 'string');
 U = U(~U.crosstalk_checked, :);
 C.f_final_signals.crosstalk.out_dir = fullfile(outDir, 'unchecked');

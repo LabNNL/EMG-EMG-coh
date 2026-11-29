@@ -163,7 +163,7 @@ for p = pairs
         P.(p + "_" + b) = arrayfun(@(s) mean(T.(dv)(T.subject == s & T.pair_name == p), 'omitnan'), P.subject);
     end
 end
-GA = readtable(fullfile(C.paths.band_results_dir, 'gait_parameters', 'GAIT_PARAMETERS_ALL_CYCLES.csv'), 'TextType', 'string');
+GA = readtable(fullfile(C.gait.io.out_dir, 'GAIT_PARAMETERS_ALL_CYCLES.csv'), 'TextType', 'string');
 for v = gaitVars
     P.(v) = arrayfun(@(s) mean(GA.(v)(GA.subject == s), 'omitnan'), P.subject);
 end

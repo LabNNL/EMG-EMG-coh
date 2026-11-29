@@ -22,7 +22,7 @@
 here = fileparts(mfilename('fullpath'));
 run(fullfile(here, '..', '..', 'startup.m'));
 C = config_emg('coherence_metric', "poi");   % checks of the whole-POI results
-outDir = fullfile(C.paths.results_dir, 'validity_checks', 'vc2_phase');
+outDir = fullfile(C.paths.checks_dir, 'validity_checks', 'vc2_phase');
 if ~isfolder(outDir), mkdir(outDir); end
 diary(fullfile(outDir, 'vc2.log')); diary on
 rs = RandStream('twister', 'Seed', 1);

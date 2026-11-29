@@ -30,7 +30,7 @@ run(fullfile(here, '..', '..', 'startup.m'));
 C = config_emg();
 G = C.gait;
 HC = C.h_stats;
-outDir = fullfile(C.paths.results_dir, 'gait_checks', 'gc2_kept_vs_dropped');
+outDir = fullfile(C.paths.checks_dir, 'gait_checks', 'gc2_kept_vs_dropped');
 if ~isfolder(outDir), mkdir(outDir); end
 if isfile(fullfile(outDir, 'gc2.log')), delete(fullfile(outDir, 'gc2.log')); end
 diary(fullfile(outDir, 'gc2.log')); diary on

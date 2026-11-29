@@ -20,7 +20,7 @@
 here = fileparts(mfilename('fullpath'));
 run(fullfile(here, '..', '..', 'startup.m'));
 C = config_emg();
-outDir = fullfile(C.paths.results_dir, 'acquisition_audit', 'delsys_bandwidth_check');
+outDir = fullfile(C.paths.checks_dir, 'acquisition_audit', 'delsys_bandwidth_check');
 if ~isfolder(outDir), mkdir(outDir); end
 muscles = "EMG_" + ["TAprox", "TAdist", "SOL", "GM"] + "_Concat";
 guardS = 0.100;

@@ -4,19 +4,19 @@
 % that reaches the statistics was checked, and the cumulant central-spike
 % metrics per age group.
 %
-% Reads   Results/bands_<set>/f_cycle_level_qc_and_signal_rebuild/crosstalk_qc/CROSSTALK_QC_TABLE.xlsx
-%         Results/bands_<set>/f_cycle_level_qc_and_signal_rebuild/FINAL_SIGNAL_SUMMARY.xlsx
-%         Results/bands_<set>/h_coherence_stats_pair_phase_main/tables/T_row_before_leg_average.csv
+% Reads   Results/tables/f_cycle_qc/crosstalk_qc/CROSSTALK_QC_TABLE.xlsx
+%         Results/tables/f_cycle_qc/FINAL_SIGNAL_SUMMARY.xlsx
+%         Results/tables/h_stats_wholepoi/tables/T_row_before_leg_average.csv
 % Writes  Results/validity_checks/vc1_crosstalk/
 
 here = fileparts(mfilename('fullpath'));
 run(fullfile(here, '..', '..', 'startup.m'));
 C = config_emg('coherence_metric', "poi");   % checks of the whole-POI results
-outDir = fullfile(C.paths.results_dir, 'validity_checks', 'vc1_crosstalk');
+outDir = fullfile(C.paths.checks_dir, 'validity_checks', 'vc1_crosstalk');
 if ~isfolder(outDir), mkdir(outDir); end
 diary(fullfile(outDir, 'vc1.log')); diary on
 
-fDir = fullfile(C.paths.band_results_dir, 'f_cycle_level_qc_and_signal_rebuild');
+fDir = C.f_final_signals.io.xlsx_dir;
 XT = readtable(fullfile(fDir, 'crosstalk_qc', 'CROSSTALK_QC_TABLE.xlsx'), 'TextType', 'string');
 TS = readtable(fullfile(fDir, 'FINAL_SIGNAL_SUMMARY.xlsx'), 'TextType', 'string');
 TR = readtable(fullfile(C.h_stats.io.tables_dir, 'T_row_before_leg_average.csv'), 'TextType', 'string');

@@ -21,14 +21,14 @@
 % Check: the unfiltered AUC_norm must reproduce the stage h input table.
 %
 % Reads   mat_data/mat_final_paired_signals/bands_<set>/FINAL_PAIRED_SIGNALS_<BAND>.mat (stage f)
-%         Results/bands_<set>/h_coherence_stats_pair_phase_main/tables/T_row_before_leg_average.csv
+%         Results/tables/h_stats_wholepoi/tables/T_row_before_leg_average.csv
 % Writes  Results/artifact_band_audit/step5_leakage_highpass/
 
 here = fileparts(mfilename('fullpath'));
 run(fullfile(here, '..', '..', 'startup.m'));
 addpath(fullfile(here, '..', 'validity_checks'));   % vc_style
 C = config_emg('coherence_metric', "poi");   % checks of the whole-POI results
-outDir = fullfile(C.paths.results_dir, 'artifact_band_audit', 'step5_leakage_highpass');
+outDir = fullfile(C.paths.checks_dir, 'artifact_band_audit', 'step5_leakage_highpass');
 if ~isfolder(outDir), mkdir(outDir); end
 logf = fullfile(outDir, 's5.log');
 if isfile(logf), delete(logf); end

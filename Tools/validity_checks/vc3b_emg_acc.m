@@ -18,7 +18,7 @@
 here = fileparts(mfilename('fullpath'));
 run(fullfile(here, '..', '..', 'startup.m'));
 C = config_emg();
-outDir = fullfile(C.paths.results_dir, 'validity_checks', 'vc3_activity');
+outDir = fullfile(C.paths.checks_dir, 'validity_checks', 'vc3_activity');
 diary(fullfile(outDir, 'vc3b.log')); diary on
 
 o = detectImportOptions(fullfile(outDir, 'EQUALIZED_CYCLES.csv'), 'TextType', 'string');

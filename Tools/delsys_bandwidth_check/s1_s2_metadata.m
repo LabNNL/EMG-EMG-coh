@@ -16,7 +16,7 @@
 here = fileparts(mfilename('fullpath'));
 run(fullfile(here, '..', '..', 'startup.m'));
 C = config_emg();
-outDir = fullfile(C.paths.results_dir, 'acquisition_audit', 'delsys_bandwidth_check');
+outDir = fullfile(C.paths.checks_dir, 'acquisition_audit', 'delsys_bandwidth_check');
 if ~isfolder(outDir), mkdir(outDir); end
 
 F = dir(fullfile(C.paths.data_dir, '**', '*.c3d'));

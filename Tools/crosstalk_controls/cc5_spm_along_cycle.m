@@ -25,14 +25,14 @@
 %   together), 1000 permutations, seed 0, Bonferroni over the segments.
 %
 % Reads   Results/crosstalk_controls/cc4_active_only_auc/CC4_PROFILES.mat (run cc4 first)
-%         Results/bands_<set>/h_coherence_stats_pair_phase_main/tables/T_subject_after_leg_average.csv
+%         Results/tables/h_stats_wholepoi/tables/T_subject_after_leg_average.csv
 % Writes  Results/crosstalk_controls/cc5_spm_along_cycle/
 
 here = fileparts(mfilename('fullpath'));
 run(fullfile(here, '..', '..', 'startup.m'));
 addpath(here); addpath(fullfile(here, '..', 'validity_checks'));   % vc_style
 C = config_emg('coherence_metric', "poi");   % checks of the whole-POI results
-outDir = fullfile(C.paths.results_dir, 'crosstalk_controls', 'cc5_spm_along_cycle');
+outDir = fullfile(C.paths.checks_dir, 'crosstalk_controls', 'cc5_spm_along_cycle');
 if ~isfolder(outDir), mkdir(outDir); end
 logf = fullfile(outDir, 'cc5.log');
 if isfile(logf), delete(logf); end
@@ -40,7 +40,7 @@ diary(logf); diary on
 fprintf('cc5_spm_along_cycle  %s  band set %s\n', string(datetime('now')), C.analysis.band_set);
 
 alpha = 0.05; nIter = 1000; seed = 0; minSeg = 20;
-L = load(fullfile(C.paths.results_dir, 'crosstalk_controls', 'cc4_active_only_auc', 'CC4_PROFILES.mat'));
+L = load(fullfile(C.paths.checks_dir, 'crosstalk_controls', 'cc4_active_only_auc', 'CC4_PROFILES.mat'));
 R = L.R; A = L.A; P1 = L.P1; P2 = L.P2; tp = L.tp; nT = numel(tp);
 TS = readtable(fullfile(C.h_stats.io.tables_dir, 'T_subject_after_leg_average.csv'), 'TextType', 'string');
 [~, ia] = unique(TS.subject); ageYears = containers.Map(cellstr(TS.subject(ia)), num2cell(TS.AgeYears(ia)));

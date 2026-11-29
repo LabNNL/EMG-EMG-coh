@@ -17,7 +17,7 @@
 % Cross-talk exclusion (7 TA signals) is applied later, in stage g, and is not
 % counted here.
 %
-% Reads   Results/bands_<set>/f_cycle_level_qc_and_signal_rebuild/{CYCLE_QC_TABLE,PAIR_CYCLE_QC_TABLE,FINAL_SIGNAL_SUMMARY}.xlsx
+% Reads   Results/tables/f_cycle_qc/{CYCLE_QC_TABLE,PAIR_CYCLE_QC_TABLE,FINAL_SIGNAL_SUMMARY}.xlsx
 %         Results/e_final_burst_qc_combination/csv/FINAL_BURST_QC_summary.csv
 % Writes  Results/artifact_band_audit/step1_data_loss/
 
@@ -25,7 +25,7 @@ here = fileparts(mfilename('fullpath'));
 run(fullfile(here, '..', '..', 'startup.m'));
 addpath(fullfile(here, '..', 'validity_checks'));   % vc_style
 C = config_emg();
-outDir = fullfile(C.paths.results_dir, 'artifact_band_audit', 'step1_data_loss');
+outDir = fullfile(C.paths.checks_dir, 'artifact_band_audit', 'step1_data_loss');
 if ~isfolder(outDir), mkdir(outDir); end
 logf = fullfile(outDir, 's1.log');
 if isfile(logf), delete(logf); end
@@ -33,11 +33,11 @@ diary(logf); diary on
 fprintf('s1_data_loss_inventory  %s  band set %s\n', string(datetime('now')), C.analysis.band_set);
 
 %% Inputs
-fDir = fullfile(C.paths.band_results_dir, 'f_cycle_level_qc_and_signal_rebuild');
+fDir = C.f_final_signals.io.xlsx_dir;
 CQ = readtable(fullfile(fDir, 'CYCLE_QC_TABLE.xlsx'), 'TextType', 'string');
 PQ = readtable(fullfile(fDir, 'PAIR_CYCLE_QC_TABLE.xlsx'), 'TextType', 'string');
 FS = readtable(fullfile(fDir, 'FINAL_SIGNAL_SUMMARY.xlsx'), 'TextType', 'string');
-B  = readtable(fullfile(C.paths.results_dir, 'e_final_burst_qc_combination', 'csv', ...
+B  = readtable(fullfile(C.paths.qc_tables_dir, 'e_final_burst_qc_combination', 'csv', ...
     'FINAL_BURST_QC_summary.csv'), 'TextType', 'string');
 tolog = @(v) local_tolog(v);
 

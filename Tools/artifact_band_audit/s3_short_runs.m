@@ -29,7 +29,7 @@ here = fileparts(mfilename('fullpath'));
 run(fullfile(here, '..', '..', 'startup.m'));
 addpath(fullfile(here, '..', 'validity_checks'));   % vc_style
 C = config_emg();
-outDir = fullfile(C.paths.results_dir, 'artifact_band_audit', 'step3_short_runs');
+outDir = fullfile(C.paths.checks_dir, 'artifact_band_audit', 'step3_short_runs');
 if ~isfolder(outDir), mkdir(outDir); end
 logf = fullfile(outDir, 's3.log');
 if isfile(logf), delete(logf); end
@@ -37,7 +37,7 @@ diary(logf); diary on
 fprintf('s3_short_runs  %s  band set %s\n', string(datetime('now')), C.analysis.band_set);
 
 %% Inputs and parameters
-G = readtable(fullfile(C.paths.results_dir, 'artifact_band_audit', 'step2_band_quality', 'S2_PAIR_CYCLE_METRICS.csv'), 'TextType', 'string');
+G = readtable(fullfile(C.paths.checks_dir, 'artifact_band_audit', 'step2_band_quality', 'S2_PAIR_CYCLE_METRICS.csv'), 'TextType', 'string');
 G = G(G.qc_group == "kept", :);
 B = C.c_bursts.params;
 assert(B.apply_remove_short_1 && B.apply_fill_short_zeros && ~B.apply_remove_short_2 && ~B.apply_remove_long_runs, ...

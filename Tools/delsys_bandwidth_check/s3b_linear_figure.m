@@ -4,7 +4,7 @@
 % the 30-60 Hz mean), where 0.5 is the -3 dB point.
 
 here = fileparts(mfilename('fullpath'));
-outDir = fullfile(fileparts(fileparts(here)), 'Results', 'acquisition_audit', 'delsys_bandwidth_check');
+outDir = fullfile(fileparts(fileparts(here)), 'Results', 'checks', 'acquisition_audit', 'delsys_bandwidth_check');
 L = load(fullfile(outDir, 'S3_SPECTRA.mat'));
 FIT = readtable(fullfile(outDir, 'S3_FIT_RESULTS.csv'), 'TextType', 'string');
 hp = @(f, fc, n) 10 * log10((f / fc).^(2*n) ./ (1 + (f / fc).^(2*n)));

@@ -16,7 +16,7 @@
 % These tests were chosen after seeing the 3-level omnibus (TA Gamma surface
 % p_Holm 0.058), so they are exploratory and outside the primary Holm family.
 %
-% Reads   Results/bands_<set>/h_coherence_stats_pair_phase_main<suffix>/tables/
+% Reads   Results/tables/h_stats<suffix>/tables/
 %           T_subject_after_leg_average.csv, CONTINUOUS_AGE_LME_TABLE.csv
 % Writes  Results/exploratory/ex1_surface_contrasts/
 %           EX1_SURFACE_CONTRASTS.csv            contrasts at the mean age

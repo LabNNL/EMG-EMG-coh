@@ -19,7 +19,7 @@
 %     a residual bootstrap under the linear model (the usual F/LR test is not
 %     valid because bp does not exist under the null).
 %
-% Reads   Results/bands_<set>/h_coherence_stats_pair_phase_main<suffix>/tables/T_subject_after_leg_average.csv
+% Reads   Results/tables/h_stats<suffix>/tables/T_subject_after_leg_average.csv
 % Writes  Results/exploratory/ex3_age_breakpoint/
 %           EX3_BREAKPOINT.csv     per pair x band: bp, CI, slopes before/after, AIC, sup-F p
 %           EX3_PROFILE.csv        profile deviance over the bpGrid

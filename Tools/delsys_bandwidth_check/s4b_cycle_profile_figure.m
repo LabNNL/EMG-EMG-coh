@@ -8,7 +8,7 @@
 % interest in the main analysis.
 
 here = fileparts(mfilename('fullpath'));
-outDir = fullfile(fileparts(fileparts(here)), 'Results', 'acquisition_audit', 'delsys_bandwidth_check');
+outDir = fullfile(fileparts(fileparts(here)), 'Results', 'checks', 'acquisition_audit', 'delsys_bandwidth_check');
 L = load(fullfile(outDir, 'S4_CYCLE_PROFILES.mat'));
 bands = ["Alpha_8_12", "Beta_13_20", "Beta_20_30", "Gamma_31_60"];
 cols = [0.80 0.20 0.20; 0.95 0.55 0.10; 0.25 0.55 0.85; 0.35 0.35 0.35];

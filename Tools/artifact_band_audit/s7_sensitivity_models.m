@@ -24,7 +24,7 @@
 % The surrogate variants are on a different scale (coupling above the floor),
 % so their estimates are not comparable in size with the others; their p-values are.
 %
-% Reads   Results/bands_<set>/h_coherence_stats_pair_phase_main/tables/{T_row_before_leg_average,T_subject_after_leg_average,CONTINUOUS_AGE_LME_TABLE}.csv
+% Reads   Results/tables/h_stats_wholepoi/tables/{T_row_before_leg_average,T_subject_after_leg_average,CONTINUOUS_AGE_LME_TABLE}.csv
 %         Results/artifact_band_audit/step4_cycle_influence/S4_{CYCLE,SIGNAL}_INFLUENCE.csv
 %         Results/artifact_band_audit/step5_leakage_highpass/S5_SIGNAL_AUC_ORIGINAL_VS_HIGHPASS.csv
 %         Results/artifact_band_audit/step6_cycle_locked_surrogate/S6_SIGNAL_SURROGATE.csv
@@ -35,7 +35,7 @@ run(fullfile(here, '..', '..', 'startup.m'));
 addpath(fullfile(here, '..', 'validity_checks'));   % vc_style
 C = config_emg('coherence_metric', "poi");   % checks of the whole-POI results
 HC = C.h_stats;
-outDir = fullfile(C.paths.results_dir, 'artifact_band_audit', 'step7_sensitivity_models');
+outDir = fullfile(C.paths.checks_dir, 'artifact_band_audit', 'step7_sensitivity_models');
 if ~isfolder(outDir), mkdir(outDir); end
 logf = fullfile(outDir, 's7.log');
 if isfile(logf), delete(logf); end
@@ -43,7 +43,7 @@ diary(logf); diary on
 fprintf('s7_sensitivity_models  %s  band set %s\n', string(datetime('now')), C.analysis.band_set);
 
 tDir = HC.io.tables_dir;
-aDir = fullfile(C.paths.results_dir, 'artifact_band_audit');
+aDir = fullfile(C.paths.checks_dir, 'artifact_band_audit');
 TR = readtable(fullfile(tDir, 'T_row_before_leg_average.csv'), 'TextType', 'string');
 TS = readtable(fullfile(tDir, 'T_subject_after_leg_average.csv'), 'TextType', 'string');
 REF = readtable(fullfile(tDir, 'CONTINUOUS_AGE_LME_TABLE.csv'), 'TextType', 'string');

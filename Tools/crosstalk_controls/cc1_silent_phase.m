@@ -24,14 +24,14 @@
 %
 % Reads   mat_data/mat_final_paired_signals/bands_<set>/FINAL_PAIRED_SIGNALS_<BAND>.mat (stage f)
 %         mat_data/mat_bursts_data/<subj>_EMG_BURSTS.mat (stage c)
-%         Results/bands_<set>/h_coherence_stats_pair_phase_main/tables/{T_row_before_leg_average,T_subject_after_leg_average}.csv
+%         Results/tables/h_stats_wholepoi/tables/{T_row_before_leg_average,T_subject_after_leg_average}.csv
 % Writes  Results/crosstalk_controls/cc1_silent_phase/
 
 here = fileparts(mfilename('fullpath'));
 run(fullfile(here, '..', '..', 'startup.m'));
 addpath(here); addpath(fullfile(here, '..', 'validity_checks'));   % cc_fit_primary, vc_style
 C = config_emg('coherence_metric', "poi");   % checks of the whole-POI results
-outDir = fullfile(C.paths.results_dir, 'crosstalk_controls', 'cc1_silent_phase');
+outDir = fullfile(C.paths.checks_dir, 'crosstalk_controls', 'cc1_silent_phase');
 if ~isfolder(outDir), mkdir(outDir); end
 logf = fullfile(outDir, 'cc1.log');
 if isfile(logf), delete(logf); end

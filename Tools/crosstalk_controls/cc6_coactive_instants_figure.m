@@ -27,7 +27,7 @@ St = vc_style();
 band = "Gamma";                     % masks of the Gamma dataset (HighBeta: same rule, its own cycles)
 pairs = ["TAprox_TAdist", "SOL_GM"];
 th = C.g_coherence.params.poi_gating.threshold;
-outDir = fullfile(root, 'Results', 'crosstalk_controls', 'cc6_coactive_instants');
+outDir = fullfile(root, 'Results', 'checks', 'crosstalk_controls', 'cc6_coactive_instants');
 if ~isfolder(outDir), mkdir(outDir); end
 
 L = load(fullfile(C.paths.coherence_dir, "COHERENCE_RESULTS_" + upper(band) + ".mat"));

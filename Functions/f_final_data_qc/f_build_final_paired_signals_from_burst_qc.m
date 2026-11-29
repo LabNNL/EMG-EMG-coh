@@ -6,7 +6,7 @@ function f_build_final_paired_signals_from_burst_qc()
 %         mat_bursts_data/<subj>_EMG_BURSTS.mat (stage c)
 % Writes  mat_final_paired_signals/FINAL_PAIRED_SIGNALS.mat, _OVERALL.mat and
 %         _<BAND>.mat (read by stage g); QC tables and recaps in
-%         Results/f_cycle_level_qc_and_signal_rebuild/; QC figures
+%         Results/tables/f_cycle_qc/; QC figures
 % Settings  C.f_final_signals (config/config_emg.m)
 %
 % A cycle is kept for a pair when it is valid in both muscles: it has a good

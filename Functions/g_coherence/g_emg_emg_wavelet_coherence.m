@@ -4,7 +4,7 @@ function g_emg_emg_wavelet_coherence(C)
 %
 % Reads   mat_final_paired_signals/FINAL_PAIRED_SIGNALS.mat and _<BAND>.mat (stage f)
 % Writes  mat_coherence_data/COHERENCE_RESULTS_<DATASET>.mat,
-%         Results/g_emg_emg_wavelet_coherence/COHERENCE_SUMMARY_TABLE_<DATASET>.csv,
+%         Results/tables/g_coherence<_wholepoi>/COHERENCE_SUMMARY_TABLE_<DATASET>.csv,
 %         optional QC and group figures
 % Settings  C.g_coherence (config/config_emg.m)
 %

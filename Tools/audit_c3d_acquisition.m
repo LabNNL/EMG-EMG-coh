@@ -9,8 +9,8 @@ function T = audit_c3d_acquisition(varargin)
 %   'Scope'         'per-participant-condition' (default) | 'sample' | 'all'
 %   'N'             number of files for 'sample' (default 30)
 %   'Root'          data root (default C.paths.data_dir)
-%   'OutDir'        tables   (default Results/acquisition_audit)
-%   'PlotDir'       figures  (default Results/png_visualisation/acquisition_audit)
+%   'OutDir'        tables   (default Results/checks/acquisition_audit)
+%   'PlotDir'       figures  (default Results/checks/acquisition_audit/figures)
 %   'SpectrumFiles' files used for the spectra (default Inf = every selected
 %                   file, 0 disables)
 %   'Muscles'       channels used for the spectra: "analysed" (default: the
@@ -42,8 +42,8 @@ end
 
 outDir  = opt.OutDir;
 plotDir = opt.PlotDir;
-if isempty(outDir),  outDir  = fullfile(C.paths.results_dir, 'acquisition_audit'); end
-if isempty(plotDir), plotDir = fullfile(C.paths.plot_dir,    'acquisition_audit'); end
+if isempty(outDir),  outDir  = fullfile(C.paths.checks_dir, 'acquisition_audit'); end
+if isempty(plotDir), plotDir = fullfile(C.paths.checks_dir, 'acquisition_audit', 'figures'); end
 if ~isfolder(outDir),  mkdir(outDir);  end
 if ~isfolder(plotDir), mkdir(plotDir); end
 

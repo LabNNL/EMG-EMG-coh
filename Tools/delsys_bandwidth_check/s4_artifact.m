@@ -25,7 +25,7 @@
 here = fileparts(mfilename('fullpath'));
 run(fullfile(here, '..', '..', 'startup.m'));
 C = config_emg();
-outDir = fullfile(C.paths.results_dir, 'acquisition_audit', 'delsys_bandwidth_check');
+outDir = fullfile(C.paths.checks_dir, 'acquisition_audit', 'delsys_bandwidth_check');
 if ~isfolder(outDir), mkdir(outDir); end
 % the alpha_beta_gamma set's stage f/g outputs, archived since 2026-10-26
 abgDir = @(stage) fullfile(C.paths.mat_dir, '_archive_alpha_beta_sets_2026-10', stage, 'bands_alpha_beta_gamma');

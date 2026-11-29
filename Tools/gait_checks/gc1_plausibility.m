@@ -23,7 +23,7 @@ here = fileparts(mfilename('fullpath'));
 run(fullfile(here, '..', '..', 'startup.m'));
 C = config_emg();
 G = C.gait;
-outDir = fullfile(C.paths.results_dir, 'gait_checks', 'gc1_plausibility');
+outDir = fullfile(C.paths.checks_dir, 'gait_checks', 'gc1_plausibility');
 if ~isfolder(outDir), mkdir(outDir); end
 if isfile(fullfile(outDir, 'gc1.log')), delete(fullfile(outDir, 'gc1.log')); end
 diary(fullfile(outDir, 'gc1.log')); diary on

@@ -10,7 +10,7 @@ here = fileparts(mfilename('fullpath')); root = fullfile(here, '..', '..');
 run(fullfile(root,'startup.m')); addpath(fullfile(root,'Tools','validity_checks'));
 C = config_emg('coherence_metric', "poi");   % checks of the whole-POI results
 St = vc_style();
-L = load(fullfile(root,'Results','crosstalk_controls','cc4_active_only_auc','CC4_PROFILES.mat'));
+L = load(fullfile(root,'Results','checks','crosstalk_controls','cc4_active_only_auc','CC4_PROFILES.mat'));
 R = L.R; A = L.A; P1 = L.P1; P2 = L.P2; tp = L.tp;
 ages = ["JeunesEnfants","Enfants","Adolescents","Adultes"]; agesFR = ["Jeunes enfants","Enfants","Adolescents","Adultes"];
 pairs = ["TAprox_TAdist","SOL_GM"]; bands = ["HighBeta","Gamma"];
@@ -54,7 +54,7 @@ end
 % metric uses each signal's own co-active instants (lower panels: share of
 % signals whose metric includes each instant).
 annotation(f,'textbox',[0.50 0.955 0.50 0.045],'String',{'Gris : fenêtre commune (POI où ≥ 50 % des jambes sont co-actives), utilisée seulement pour le SPM le long du cycle ; gris clair : reste du POI.', 'La métrique AUC utilise les instants co-actifs propres à chaque signal (panneaux du bas : part des signaux qui incluent chaque instant).'},'EdgeColor','none','HorizontalAlignment','center','Color',St.ink,'FontSize',9);
-exportgraphics(f, fullfile(root,'Results','crosstalk_controls','cc4_active_only_auc','CC4_COHERENCE_AND_COACTIVATION_ALONG_CYCLE.png'), 'Resolution', 140);
+exportgraphics(f, fullfile(root,'Results','checks','crosstalk_controls','cc4_active_only_auc','CC4_COHERENCE_AND_COACTIVATION_ALONG_CYCLE.png'), 'Resolution', 140);
 close(f);
 function shade(ax, tp, m, yl, col)
   d = diff([false, m, false]); st = find(d==1); en = find(d==-1)-1;

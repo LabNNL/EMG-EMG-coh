@@ -8,10 +8,12 @@ function R = check_against_baseline(varargin)
 %   'Reference'      reference folder (default Results/_reference_tables)
 %   'MakeReference'  copy the current tables into 'Reference' instead of comparing
 %   'Tol'            numeric tolerance, absolute or relative (default 1e-10)
-%   'Stages'         Results subfolders to cover (default the f, g and h outputs)
+%   'Stages'         subfolders of Results/tables to cover (default the f, g and h
+%                    outputs of both metrics: co-active and _wholepoi)
 %
 % Works on the band set chosen in the config (C.analysis.band_set): tables in
-% Results/bands_<set>/, reference in Results/bands_<set>/_reference_tables.
+% Results/tables/ (a comparison set: Results/other_band_sets/bands_<set>/tables/),
+% reference in Results/_reference_tables (git-ignored) next to it.
 %
 % Compares every .csv and every sheet of every .xlsx: same files, same
 % columns, same rows, numbers equal to within Tol, text identical. Figures
@@ -23,11 +25,11 @@ function R = check_against_baseline(varargin)
 % "missing" (in the current run) or "new" (not in the reference).
 
 opt = parse_args(varargin);
-C   = config_emg('coherence_metric', "poi");   % checks of the whole-POI results
-root = C.paths.band_results_dir;   % this band set's tables
+C   = config_emg();
+root = C.paths.band_results_dir;   % this band set's tables (the same for both metrics)
 fprintf('Band set: %s\n', C.analysis.band_set);
 if isempty(opt.Reference)
-    opt.Reference = fullfile(root, '_reference_tables');
+    opt.Reference = fullfile(fileparts(root), '_reference_tables');
 end
 
 if opt.MakeReference
@@ -177,7 +179,7 @@ function opt = parse_args(args)
     p.addParameter('Reference', '');
     p.addParameter('MakeReference', false);
     p.addParameter('Tol', 1e-10);
-    p.addParameter('Stages', ["f_cycle_level_qc_and_signal_rebuild", "g_emg_emg_wavelet_coherence", "h_coherence_stats_pair_phase_main"]);
+    p.addParameter('Stages', ["f_cycle_qc", "g_coherence", "g_coherence_wholepoi", "h_stats", "h_stats_wholepoi"]);
     p.parse(args{:});
     opt = p.Results;
 end

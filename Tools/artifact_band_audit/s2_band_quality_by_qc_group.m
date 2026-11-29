@@ -32,7 +32,7 @@
 % protects the analysed band.
 %
 % Reads   Results/artifact_band_audit/step1_data_loss/S1_PAIR_CYCLE_GROUPS.csv
-%         Results/bands_<set>/f_cycle_level_qc_and_signal_rebuild/FINAL_SIGNAL_SUMMARY.xlsx
+%         Results/tables/f_cycle_qc/FINAL_SIGNAL_SUMMARY.xlsx
 %         mat_data/mat_bursts_data/*_EMG_BURSTS.mat (stage c)
 % Writes  Results/artifact_band_audit/step2_band_quality/
 
@@ -40,7 +40,7 @@ here = fileparts(mfilename('fullpath'));
 run(fullfile(here, '..', '..', 'startup.m'));
 addpath(fullfile(here, '..', 'validity_checks'));   % vc_style
 C = config_emg();
-outDir = fullfile(C.paths.results_dir, 'artifact_band_audit', 'step2_band_quality');
+outDir = fullfile(C.paths.checks_dir, 'artifact_band_audit', 'step2_band_quality');
 if ~isfolder(outDir), mkdir(outDir); end
 logf = fullfile(outDir, 's2.log');
 if isfile(logf), delete(logf); end
@@ -48,8 +48,8 @@ diary(logf); diary on
 fprintf('s2_band_quality_by_qc_group  %s  band set %s\n', string(datetime('now')), C.analysis.band_set);
 
 %% Inputs and parameters
-G = readtable(fullfile(C.paths.results_dir, 'artifact_band_audit', 'step1_data_loss', 'S1_PAIR_CYCLE_GROUPS.csv'), 'TextType', 'string');
-FS = readtable(fullfile(C.paths.band_results_dir, 'f_cycle_level_qc_and_signal_rebuild', 'FINAL_SIGNAL_SUMMARY.xlsx'), 'TextType', 'string');
+G = readtable(fullfile(C.paths.checks_dir, 'artifact_band_audit', 'step1_data_loss', 'S1_PAIR_CYCLE_GROUPS.csv'), 'TextType', 'string');
+FS = readtable(fullfile(C.f_final_signals.io.xlsx_dir, 'FINAL_SIGNAL_SUMMARY.xlsx'), 'TextType', 'string');
 [~, iA] = unique(FS.subject);
 ageMap = containers.Map(cellstr(FS.subject(iA)), cellstr(FS.age_group(iA)));
 G.age_group = string(cellfun(@(s) ageMap(s), cellstr(G.subject), 'UniformOutput', false));

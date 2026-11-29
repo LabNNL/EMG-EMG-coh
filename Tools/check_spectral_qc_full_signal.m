@@ -24,7 +24,7 @@ Q = C.d_rule_based.params;
 OLD.spec_sec = 10;
 OLD.band_low = [0 5];
 OLD.low_mid_thr = [1.5 2.5];   % warn, fail
-outDir = fullfile(C.paths.results_dir, 'd_b_rule_based_cleaning', 'spectral_qc_full_signal');
+outDir = fullfile(C.paths.checks_dir, 'd_b_spectral_qc_full_signal');
 if ~isfolder(outDir), mkdir(outDir); end
 analysed = "EMG_" + ["TAprox", "TAdist", "SOL", "GM"] + "_Concat";
 welchSec = 2;

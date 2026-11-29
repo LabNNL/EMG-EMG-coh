@@ -12,7 +12,8 @@ function C = config_emg(varargin)
 % comparison; their earlier results are archived in
 % attic/ResultsArchive/_archive_alpha_beta_sets_2026-10/ and
 % mat_data/_archive_alpha_beta_sets_2026-10/. Each set has its own output
-% folders (mat_data/<stage>/bands_<set>/, Results/bands_<set>/) and needs its
+% folders (mat_data/<stage>/bands_<set>/; Results/tables and figures for the
+% analysed set, Results/other_band_sets/bands_<set>/ for the others) and needs its
 % own run from stage f, because the cycle selection depends on the lowest band.
 %   "highbeta_gamma"   HighBeta 20-30, Gamma 31-60 Hz   (the analysis)
 %   "beta_gamma"       Beta 13-30, Gamma 31-60 Hz       (comparison only)
@@ -30,9 +31,10 @@ C.analysis.band_set = "highbeta_gamma";
 %               dominates it (docs/crosstalk_controls.md).
 %   "poi"       every POI instant, equal weight (the metric used until 2026-11-27;
 %               kept as a sensitivity analysis)
-% Stages g and h write each metric to its own folders: "coactive" adds the
-% suffix _coactive to mat_coherence_data/, mat_stats_data/ and the g/h result
-% folders, so the two versions sit side by side. Stage f is not affected.
+% Stages g and h write each metric to its own folders, so the two versions sit
+% side by side: "coactive" adds the suffix _coactive to mat_coherence_data/ and
+% mat_stats_data/; in Results/, "poi" adds _wholepoi to the g/h folders
+% (C.paths.results_metric_suffix). Stage f is not affected.
 C.analysis.coherence_metric = "coactive";
 for iOpt = 1:2:numel(varargin)
     switch lower(string(varargin{iOpt}))
@@ -137,14 +139,40 @@ if C.analysis.coherence_metric == "coactive", C.paths.metric_suffix = '_coactive
 C.paths.coherence_dir = fullfile(C.paths.mat_dir, 'mat_coherence_data', [C.paths.band_set_tag C.paths.metric_suffix]);
 C.paths.stats_dir = fullfile(C.paths.mat_dir, 'mat_stats_data', [C.paths.band_set_tag C.paths.metric_suffix]);
 
-% The results will be saved in a "Results" folder within the code directory, with subfolders for plots and other outputs.
+% Results/ layout (2026-11-28; Results/README.md):
+%   tables/, figures/   the analysis results: stages f, g, h and gait (committed)
+%   checks/             the read-only checks of Tools/ (committed, without .mat)
+%   qc_diagnostics/     per-burst tables and per-signal figures of stages a-f (not committed)
+%   exploratory/        Tools/exploratory (not committed)
 C.paths.results_dir   = fullfile(C.paths.code_dir, 'Results');
-C.paths.plot_dir  = fullfile(C.paths.results_dir, 'png_visualisation');
-% Tables and figures of the band-dependent stages (f, g, h, i, kinematics) of this band set
-C.paths.band_results_dir = fullfile(C.paths.results_dir, C.paths.band_set_tag);
+C.paths.checks_dir    = fullfile(C.paths.results_dir, 'checks');
+C.paths.qc_tables_dir = fullfile(C.paths.results_dir, 'qc_diagnostics', 'tables');
+C.paths.qc_figures_dir = fullfile(C.paths.results_dir, 'qc_diagnostics', 'figures');
+% Figures of the band-independent stages (a-e, j, k, l)
+C.paths.plot_dir  = C.paths.qc_figures_dir;
+% Tables and figures of the band-dependent stages (f, g, h, i, gait, kinematics).
+% The analysed band set writes to tables/ and figures/; a comparison set to
+% other_band_sets/bands_<set>/ (its own run from stage f).
+if C.analysis.band_set == "highbeta_gamma"
+    C.paths.band_results_dir = fullfile(C.paths.results_dir, 'tables');
+    C.paths.band_plot_dir    = fullfile(C.paths.results_dir, 'figures');
+else
+    C.paths.band_results_dir = fullfile(C.paths.results_dir, 'other_band_sets', C.paths.band_set_tag, 'tables');
+    C.paths.band_plot_dir    = fullfile(C.paths.results_dir, 'other_band_sets', C.paths.band_set_tag, 'figures');
+end
+% Per-signal example figures of stage f go with the other diagnostics (not committed)
+if C.analysis.band_set == "highbeta_gamma"
+    C.paths.band_qc_figures_dir = C.paths.qc_figures_dir;
+else
+    C.paths.band_qc_figures_dir = fullfile(C.paths.results_dir, 'other_band_sets', C.paths.band_set_tag, 'qc_figures');
+end
+C.paths.tables_dir  = C.paths.band_results_dir;
+C.paths.figures_dir = C.paths.band_plot_dir;
+% g/h result folders: the co-active metric (the analysis) has no suffix, the
+% whole-POI metric (sensitivity) gets _wholepoi. mat_data keeps metric_suffix.
+if C.analysis.coherence_metric == "coactive", C.paths.results_metric_suffix = ''; else, C.paths.results_metric_suffix = '_wholepoi'; end
 % Outdated results (older runs, stale outputs) are moved here, never deleted; git-ignored
 C.paths.results_archive_dir = fullfile(C.paths.code_dir, 'attic', 'ResultsArchive');
-C.paths.band_plot_dir    = fullfile(C.paths.band_results_dir, 'png_visualisation');
 C.paths.raw_plot_dir = fullfile(C.paths.plot_dir, 'a_extract_raw_cycles_concat');
 C.paths.preproc_plot_dir = fullfile(C.paths.plot_dir, 'b_preprocess_emg');
 C.paths.preproc_qc_plot_dir = fullfile(C.paths.preproc_plot_dir, 'QC_RawVsPreproc');
@@ -349,7 +377,7 @@ C.a_extract_raw.manual_subjID = {'CTL_49', 'CTL_50', 'CTL_51', 'CTL_52', 'CTL_53
 C.a_extract_raw.save_recaps = true;
 
 C.a_extract_raw.files = struct();
-C.a_extract_raw.results_dir = fullfile(C.paths.results_dir, 'a_raw_signal_summary');
+C.a_extract_raw.results_dir = fullfile(C.paths.qc_tables_dir, 'a_raw_signal_summary');
 C.a_extract_raw.plot_dir = fullfile(C.paths.plot_dir, 'a_extract_raw_cycles_concat');
 
 C.a_extract_raw.files.raw_signal_summary_csv = fullfile(C.a_extract_raw.results_dir, 'RAW_SIGNAL_SUMMARY.csv');
@@ -531,7 +559,7 @@ C.d_features = struct();
 C.d_features.io = struct();
 C.d_features.io.in_dir = C.paths.bursts_dir;
 C.d_features.io.out_dir = C.paths.features_dir;
-C.d_features.io.csv_dir = fullfile(C.paths.results_dir, 'd_a_clustering_cleaning', 'csv_burst_features');
+C.d_features.io.csv_dir = fullfile(C.paths.qc_tables_dir, 'd_a_clustering_cleaning', 'csv_burst_features');
 C.d_features.io.plot_dir = fullfile(C.paths.plot_dir, 'd_a_clustering_cleaning', 'feature_extraction');
 
 C.d_features.io.input_pattern = '*_EMG_BURSTS.mat';
@@ -569,7 +597,7 @@ C.d_clustering = struct();
 C.d_clustering.io = struct();
 C.d_clustering.io.in_dir = C.paths.features_dir;
 C.d_clustering.io.cluster_dir = C.paths.clustering_dir;
-C.d_clustering.io.csv_dir = fullfile(C.paths.results_dir, 'd_a_clustering_cleaning', 'csv_clustering_results');
+C.d_clustering.io.csv_dir = fullfile(C.paths.qc_tables_dir, 'd_a_clustering_cleaning', 'csv_clustering_results');
 C.d_clustering.io.plot_dir = fullfile(C.paths.plot_dir, 'd_a_clustering_cleaning', 'cluster_decision_plots');
 
 C.d_clustering.io.output_clustered_csv = 'BURST_FEATURES_WITH_CLUSTERS.csv';
@@ -680,7 +708,7 @@ C.d_rule_based.io.out_dir = C.paths.rule_based_dir;
 
 C.d_rule_based.io.plot_dir = fullfile(C.paths.plot_dir, 'd_b_rule_based_cleaning', 'rule_based_decision_plots');
 C.d_rule_based.io.signal_fail_plot_dir = fullfile(C.paths.plot_dir, 'd_b_rule_based_cleaning', 'rule_based_decision_plots', 'signal_failures');
-C.d_rule_based.io.csv_dir = fullfile(C.paths.results_dir, 'd_b_rule_based_cleaning', 'csv_burst_qc');
+C.d_rule_based.io.csv_dir = fullfile(C.paths.qc_tables_dir, 'd_b_rule_based_cleaning', 'csv_burst_qc');
 
 C.d_rule_based.io.preproc_pattern = '*_EMG_PREPROC.mat';
 C.d_rule_based.io.bursts_pattern = '*_EMG_BURSTS.mat';
@@ -805,7 +833,7 @@ C.e_final_burst_qc.io.visual_sheet = 'Mapping-ALL';
 C.e_final_burst_qc.io.bursts_dir = C.paths.bursts_dir;
 
 C.e_final_burst_qc.io.out_dir = C.paths.burst_decision_dir;
-C.e_final_burst_qc.io.csv_dir = fullfile(C.paths.results_dir, 'e_final_burst_qc_combination', 'csv');
+C.e_final_burst_qc.io.csv_dir = fullfile(C.paths.qc_tables_dir, 'e_final_burst_qc_combination', 'csv');
 
 C.e_final_burst_qc.io.out_mat = fullfile(C.e_final_burst_qc.io.out_dir, 'FINAL_BURST_QC.mat');
 C.e_final_burst_qc.io.out_csv = fullfile(C.e_final_burst_qc.io.csv_dir, 'FINAL_BURST_QC_summary.csv');
@@ -868,7 +896,7 @@ C.f_final_signals.io.bursts_dir = C.paths.bursts_dir;
 C.f_final_signals.io.out_dir = C.paths.final_signals_dir;
 C.f_final_signals.io.out_mat = fullfile(C.f_final_signals.io.out_dir, 'FINAL_PAIRED_SIGNALS.mat');
 
-C.f_final_signals.io.xlsx_dir = fullfile(C.paths.band_results_dir, 'f_cycle_level_qc_and_signal_rebuild');
+C.f_final_signals.io.xlsx_dir = fullfile(C.paths.band_results_dir, 'f_cycle_qc');
 C.f_final_signals.io.recap_xlsx_dir = fullfile(C.f_final_signals.io.xlsx_dir, 'recap_tables');
 C.f_final_signals.io.cycle_qc_xlsx = fullfile(C.f_final_signals.io.xlsx_dir, 'CYCLE_QC_TABLE.xlsx');
 C.f_final_signals.io.pair_cycle_xlsx = fullfile(C.f_final_signals.io.xlsx_dir, 'PAIR_CYCLE_QC_TABLE.xlsx');
@@ -876,7 +904,7 @@ C.f_final_signals.io.signal_sum_xlsx = fullfile(C.f_final_signals.io.xlsx_dir, '
 
 
 C.f_final_signals.io.excluded_burst_position_xlsx = fullfile(C.f_final_signals.io.xlsx_dir, 'EXCLUDED_CYCLE_BURST_POSITION_TABLE.xlsx');
-C.f_final_signals.io.excluded_burst_position_plot_dir = fullfile(C.paths.band_plot_dir, 'f_cycle_level_qc_and_signal_rebuild', 'excluded_burst_position_plots');
+C.f_final_signals.io.excluded_burst_position_plot_dir = fullfile(C.paths.band_qc_figures_dir, 'f_cycle_qc', 'excluded_burst_position_plots');
 
 
 % ---------- Pair definitions ----------
@@ -942,23 +970,23 @@ C.f_final_signals.params.cycle_end_field_candidates = { ...
 % ---------- Plot settings ----------
 C.f_final_signals.plot = struct();
 
-C.f_final_signals.plot.hist_cycles_dir = fullfile(C.paths.band_plot_dir, 'f_cycle_level_qc_and_signal_rebuild', 'hist_cycles_per_signal');
+C.f_final_signals.plot.hist_cycles_dir = fullfile(C.paths.band_plot_dir, 'f_cycle_qc', 'hist_cycles_per_signal');
 
 C.f_final_signals.plot.excluded = struct();
 C.f_final_signals.plot.excluded.enable = true;
 C.f_final_signals.plot.excluded.n_random_pairs = 10;
 C.f_final_signals.plot.excluded.random_seed = [];
-C.f_final_signals.plot.excluded.out_dir = fullfile(C.paths.band_plot_dir, 'f_cycle_level_qc_and_signal_rebuild', 'qc_excluded_pair_plots');
+C.f_final_signals.plot.excluded.out_dir = fullfile(C.paths.band_qc_figures_dir, 'f_cycle_qc', 'qc_excluded_pair_plots');
 
 C.f_final_signals.plot.rebuilt = struct();
 C.f_final_signals.plot.rebuilt.enable = true;
 C.f_final_signals.plot.rebuilt.n_random = 10;
 C.f_final_signals.plot.rebuilt.random_seed = [];
-C.f_final_signals.plot.rebuilt.out_dir = fullfile(C.paths.band_plot_dir, 'f_cycle_level_qc_and_signal_rebuild', 'final_rebuilt_signal_examples');
+C.f_final_signals.plot.rebuilt.out_dir = fullfile(C.paths.band_qc_figures_dir, 'f_cycle_qc', 'final_rebuilt_signal_examples');
 C.f_final_signals.plot.rebuilt.delete_old_png = false;
 
 C.f_final_signals.plot.manual.enable = true;
-C.f_final_signals.plot.manual.out_dir = fullfile(C.paths.band_plot_dir, 'f_cycle_level_qc_and_signal_rebuild', 'manual_pair_plots');
+C.f_final_signals.plot.manual.out_dir = fullfile(C.paths.band_qc_figures_dir, 'f_cycle_qc', 'manual_pair_plots');
 C.f_final_signals.plot.manual.requests = {
     struct('subject',"CTL_79",'condition',"Flat",'leg',"right",'pair_name',"TAprox_TAdist")
     %struct('subject',"CTL_37",'condition',"High",'leg',"left",'pair_name',"TAprox_TAdist")
@@ -971,8 +999,8 @@ C.f_final_signals.plot.wavelet_roi.enable = true;
 C.f_final_signals.plot.wavelet_roi.n_random_pairs = 10;
 C.f_final_signals.plot.wavelet_roi.random_seed = [];
 C.f_final_signals.plot.wavelet_roi.delete_old_png = true;
-C.f_final_signals.plot.wavelet_roi.out_dir = fullfile(C.paths.band_plot_dir, ...
-    'f_cycle_level_qc_and_signal_rebuild', 'wavelet_roi_exclusion_examples');
+C.f_final_signals.plot.wavelet_roi.out_dir = fullfile(C.paths.band_qc_figures_dir, ...
+    'f_cycle_qc', 'wavelet_roi_exclusion_examples');
 
 % % ---------- Wavelet-aware contamination QC ----------
 % C.f_final_signals.params.wavelet_contamination_qc = struct();
@@ -1003,7 +1031,7 @@ C.f_final_signals.plot.rebuilt_band.enable = true;
 C.f_final_signals.plot.rebuilt_band.n_random_per_band = 10;
 C.f_final_signals.plot.rebuilt_band.random_seed = [];
 C.f_final_signals.plot.rebuilt_band.out_dir = fullfile( ...
-    C.paths.band_plot_dir, 'f_cycle_level_qc_and_signal_rebuild', 'band_specific_rebuilt_examples');
+    C.paths.band_qc_figures_dir, 'f_cycle_qc', 'band_specific_rebuilt_examples');
 
 
 C.f_final_signals.plot.excluded_band = struct();
@@ -1011,7 +1039,7 @@ C.f_final_signals.plot.excluded_band.enable = true;
 C.f_final_signals.plot.excluded_band.n_random_per_band = 10;
 C.f_final_signals.plot.excluded_band.random_seed = [];
 C.f_final_signals.plot.excluded_band.out_dir = fullfile( ...
-    C.paths.band_plot_dir, 'f_cycle_level_qc_and_signal_rebuild', 'band_specific_excluded_examples');
+    C.paths.band_qc_figures_dir, 'f_cycle_qc', 'band_specific_excluded_examples');
 
 C.f_final_signals.io.out_mat_overall = fullfile(C.f_final_signals.io.out_dir, 'FINAL_PAIRED_SIGNALS_OVERALL.mat');
 % One export per band: FINAL_PAIRED_SIGNALS_<BAND>.mat
@@ -1077,7 +1105,7 @@ C.f_final_signals.crosstalk.thresholds.mean_coh_beta = 0.30;
 C.f_final_signals.crosstalk.thresholds.mean_coh_gamma = 0.30;
 
 C.f_final_signals.crosstalk.out_dir = fullfile(C.f_final_signals.io.xlsx_dir, 'crosstalk_qc');
-C.f_final_signals.crosstalk.plot_dir = fullfile(C.paths.band_plot_dir, 'f_cycle_level_qc_and_signal_rebuild', 'crosstalk_qc');
+C.f_final_signals.crosstalk.plot_dir = fullfile(C.paths.band_plot_dir, 'f_cycle_qc', 'crosstalk_qc');
 
 C.f_final_signals.crosstalk.out_xlsx = fullfile(C.f_final_signals.crosstalk.out_dir, 'CROSSTALK_QC_TABLE.xlsx');
 C.f_final_signals.crosstalk.out_suspicious_xlsx = fullfile(C.f_final_signals.crosstalk.out_dir, 'CROSSTALK_QC_SUSPICIOUS.xlsx');
@@ -1096,13 +1124,13 @@ C.g_coherence.io = struct();
 C.g_coherence.io.final_paired_mat = fullfile(C.paths.final_signals_dir, 'FINAL_PAIRED_SIGNALS.mat'); % fichier d'entrée principal
 C.g_coherence.io.out_dir = C.paths.coherence_dir;                                                    % dossier de sortie principal
 C.g_coherence.io.out_mat = fullfile(C.g_coherence.io.out_dir, 'COHERENCE_RESULTS.mat');             % fichier .mat final
-C.g_coherence.io.summary_csv_dir = fullfile(C.paths.band_results_dir, ['g_emg_emg_wavelet_coherence' C.paths.metric_suffix]);    % dossier pour les csv/résumés éventuels
+C.g_coherence.io.summary_csv_dir = fullfile(C.paths.band_results_dir, ['g_coherence' C.paths.results_metric_suffix]);    % dossier pour les csv/résumés éventuels
 
 % ===================== Plot settings =====================
 C.g_coherence.plot = struct();
 C.g_coherence.plot.enable = false;   % setting to false makes it much faster                                                                  % true = faire les plots individuels
 C.g_coherence.plot.save_png = true;                                                                  % true = sauvegarder les figures en png
-C.g_coherence.plot.dir = fullfile(C.paths.band_plot_dir, ['g_emg_emg_wavelet_coherence' C.paths.metric_suffix]);                 % dossier global des plots
+C.g_coherence.plot.dir = fullfile(C.paths.band_plot_dir, ['g_coherence' C.paths.results_metric_suffix]);                 % dossier global des plots
 C.g_coherence.plot.individual_plots_dir = fullfile(C.g_coherence.plot.dir, 'individual_plots');     % cartes de cohérence par signal
 C.g_coherence.plot.before_after_plots_dir = fullfile(C.g_coherence.plot.dir, 'before_after_plots'); % plots raw vs thresholded / avant-après
 C.g_coherence.plot.delete_old_png = false;                                                           % true si tu veux supprimer les anciens plots à chaque run
@@ -1224,7 +1252,7 @@ C.g_coherence.plot.cycle_band_qc.max_pooled = 20;
 % ===================== Edge-effect QC =====================
 C.g_coherence.params.qc_edge.enable = true;
 C.g_coherence.params.qc_edge.dir = fullfile(C.g_coherence.plot.dir, 'edge_effect_qc');
-C.g_coherence.params.qc_edge.csv_dir = fullfile(C.paths.band_results_dir, ['g_emg_emg_wavelet_coherence' C.paths.metric_suffix], 'edge_effect_qc');
+C.g_coherence.params.qc_edge.csv_dir = fullfile(C.paths.band_results_dir, ['g_coherence' C.paths.results_metric_suffix], 'edge_effect_qc');
 
 
 % ===================== Frequency bands =====================
@@ -1409,10 +1437,10 @@ C.h_stats.io = struct();
 C.h_stats.io.coh_mat = fullfile(C.paths.coherence_dir, 'COHERENCE_RESULTS_FULL.mat');
 
 C.h_stats.io.mat_dir = C.paths.stats_dir;
-C.h_stats.io.out_dir = fullfile(C.paths.band_results_dir, ['h_coherence_stats_pair_phase_main' C.paths.metric_suffix]);
+C.h_stats.io.out_dir = fullfile(C.paths.band_results_dir, ['h_stats' C.paths.results_metric_suffix]);
 C.h_stats.io.tables_dir = fullfile(C.h_stats.io.out_dir, 'tables');
 C.h_stats.io.models_dir = fullfile(C.h_stats.io.out_dir, 'models');
-C.h_stats.io.plots_dir = fullfile(C.paths.band_plot_dir, ['h_coherence_stats_pair_phase_main' C.paths.metric_suffix]);
+C.h_stats.io.plots_dir = fullfile(C.paths.band_plot_dir, ['h_stats' C.paths.results_metric_suffix]);
 C.h_stats.io.workspace_mat = fullfile(C.h_stats.io.mat_dir, 'COHERENCE_STATS_PAIR_PHASE_MAIN.mat');
 C.h_stats.io.band_triplet_dir = fullfile(C.h_stats.io.plots_dir, 'band_triplets');
 C.h_stats.io.archive_stale_outputs = true; % move tables/models/plots not rewritten by this run to attic/ResultsArchive/.../_stale_<time>/ (never deletes)
@@ -1803,7 +1831,7 @@ C.j_time_domain.io.bursts_dir      = C.paths.bursts_dir;
 C.j_time_domain.io.out_dir = fullfile(C.paths.mat_dir, 'mat_time_domain_data');
 C.j_time_domain.io.out_mat = fullfile(C.j_time_domain.io.out_dir, 'TIME_DOMAIN_DATA.mat');
 
-C.j_time_domain.io.csv_dir = fullfile(C.paths.results_dir, 'j_time_domain_data');
+C.j_time_domain.io.csv_dir = fullfile(C.paths.qc_tables_dir, 'j_time_domain_data');
 
 C.j_time_domain.io.single_cycle_csv  = fullfile(C.j_time_domain.io.csv_dir, 'TD_SINGLE_CYCLE_TABLE.csv');
 C.j_time_domain.io.pair_cycle_csv    = fullfile(C.j_time_domain.io.csv_dir, 'TD_PAIR_CYCLE_TABLE.csv');
@@ -1950,7 +1978,7 @@ C.l_spm = struct();
 C.l_spm.io = struct();
 C.l_spm.io.in_mat  = fullfile(C.j_time_domain.io.out_dir, 'TIME_DOMAIN_DATA.mat');
 C.l_spm.io.out_dir = fullfile(C.paths.plot_dir, 'l_spm_envelope_analysis');
-C.l_spm.io.csv_dir = fullfile(C.paths.results_dir, 'l_spm_envelope_analysis');
+C.l_spm.io.csv_dir = fullfile(C.paths.qc_tables_dir, 'l_spm_envelope_analysis');
 C.l_spm.io.age_effects_csv = fullfile(C.l_spm.io.csv_dir, 'SPM_age_effects.csv');
 C.l_spm.io.condition_effects_csv = fullfile(C.l_spm.io.csv_dir, 'SPM_condition_effects.csv');
 C.l_spm.io.interaction_effects_csv = fullfile(C.l_spm.io.csv_dir, 'SPM_interaction_effects_NOT_COMPUTED.csv');
@@ -2123,8 +2151,8 @@ C.gait.io.final_paired_mat_band = C.f_final_signals.io.out_mat_band;   % stage f
 C.gait.io.h_workspace_mat  = C.h_stats.io.workspace_mat;     % stage h: T_subj (coherence per participant x condition)
 C.gait.io.primary_table    = fullfile(C.h_stats.io.tables_dir, 'CONTINUOUS_AGE_LME_TABLE.csv');   % the primary models
 C.gait.io.metadata_csv   = fullfile(C.paths.metadata_dir, 'participants_metadata_EMG.csv');
-C.gait.io.out_dir        = fullfile(C.paths.band_results_dir, 'gait_parameters');
-C.gait.io.plot_dir       = fullfile(C.paths.band_plot_dir, 'gait_parameters');
+C.gait.io.out_dir        = fullfile(C.paths.band_results_dir, 'gait');
+C.gait.io.plot_dir       = fullfile(C.paths.band_plot_dir, 'gait');
 
 C.gait.markers.pelvis = ["LASI","RASI","LPSI","RPSI"];   % speed = horizontal velocity of their centroid
 C.gait.markers.left.heel  = C.a_extract_raw.markers.left.heel_candidates;

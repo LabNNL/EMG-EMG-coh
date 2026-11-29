@@ -8,7 +8,7 @@
 here = fileparts(mfilename('fullpath'));
 run(fullfile(here, '..', '..', 'startup.m'));
 C = config_emg();
-outDir = fullfile(C.paths.results_dir, 'validity_checks', 'vc3_activity');
+outDir = fullfile(C.paths.checks_dir, 'validity_checks', 'vc3_activity');
 Fc = dir(fullfile(C.paths.data_dir, '**', '*.c3d'));
 Fc = Fc(~cellfun(@isempty, regexp({Fc.name}, '^CTL_\d+_(Plat|Medium|High)_01\.c3d$')));
 rows = {}; PS = [];

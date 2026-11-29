@@ -9,7 +9,7 @@ function [T, S] = audit_wavelet_transform_scope(varargin)
 %   'Datasets'  dataset names from C.g_coherence.io.input_sets (default "FULL"; the 2026-10 audit ran FULL and ALPHA)
 %   'Scopes'    "concatenated" plus any per_trial context policies
 %               (default ["concatenated","kept_blocks","trial_run_safe"])
-%   'OutDir'    default Results/g_emg_emg_wavelet_coherence/transform_scope_audit
+%   'OutDir'    default Results/tables/g_coherence<suffix>/transform_scope_audit
 %   'ArchiveDir' folder with the COHERENCE_SUMMARY_TABLE_<DATASET>.csv of the
 %               run before the junction fix, used to check that the
 %               "concatenated" scope reproduces it

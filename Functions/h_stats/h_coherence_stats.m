@@ -2,8 +2,8 @@ function h_coherence_stats(C)
 % H_COHERENCE_STATS  Stage h: statistics on the stage-g coherence results.
 %
 % Reads   mat_coherence_data/COHERENCE_RESULTS_FULL.mat and _<BAND>.mat (stage g)
-% Writes  Results/h_coherence_stats_pair_phase_main/{tables,models}/,
-%         figures in Results/png_visualisation/h_coherence_stats_pair_phase_main/,
+% Writes  Results/tables/h_stats<_wholepoi>/{tables,models}/,
+%         figures in Results/figures/h_stats<_wholepoi>/,
 %         workspaces in mat_stats_data/
 % Settings  C.h_stats (config/config_emg.m)
 %

@@ -21,8 +21,8 @@
 % descriptive. Sensitivity: the gait changes of the cycles kept for each pair x
 % band (GAIT_PARAMETERS_COHERENCE_CYCLES.csv), projected on the same PC1.
 %
-% Reads   Results/bands_<set>/h_coherence_stats_pair_phase_main<suffix>/tables/T_subject_after_leg_average.csv
-%         Results/bands_<set>/gait_parameters/GAIT_PARAMETERS_{ALL,COHERENCE}_CYCLES.csv
+% Reads   Results/tables/h_stats<suffix>/tables/T_subject_after_leg_average.csv
+%         Results/tables/gait/GAIT_PARAMETERS_{ALL,COHERENCE}_CYCLES.csv
 % Writes  Results/exploratory/ex2_gait_disturbance/
 %           EX2_DISTURBANCE_SCORE.csv      per participant: gait changes, score, age
 %           EX2_PC1_LOADINGS.csv
@@ -47,8 +47,8 @@ defs = ["Disturbed - Flat", "High - Flat"];
 
 %% 1. Inputs
 T = readtable(fullfile(HC.io.tables_dir, 'T_subject_after_leg_average.csv'), 'TextType', 'string');
-GA = readtable(fullfile(C.paths.band_results_dir, 'gait_parameters', 'GAIT_PARAMETERS_ALL_CYCLES.csv'), 'TextType', 'string');
-GC = readtable(fullfile(C.paths.band_results_dir, 'gait_parameters', 'GAIT_PARAMETERS_COHERENCE_CYCLES.csv'), 'TextType', 'string');
+GA = readtable(fullfile(C.gait.io.out_dir, 'GAIT_PARAMETERS_ALL_CYCLES.csv'), 'TextType', 'string');
+GC = readtable(fullfile(C.gait.io.out_dir, 'GAIT_PARAMETERS_COHERENCE_CYCLES.csv'), 'TextType', 'string');
 
 [subjAll, ia] = unique(T.subject);
 AGE = table(subjAll, T.AgeYears(ia), T.AgeYears_z(ia), T.age_group(ia), 'VariableNames', {'subject', 'AgeYears', 'AgeYears_z', 'age_group'});

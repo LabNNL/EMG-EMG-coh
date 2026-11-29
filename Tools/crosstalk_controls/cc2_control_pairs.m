@@ -26,14 +26,14 @@
 % across the 12 models of each window.
 %
 % Reads   mat_data/mat_final_paired_signals/bands_<set>/FINAL_PAIRED_SIGNALS_<BAND>.mat (stage f)
-%         Results/bands_<set>/h_coherence_stats_pair_phase_main/tables/T_subject_after_leg_average.csv
+%         Results/tables/h_stats_wholepoi/tables/T_subject_after_leg_average.csv
 % Writes  Results/crosstalk_controls/cc2_control_pairs/
 
 here = fileparts(mfilename('fullpath'));
 run(fullfile(here, '..', '..', 'startup.m'));
 addpath(here); addpath(fullfile(here, '..', 'validity_checks'));   % cc_fit_primary, vc_style
 C = config_emg('coherence_metric', "poi");   % checks of the whole-POI results
-outDir = fullfile(C.paths.results_dir, 'crosstalk_controls', 'cc2_control_pairs');
+outDir = fullfile(C.paths.checks_dir, 'crosstalk_controls', 'cc2_control_pairs');
 if ~isfolder(outDir), mkdir(outDir); end
 logf = fullfile(outDir, 'cc2.log');
 if isfile(logf), delete(logf); end
