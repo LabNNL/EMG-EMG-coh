@@ -4,6 +4,7 @@ Read-only checks of the current `highbeta_gamma` results: cross-talk, phase canc
 
 - **Scripts:** `Tools/validity_checks/` (`vc1_crosstalk`, `vc1b_crosstalk_unchecked`, `vc2_phase`, `vc3a_activity`, `vc3b_emg_acc`, `vc3c_acc_bandwidth`; figure style `vc_style`). Run each from the repo root with `matlab -batch "run('Tools/validity_checks/<name>.m')"`; `vc3b` needs `vc3a`'s output. About 45 min in all, most of it `vc3b` reading the C3D files.
 - **Outputs:** `Results/validity_checks/vc1_crosstalk/`, `vc2_phase/`, `vc3_activity/`.
+- **Rerun 2026-11-28** after the 20 Hz edge fix (`freq_in_band`; HighBeta now includes its 20 Hz bin). Only HighBeta values moved (§2.1 phases, §3.1 table), by at most a few thousandths in §3.1; Gamma and every conclusion are unchanged. The values before the fix are in `attic/ResultsArchive/_archive_before_20hz_edge_fix_2026-11/validity_checks/`.
 - **Inputs:** stage f, g and h outputs as they are now (f 2026-10-25 02:03–02:09, g 08:40–08:45, h 2026-10-26), stage c burst masks, the C3D files.
 
 Age groups: JE = young children (JeunesEnfants), E = children, Ado = adolescents, A = adults.
@@ -133,9 +134,9 @@ The pooled estimate is |Σᵢ Sxyᵢ|² / (ΣSxxᵢ · ΣSyyᵢ). Each Sxyᵢ is
 **Observations** (`PARTICIPANT_BAND_PHASE.csv`):
 - **Phase is flat across frequency.** It hardly changes over 20–60 Hz, so there is no measurable delay: a 1 ms lag would turn the phase by 14° over 40 Hz.
 - **It clusters near ±180°.** The group's circular mean phase lies within 50° of 180° in 45 of the 48 pair × surface × group × band cells (within 30° in 36). The three exceptions:
-  - TA HighBeta, E on Medium (102°);
+  - TA HighBeta, E on Medium (95°);
   - TA Gamma, Ado on High (127°);
-  - SOL–GM HighBeta, JE on High (−45°).
+  - SOL–GM HighBeta, JE on High (−44°).
 - **The clustering is tightest in JE TA Gamma:** resultant R = 0.74–0.86 and median \|phase\| 146–159°. In the other groups R = 0.30–0.65 for TA Gamma.
 - **Legs agree within a participant:** the leg phase consistency |S_L + S_R| / (|S_L| + |S_R|) is 0.52–0.96. Little is lost by averaging legs as complex spectra.
 
@@ -192,14 +193,14 @@ All values on the FULL dataset's 10 equalized cycles per leg, i.e. the stage g m
 
 | Pair | Group | POI co-active | POI neither active | Gamma: co-active / not | HighBeta: co-active / not | Gamma outside POI |
 |---|---|---|---|---|---|---|
-| TA | JE | 0.54 | 0.22 | 0.264 / 0.256 | 0.244 / 0.240 | 0.247 |
-| | E | 0.53 | 0.25 | 0.201 / 0.211 | 0.212 / 0.200 | 0.250 |
-| | Ado | 0.54 | 0.27 | 0.218 / 0.218 | 0.207 / 0.211 | 0.296 |
-| | A | 0.58 | 0.23 | 0.168 / 0.206 | 0.169 / 0.173 | 0.262 |
-| SOL–GM | JE | 0.51 | 0.19 | 0.175 / 0.193 | 0.132 / 0.128 | 0.236 |
-| | E | 0.50 | 0.25 | 0.147 / 0.188 | 0.124 / 0.156 | 0.198 |
-| | Ado | 0.41 | 0.32 | 0.175 / 0.179 | 0.146 / 0.152 | 0.192 |
-| | A | 0.47 | 0.21 | 0.153 / 0.189 | 0.139 / 0.194 | 0.157 |
+| TA | JE | 0.54 | 0.22 | 0.264 / 0.256 | 0.243 / 0.238 | 0.247 |
+| | E | 0.53 | 0.25 | 0.201 / 0.211 | 0.213 / 0.200 | 0.250 |
+| | Ado | 0.54 | 0.27 | 0.218 / 0.218 | 0.208 / 0.212 | 0.296 |
+| | A | 0.58 | 0.23 | 0.168 / 0.206 | 0.172 / 0.175 | 0.262 |
+| SOL–GM | JE | 0.51 | 0.19 | 0.175 / 0.193 | 0.132 / 0.129 | 0.236 |
+| | E | 0.50 | 0.25 | 0.147 / 0.188 | 0.125 / 0.158 | 0.198 |
+| | Ado | 0.41 | 0.32 | 0.175 / 0.179 | 0.144 / 0.153 | 0.192 |
+| | A | 0.47 | 0.21 | 0.153 / 0.189 | 0.139 / 0.196 | 0.157 |
 
 ![](../Results/validity_checks/vc3_activity/ACTIVITY_PROFILES_TAprox_TAdist.png)
 

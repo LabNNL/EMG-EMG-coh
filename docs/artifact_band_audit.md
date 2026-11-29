@@ -18,6 +18,7 @@ A colleague objected that small artifacts, low in amplitude or short, escape the
   - stage g's AUC_norm: 826 / 826 signals, ≤ 5·10⁻¹⁶;
   - stage h's model p-values: ≤ 10⁻⁹.
 - **Revert point:** tag `before-artifact-audit` (`5782d78`).
+- **Numbers updated 2026-11-28** after the 20 Hz edge fix (`freq_in_band`; HighBeta now includes its 20 Hz bin, and s7 was rerun after s5). HighBeta values rose by about 10 %; Gamma did not change; s1–s3 are byte-identical. No conclusion changed, but SOL–GM HighBeta age is fragile in one more variant (§7). The values before the fix are in `attic/ResultsArchive/_archive_before_20hz_edge_fix_2026-11/artifact_band_audit/`.
 
 Principle: exclude or correct only what changes the analysed quantity, which is the normalised 20–60 Hz cross-spectrum over the POI of the 10 equalized cycles. That quantity is measured directly rather than assumed.
 
@@ -31,7 +32,7 @@ Principle: exclude or correct only what changes the analysed quantity, which is 
    - their spectral shape is that of muscle activity;
    - their link to how much a cycle changes the coherence is nil (§3, §4).
 3. **The burst QC also protects the analysed band.** Within the same signal, cycles rejected by the clustering (d_a) alone have more 20–60 Hz power and a spectrum shifted towards low frequencies (§2). Relaxing d_a would double the SOL–GM data, but these data are not clean (§1, §2).
-4. **Leakage from below 20 Hz into HighBeta is about 1 %**, and nil in Gamma (§5).
+4. **Leakage from below 20 Hz into HighBeta is about 1.5 %**, and nil in Gamma (§5).
 5. **There is no measurable common content locked to the gait cycle**: cycle-shuffled coherence sits at the 1/N floor (§6).
 6. **The TA results hold under every variant** (outlier or dominant cycles removed, 18 Hz high-pass, cycle-locked part removed): age in HighBeta and Gamma, and condition in Gamma. **SOL–GM HighBeta age is fragile** (§7).
 7. **Not covered:** the zero-lag, inverted-polarity shared component of `docs/validity_checks.md` (probable cross-talk). It lives within each stride, so none of these tests can remove it (see the end of this document).
@@ -118,14 +119,14 @@ Stage c's mask before `min_run_1` was rebuilt with stage c's steps and parameter
 Stage g's computation is redone with its own functions (`compute_pair_tfr`, the per-cycle interpolation of `compute_cycle_interpolated_coherence_core`, `compute_pair_poi_coherence_metrics`) on the band-specific datasets used by the statistics. Each of the 10 equalized cycles is then left out in turn (jackknife).
 
 - **Typical change:** leaving out any cycle changes AUC_norm by +0.011 in the median. This is the coherence bias, 1/9 − 1/10.
-  - 95th percentile of |Δ|: 0.030–0.036.
-  - Per-signal jackknife SE: 0.026–0.046.
-- **Outlier cycles:** 156 / 8,260 cycles (1.9 %) are outliers within their signal (|robust z| > 4 and |Δ| ≥ 0.01). They are spread evenly across age groups and go both ways: 46–74 % of them lower the coherence.
-- **What drives influence:** |Δ| relates weakly to 20–60 Hz power (Spearman ρ = 0.03–0.14). It does not relate to short episodes, short transients or shared transients (ρ ≈ 0). 8 % of outlier cycles have a shared transient, against 7 % of all cycles.
-- **Group means:** removing the outlier cycle of each signal raises every age group's mean by about the same amount (+0.004 to +0.009 in HighBeta, −0.001 to +0.006 in Gamma). The age differences do not change, e.g. young children − adults, TA HighBeta: 0.056 → 0.058.
+  - 95th percentile of |Δ|: 0.030–0.039.
+  - Per-signal jackknife SE: 0.026–0.052.
+- **Outlier cycles:** 167 / 8,260 cycles (2.0 %) are outliers within their signal (|robust z| > 4 and |Δ| ≥ 0.01). They are spread evenly across age groups and go both ways: 46–79 % of them lower the coherence.
+- **What drives influence:** |Δ| relates weakly to 20–60 Hz power (Spearman ρ = 0.03–0.14). It does not relate to short episodes, short transients or shared transients (ρ ≈ 0). 10 % of outlier cycles have a shared transient, against 7 % of all cycles.
+- **Group means:** removing the outlier cycle of each signal raises every age group's mean by a similar amount (+0.002 to +0.011 in HighBeta, −0.001 to +0.006 in Gamma). The age differences do not change, e.g. young children − adults, TA HighBeta: 0.058 → 0.059.
 - **Weakness of the method:** spectra are averaged without normalising each cycle, so one strong cycle can dominate a signal.
-  - 128 / 8,260 cycles carry more than 30 % of a channel's band power.
-  - Worst case: CTL_14 High right TA HighBeta, where one cycle carries 63 % and leaving it out moves AUC_norm from 0.24 to 0.45.
+  - 129 / 8,260 cycles carry more than 30 % of a channel's band power.
+  - Worst case: CTL_14 High right TA HighBeta, where one cycle carries 64 % and leaving it out moves AUC_norm from 0.26 to 0.49.
   - This is tested as a variant in §7.
 
 ![](../Results/artifact_band_audit/step4_cycle_influence/S4_INFLUENCE.png)
@@ -140,12 +141,12 @@ The same filter on both channels cancels out of the coherence at a single freque
 
 | | Median change | r, original vs filtered | Young children − adults, original → filtered |
 |---|---|---|---|
-| HighBeta TA | −0.002 (−1.3 %) | 0.986 | 0.0559 → 0.0555 |
-| HighBeta SOL–GM | −0.001 (−1.1 %) | 0.992 | −0.0253 → −0.0253 |
+| HighBeta TA | −0.003 (−1.6 %) | 0.985 | 0.0585 → 0.0577 |
+| HighBeta SOL–GM | −0.001 (−1.2 %) | 0.991 | −0.0291 → −0.0292 |
 | Gamma TA | 0.0000 (0.0 %) | 0.9996 | 0.0728 → 0.0725 |
 | Gamma SOL–GM | +0.0001 (0.0 %) | 0.9998 | 0.0104 → 0.0102 |
 
-The change is the same in every age group (−0.4 to −1.6 % in HighBeta).
+The change is small in every age group (median −0.4 to −2.4 % in HighBeta), with no age pattern.
 
 ![](../Results/artifact_band_audit/step5_leakage_highpass/S5_ORIGINAL_VS_HIGHPASS.png)
 
@@ -160,15 +161,15 @@ The change is the same in every age group (−0.4 to −1.6 % in HighBeta).
 
 | | True | Shuffled | Signals above the surrogate P95 | Young children − adults: true → minus shuffled |
 |---|---|---|---|---|
-| HighBeta TA | 0.181 | 0.089 | 80 % | 0.056 → 0.061 |
-| HighBeta SOL–GM | 0.128 | 0.091 | 46 % | −0.025 → −0.017 |
+| HighBeta TA | 0.202 | 0.100 | 81 % | 0.058 → 0.065 |
+| HighBeta SOL–GM | 0.144 | 0.101 | 48 % | −0.029 → −0.020 |
 | Gamma TA | 0.211 | 0.095 | 94 % | 0.073 → 0.076 |
 | Gamma SOL–GM | 0.171 | 0.098 | 86 % | 0.010 → 0.013 |
 
 - **The shuffled coherence sits at the floor across the POI** in every band, pair and age group.
-- **One small exception:** adult SOL–GM HighBeta at 5–15 % of the cycle (about 0.12), just after heel strike.
+- **Small exceptions, all in HighBeta, just after heel strike (5–15 % of the cycle):** adult SOL–GM reaches about 0.12–0.13, and adult and adolescent TA about 0.11.
 - **No age-dependent cycle-locked content:** none is larger in young children, so it cannot explain the age effects.
-- **SOL–GM HighBeta coupling is weak:** only 46 % of signals exceed the surrogate.
+- **SOL–GM HighBeta coupling is weak:** only 48 % of signals exceed the surrogate.
 
 ![](../Results/artifact_band_audit/step6_cycle_locked_surrogate/S6_TRUE_VS_SURROGATE_PROFILES.png)
 
@@ -180,15 +181,15 @@ Holm-adjusted p, age:
 
 | | Reference | Outlier cycles removed | Dominant cycle removed | 18 Hz high-pass | Minus shuffled mean | Above shuffled P95 |
 |---|---|---|---|---|---|---|
-| TA HighBeta | 0.0005 | 0.0016 | 0.0003 | 0.0004 | 0.0002 | 0.0001 |
-| TA Gamma | 0.028 | 0.028 | 0.037 | 0.024 | 0.028 | 0.019 |
-| SOL–GM HighBeta | 0.028 | 0.040 | 0.045 | 0.024 | 0.062 | 0.18 |
+| TA HighBeta | 0.0008 | 0.0037 | 0.0005 | 0.0006 | 0.0004 | 0.0001 |
+| TA Gamma | 0.029 | 0.028 | 0.037 | 0.023 | 0.028 | 0.019 |
+| SOL–GM HighBeta | 0.029 | 0.084 | 0.037 | 0.023 | 0.069 | 0.15 |
 | SOL–GM Gamma | 0.91 | 0.99 | 0.88 | 0.93 | 0.69 | 0.59 |
 
 - **TA Gamma condition:** p_Holm 0.0001–0.0006 in every variant.
 - **Interactions:** none in any variant.
 - **The two surrogate variants are on another scale**, coupling above the floor, so their estimates are not comparable in size; their p-values are. The thresholded one sets many weak signals to 0, which makes it a poor fit for SOL–GM HighBeta.
-- **SOL–GM HighBeta age** (positive slope, unlike TA) holds in 4 of 6 variants. Earlier, it held with log(age) but not with quadratic age. It is best reported as a secondary, fragile result.
+- **SOL–GM HighBeta age** (positive slope, unlike TA) holds in 3 of the 6 columns, the reference included. It fails without outlier cycles (0.084) and in both surrogate variants. Before the 20 Hz fix it also held without outlier cycles (0.040). It holds with log(age) but not with quadratic age. It is best reported as a secondary, fragile result; with the co-active metric it disappears (`docs/crosstalk_controls.md` §4).
 
 ![](../Results/artifact_band_audit/step7_sensitivity_models/S7_AGE_EFFECT_BY_VARIANT.png)
 
@@ -209,4 +210,4 @@ None is needed for the current results. If wanted, each would be an addition beh
 
 ## Suggested wording for the Methods / Results
 
-> The robustness of the coherence estimates to undetected artifacts was assessed with read-only sensitivity analyses. Within the same recordings, cycles rejected by the burst QC had a 20–60/60–250 Hz power ratio 1–2 dB higher than retained cycles, indicating that the QC also protected the analysed band. Envelope excursions too short to be classified as bursts (< 50 ms) and the inter-burst background carried 5–8 % of the analysed 20–60 Hz energy, with a muscle-like spectral shape and no relation to the influence of a cycle on coherence. An additional 18 Hz high-pass filter changed HighBeta coherence by −1 % and Gamma coherence by 0 %. Cycle-shuffled surrogates sat at the estimation floor (1/N), indicating no common content locked to the gait cycle. The age effects on TA coherence (HighBeta and Gamma) and the condition effect on TA Gamma coherence held when outlier or dominant cycles were removed, after the high-pass filter, and after subtracting the surrogate level (all p_Holm < 0.04). The age effect on SOL–GM HighBeta coherence did not hold after subtracting the surrogate level (p_Holm = 0.06).
+> The robustness of the coherence estimates to undetected artifacts was assessed with read-only sensitivity analyses. Within the same recordings, cycles rejected by the burst QC had a 20–60/60–250 Hz power ratio 1–2 dB higher than retained cycles, indicating that the QC also protected the analysed band. Envelope excursions too short to be classified as bursts (< 50 ms) and the inter-burst background carried 5–8 % of the analysed 20–60 Hz energy, with a muscle-like spectral shape and no relation to the influence of a cycle on coherence. An additional 18 Hz high-pass filter changed HighBeta coherence by about −1.5 % and Gamma coherence by 0 %. Cycle-shuffled surrogates sat at the estimation floor (1/N), indicating no common content locked to the gait cycle. The age effects on TA coherence (HighBeta and Gamma) and the condition effect on TA Gamma coherence held when outlier or dominant cycles were removed, after the high-pass filter, and after subtracting the surrogate level (all p_Holm < 0.04). The age effect on SOL–GM HighBeta coherence did not hold after subtracting the surrogate level (p_Holm = 0.07) or after removing outlier cycles (p_Holm = 0.08).

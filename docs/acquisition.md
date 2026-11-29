@@ -339,17 +339,19 @@ was supportable.
 
 **The analysis since 2026-11-27: the co-active metric.** `AUC_norm` is now averaged only over the POI instants where both muscles are in a burst in at least half of the cycles. The reasons and checks are in `docs/crosstalk_controls.md`.
 
+All numbers below are from after the 20 Hz edge fix (2026-11-28). Before it, the HighBeta masks dropped the 20 Hz bin, because the wavelet grid stores 20 Hz as 19.99999996 Hz. Gamma is unchanged; HighBeta `AUC_norm` rose by about 12 %.
+
 Primary model, Holm across the 4 models (`h_coherence_stats_pair_phase_main_coactive/tables/CONTINUOUS_AGE_LME_TABLE.csv`):
 
 | Pair | Band | Age | Condition | Age × condition |
 |---|---|---|---|---|
-| TAprox_TAdist | HighBeta | **0.0008** (decreases with age) | 1 | 0.44 |
+| TAprox_TAdist | HighBeta | **0.0014** (decreases with age) | 1 | 0.58 |
 | TAprox_TAdist | Gamma | **0.015** (decreases with age) | 0.058 | 1 |
-| SOL_GM | HighBeta | 0.44 | 1 | 1 |
+| SOL_GM | HighBeta | 0.43 | 1 | 1 |
 | SOL_GM | Gamma | 0.83 | 0.71 | 0.26 |
 
 Sensitivity variants (`SENSITIVITY_CONTINUOUS_AGE.csv`):
-- **TA HighBeta age** holds in every variant (Holm p ≤ 0.007).
+- **TA HighBeta age** holds in every variant (Holm p ≤ 0.010).
 - **TA Gamma age** holds with log(age) (0.018) and Fisher z (0.012), but is borderline with quadratic age (0.060), raw + log cycles (0.052) and cycle-bias correction (0.062).
 - **TA Gamma condition** is 0.03–0.13 across variants.
 
@@ -362,8 +364,8 @@ analysis:
 
 | Pair | HighBeta 20–30 Hz | Gamma 31–60 Hz |
 |---|---|---|
-| SOL_GM | 0.130 | 0.172 |
-| TAprox_TAdist | 0.181 | 0.208 |
+| SOL_GM | 0.146 | 0.172 |
+| TAprox_TAdist | 0.202 | 0.208 |
 
 Primary model, `AUC_norm ~ AgeYears_z * condition + (1|subject)`, with
 effects coding, REML and Satterthwaite DF. p-values are Holm-adjusted across
@@ -371,10 +373,10 @@ the 4 models (`CONTINUOUS_AGE_LME_TABLE.csv`):
 
 | Pair | Band | Age | Condition | Age × condition |
 |---|---|---|---|---|
-| TAprox_TAdist | HighBeta | **0.0005** (decreases with age) | 1 | 0.55 |
-| TAprox_TAdist | Gamma | **0.028** (decreases with age) | **0.0006** | 0.60 |
-| SOL_GM | HighBeta | **0.028** (increases with age) | 1 | 0.67 |
-| SOL_GM | Gamma | 0.91 | 0.41 | 0.55 |
+| TAprox_TAdist | HighBeta | **0.0008** (decreases with age) | 1 | 0.63 |
+| TAprox_TAdist | Gamma | **0.029** (decreases with age) | **0.0006** | 0.63 |
+| SOL_GM | HighBeta | **0.029** (increases with age) | 1 | 0.63 |
+| SOL_GM | Gamma | 0.91 | 0.41 | 0.63 |
 
 `SENSITIVITY_CONTINUOUS_AGE.csv` refits each model with quadratic age,
 log(age) instead of age, Fisher-z coherence, raw coherence plus log(number
@@ -384,7 +386,7 @@ effect bend once (one extra parameter); log(age) has the typical
 developmental shape, fast change in childhood that levels off (no extra
 parameter).
 
-- **TAprox_TAdist HighBeta age** holds in every variant (Holm p ≤ 0.01). Its
+- **TAprox_TAdist HighBeta age** holds in every variant (Holm p ≤ 0.011). Its
   residuals are not normal (Lilliefors p = 0.001), but the Fisher-z variant,
   which addresses that, gives the same result.
 - **TAprox_TAdist Gamma condition** holds in every variant (Holm p ≤ 0.002).
@@ -445,6 +447,8 @@ p-value is adjusted differently in each set.
 | SOL_GM | Gamma | 0.91 / 0.41 | 0.91 / 0.41 | 1 / 0.68 |
 
 No age × condition interaction in any set (Holm p ≥ 0.55).
+
+The `highbeta_gamma` HighBeta values in this table predate the 20 Hz edge fix of 2026-11-28; they are now 0.0008 / 1 (TA) and 0.029 / 1 (SOL_GM) with the whole-POI metric. The other columns were not rerun.
 
 What the comparison shows:
 

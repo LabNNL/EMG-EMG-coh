@@ -24,7 +24,7 @@ MATLAB pipeline for EMG-EMG wavelet coherence during gait (stages a→h; see REA
   - Verified: `"coactive"` reproduces cc4 (per signal ≤ 1e-15, models identical); `"poi"` reproduces the earlier outputs exactly (0 difference).
   - The read-only checks in `Tools/` (audit, controls, validity checks) call `config_emg('coherence_metric', "poi")`: they check the whole-POI results.
   - Results (Holm):
-    - TA HighBeta age 0.0008 (holds in every stage h sensitivity variant);
+    - TA HighBeta age 0.0014 (0.0008 before the 20 Hz edge fix; holds in every stage h sensitivity variant, ≤ 0.010);
     - TA Gamma age 0.015 (borderline with quadratic age 0.06, raw + log cycles 0.05, cycle-bias-corrected 0.06; it was already borderline in the last two with the whole POI);
     - TA Gamma condition 0.058;
     - SOL_GM: no effect;
@@ -54,6 +54,12 @@ Follow-ups:
 - `c61ccbb`: cluster p-values (were all NaN).
 - `b5fcf1d`, `27cf7fd`, `b88268b`: acquisition audit and docs. The native sampling rate is unknown; the 963 Hz feature is a harmonic of the sensors' 74 Hz auxiliary-channel comb.
 - Branch `qc-spectral-fullsignal` (2026-10-26): d_b line-noise and spectral-shape checks use a Welch spectrum of the whole signal (were: first 10 s), and the 0–5 Hz rule is gone (it could not fail on the band-passed signal). Only d_b rerun: `QC_bursts_summary.csv` byte-identical, same 39 failed signals (all-zero channels; analysed: CTL_65 right SOL), so e–h unchanged. Check: `Tools/check_spectral_qc_full_signal.m` → `Results/d_b_rule_based_cleaning/spectral_qc_full_signal/`. Archive: `_archive_before_fullsignal_specqc_2026-10/`.
+- `54a6eef`, `23edfa5` (2026-11-28), two fixes, then g → h and the Tools checks rerun:
+  - **20 Hz edge:** the wavelet grid comes from 1./period and stores 20 Hz as 19.99999996 Hz. `freq >= 20` therefore dropped the lower HighBeta bin, while the AUC still divided by 10 Hz. Every band mask in g, h and Tools now uses `freq_in_band` (tolerance 1e-6 Hz); stage f and the Welch-based audits use exact frequencies and are unchanged.
+  - **spm1d cluster endpoints** are 0-based node coordinates and were read as 1-based. Spectrum clusters had been shifted by −1 Hz, cycle clusters by −0.1 %.
+  - **Verified:** same 415 rows; Gamma values and cycle counts identical; HighBeta AUC ×1.12 in the median (1.03–1.32). TA HighBeta age p_Holm went from 0.0008 to 0.0014 (co-active) and from 0.0005 to 0.0008 (whole POI). No conclusion changed, in h or in the Tools checks.
+  - **Archive:** `_archive_before_20hz_edge_fix_2026-11/` (mat_data and attic/ResultsArchive).
+  - New in cc5 / `h_cycle_profile_spm`: a short TA HighBeta age group × surface cluster at 14.5–15.8 % (1.4 % of the cycle). It is reported, not interpreted.
 
 Correctness round, 2026-10-24 (plan: `~/.claude/plans/ok-good-now-to-melodic-puffin.md`):
 
@@ -89,7 +95,7 @@ Gait (2026-10-25, `gait_*` steps, `docs/gait_manipulation_check.md`):
   - Nexus events are the ground truth. Against an independent detection (Zeni), the sign of the stance and double-support surface effect flips, so both are supplementary only.
   - The main gait figures show 4 parameters: speed, stride length, step width, stride-time CV.
 
-`Results/` holds only current outputs; everything older is in `attic/ResultsArchive/` (git-ignored, with MANIFEST.csv). Previous outputs are in `mat_data/_archive_before_20hz_2026-10/` and `attic/ResultsArchive/_archive_before_20hz_2026-10/` (and the older `_archive_before_junction_fix_2026-10/`, `_archive_before_correctness_round/`).
+`Results/` holds only current outputs; everything older is in `attic/ResultsArchive/` (git-ignored, with MANIFEST.csv). The latest previous outputs are in `_archive_before_20hz_edge_fix_2026-11/` (2026-11-28). Older outputs are in `mat_data/_archive_before_20hz_2026-10/` and `attic/ResultsArchive/_archive_before_20hz_2026-10/` (and the older `_archive_before_junction_fix_2026-10/`, `_archive_before_correctness_round/`).
 
 Added 2026-10-26:
 - **Pooled coherence** per age group × surface × pair (Amjad 1997) is the stage-h step `h_pooled_coherence` (`C.h_stats.pooled`); see `docs/pooled_coherence.md`.
@@ -104,16 +110,17 @@ Added 2026-10-27 and 2026-11-27 (both read-only; pipeline and results unchanged)
 - **Artifact band audit** (`Tools/artifact_band_audit/s1…s7`, `docs/artifact_band_audit.md`; revert tag `before-artifact-audit`). It answers a colleague's objection that small artifacts escape the QC.
   - Envelope runs < 50 ms (`min_run_1`) and the inter-burst background are never checked, but carry 5–8 % of the analysed 20–60 Hz energy and look like muscle activity.
   - The d_b + d_a QC also protects the 20–60 Hz band; relaxing d_a is not supported.
-  - An extra 18 Hz high-pass changes HighBeta by −1 % and Gamma by 0 %.
+  - An extra 18 Hz high-pass changes HighBeta by about −1.5 % and Gamma by 0 %.
   - Cycle-shuffled coherence sits at the 1/N floor.
-  - The TA age and TA Gamma condition effects hold in every variant; SOL_GM HighBeta age is fragile (p_Holm 0.06 without the cycle-locked part).
+  - The TA age and TA Gamma condition effects hold in every variant. SOL_GM HighBeta age is fragile: p_Holm is 0.07 without the cycle-locked part and 0.08 without outlier cycles.
   - The burst QC rules (`medfreq`, d_a) separate physiological from artifact bursts. Band-specific checks go beside them, not instead, and the QC stays the method.
-- **Cross-talk controls** (`Tools/crosstalk_controls/cc1…cc4`, `docs/crosstalk_controls.md`). The question is common drive (a) against shared signal on both electrodes (b).
+- **Cross-talk controls** (`Tools/crosstalk_controls/cc1…cc6`, `docs/crosstalk_controls.md`). The question is common drive (a) against shared signal on both electrodes (b).
   - The TA age effect (HighBeta, Gamma) survives three tests: subtracting a silent-phase baseline, partialling out SOL/GM, and restricting the metric to co-active instants (also with a common window that equalises duration and phase composition). It sits mainly in the swing burst.
   - TAdist–SOL share a zero-lag component as strongly as TAprox–TAdist, but it does not drive TA–TA coherence.
   - With active instants only, the TA Gamma surface effect weakens (p_Holm 0.06 at θ 0.5) and the SOL_GM HighBeta age effect disappears; the latter lives in early stance where SOL–GM are inactive.
   - Intramuscular volume conduction of the TA cannot be excluded.
   - The partial-coherence formulas are tested in `cc_test_partial_coherence.m`.
+  - cc6 (2026-11-28) is a methods figure, the article's Supplementary Fig. S4. It shows that the AUC uses each signal's own co-active instants, and that the common window serves only the SPM along the cycle.
 
 ## Open
 
@@ -123,3 +130,4 @@ Added 2026-10-27 and 2026-11-27 (both read-only; pipeline and results unchanged)
    - Lio still has to confirm the switch with their supervisors.
 3. Junction residual: stage b filters across trial boundaries (would need a rerun of a–e to fix).
 4. 55 cycles start at sample 1: a Nexus heel strike before the recording start is mapped to sample 1 by `get_event_indices`. This affects 34 of 7,792 kept Gamma cycles; a fix needs a rerun of a–e (`docs/gait_manipulation_check.md` §4, item 9).
+5. Stage l (`Functions/time_domain_analysis/l_spm_envelope_analysis.m`, switched off) still reads spm1d cluster endpoints as 1-based (`endpoints - 1`), the error fixed in g/h on 2026-11-28. It needs fixing before stage l is used.
