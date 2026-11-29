@@ -10,7 +10,7 @@ function plot_wavelet_coherence_result(R, outDir, freq_range)
     mus1 = R.muscles{1};
     mus2 = R.muscles{2};
 
-    idxFreq = Freq >= freq_range(1) & Freq <= freq_range(2);
+    idxFreq = freq_in_band(Freq, freq_range);
     FreqPlot = Freq(idxFreq);
     Pow1Plot = Pow1(idxFreq, :);
     Pow2Plot = Pow2(idxFreq, :);

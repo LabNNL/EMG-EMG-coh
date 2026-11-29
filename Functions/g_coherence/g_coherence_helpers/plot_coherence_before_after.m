@@ -7,7 +7,7 @@ function plot_coherence_before_after(R, outDir, freq_range)
 
     seuil = R.SignificanceThreshold;
 
-    idxFreq = Freq >= freq_range(1) & Freq <= freq_range(2);
+    idxFreq = freq_in_band(Freq, freq_range);
     FreqPlot = Freq(idxFreq);
 
     CohRawPlot = Coherence(idxFreq, :);

@@ -27,7 +27,7 @@ function [D, DB, H] = pooled_coherence_tests(POOL, PART, Freq, C)
                 rows(end+1, :) = {repmat(p, numel(Freq), 1), repmat(c, numel(Freq), 1), repmat(A.age_group, numel(Freq), 1), ...
                     repmat(B.age_group, numel(Freq), 1), Freq, A.coh_poi, B.coh_poi, chi2, chi2 > 3.84}; %#ok<AGROW>
                 for b = 1:size(bands, 1)
-                    m = Freq >= bands(b, 1) & Freq <= bands(b, 2);
+                    m = freq_in_band(Freq, bands(b, 1), bands(b, 2));
                     brows(end+1, :) = {p, c, A.age_group, B.age_group, sprintf('%g-%g', bands(b, :)), ...
                         mean(A.coh_poi(m)) - mean(B.coh_poi(m)), max(chi2(m)), mean(chi2(m) > 3.84)}; %#ok<AGROW>
                 end
@@ -53,7 +53,7 @@ function [D, DB, H] = pooled_coherence_tests(POOL, PART, Freq, C)
         chi2 = 2 * (sum(Li .* Zi.^2, 2) - sum(Li .* Zi, 2).^2 / sum(Li));
         crit = chi2inv(0.95, k - 1);
         for b = 1:size(bands, 1)
-            m = Freq >= bands(b, 1) & Freq <= bands(b, 2);
+            m = freq_in_band(Freq, bands(b, 1), bands(b, 2));
             hrows(end+1, :) = {R.pair_name, R.condition, R.age_group, sprintf('%g-%g', bands(b, :)), k, k - 1, ...
                 mean(chi2(m)), crit, mean(chi2(m) > crit)}; %#ok<AGROW>
         end

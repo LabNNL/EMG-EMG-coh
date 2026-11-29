@@ -128,8 +128,9 @@ function add_spm_significance_bars_frequency(ax, spmi, freqRef, varargin)
         end
 
         % ---------- convert cluster endpoints to frequency ----------
-        x1 = interp1(1:numel(freqRef), freqRef, endpoints(1), 'linear', 'extrap');
-        x2 = interp1(1:numel(freqRef), freqRef, endpoints(2), 'linear', 'extrap');
+        % spm1d endpoints are 0-based node coordinates (its plots use 0:Q-1)
+        x1 = interp1(0:numel(freqRef)-1, freqRef, endpoints(1), 'linear', 'extrap');
+        x2 = interp1(0:numel(freqRef)-1, freqRef, endpoints(2), 'linear', 'extrap');
 
         % Keep inside visible frequency range
         x1 = max(min(x1, max(freqRef)), min(freqRef));

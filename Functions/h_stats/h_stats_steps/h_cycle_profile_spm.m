@@ -65,7 +65,7 @@ function h_cycle_profile_spm(C, HC, T_subj)
                         if ~isfield(R, 'Coherence_equalized') || isempty(R.Coherence_equalized) || ...
                            ~isfield(R.POI, 'gating') || isempty(R.POI.gating.p1_eq), continue; end
                         rg = W.FreqBands.(b);
-                        ib = find(R.Freq >= rg(1) & R.Freq <= rg(2));
+                        ib = find(freq_in_band(R.Freq, rg));
                         [fb, ord] = sort(R.Freq(ib), 'ascend');
                         a = trapz(fb(:), R.Coherence_equalized(ib(ord), :), 1) / diff(rg);
                         rows(end+1, :) = {s, c, l, p, mean(a(R.POI.indices), 'omitnan')}; %#ok<AGROW>
@@ -241,7 +241,7 @@ function h_cycle_profile_spm(C, HC, T_subj)
                 ylim(ax2, yl2); xlim(ax2, [0 100]); grid(ax2, 'on'); set(ax2, 'Layer', 'top');
                 xlabel(ax2, '% gait cycle (0 = heel strike)');
             end
-            sgtitle(sprintf('%s | coherence along the gait cycle (grey: co-active window tested; light grey: rest of the POI; dotted: share of legs co-active; bars: SnPM clusters)', ...
+            sgtitle(sprintf('%s | coherence along the gait cycle (grey: common window, POI instants where ≥ 50 %% of legs are co-active, tested here only; light grey: rest of the POI; dotted: share of legs co-active; bars: SnPM clusters)', ...
                 strrep(p, '_', '–')), 'FontSize', 11);
             exportgraphics(f, fullfile(plotDir, sprintf('CYCLE_PROFILE_%s__%s.png', upper(what), p)), 'Resolution', 150);
             close(f);
@@ -258,7 +258,8 @@ function CL = local_add(CL, si, p, b, method, effect, idx, tp, a, n)
     end
     for i = 1:numel(cl)
         ep = cl{i}.endpoints;
-        i1 = max(1, min(numel(idx), ceil(ep(1)))); i2 = max(i1, min(numel(idx), floor(ep(2))));
+        % spm1d endpoints are 0-based node coordinates: node e is idx(e + 1)
+        i1 = max(1, min(numel(idx), ceil(ep(1)) + 1)); i2 = max(i1, min(numel(idx), floor(ep(2)) + 1));
         z = si.z(i1:i2); z = z(isfinite(z)); dir = "";
         if ~isempty(z) && isequal(si.STAT, 'T'), dir = string(sign(mean(z))).replace(["1", "-1"], ["+", "-"]); end
         CL(end+1, :) = {p, b, method, effect, n, a, true, tp(idx(i1)), tp(idx(i2)), 100 * (i2 - i1 + 1) / numel(tp), get_cluster_p(cl, i), dir}; %#ok<AGROW>

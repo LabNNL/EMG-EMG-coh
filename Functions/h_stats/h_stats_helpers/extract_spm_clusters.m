@@ -16,8 +16,8 @@ function clusters = extract_spm_clusters(spmi, freqRef)
             if isprop(c, 'endpoints')
                 ep = c.endpoints;
                 if numel(ep) == 2
-                    f1 = interp1(1:numel(freqRef), freqRef, ep(1), 'linear', 'extrap');
-                    f2 = interp1(1:numel(freqRef), freqRef, ep(2), 'linear', 'extrap');
+                    f1 = interp1(0:numel(freqRef)-1, freqRef, ep(1), 'linear', 'extrap');   % spm1d endpoints are 0-based
+                    f2 = interp1(0:numel(freqRef)-1, freqRef, ep(2), 'linear', 'extrap');
                 else
                     continue;
                 end

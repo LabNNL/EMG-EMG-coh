@@ -58,7 +58,7 @@ function powerMetrics = compute_pair_poi_power_metrics( ...
         band = bandName{1};
         range = FreqBands_this.(band);
 
-        idx_band = Freq >= range(1) & Freq <= range(2);
+        idx_band = freq_in_band(Freq, range);
         if ~any(idx_band)
             continue;
         end

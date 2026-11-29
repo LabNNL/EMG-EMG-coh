@@ -120,7 +120,7 @@ end
 function curve = mean_band_over_time(M, freq, fr)
 % Mean coherence over the band fr = [fmin fmax] at each time point
 
-    idxF = freq >= fr(1) & freq <= fr(2);
+    idxF = freq_in_band(freq, fr);
 
     if ~any(idxF)
         curve = nan(1, size(M,2));

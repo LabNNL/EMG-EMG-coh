@@ -97,7 +97,7 @@ function h_spectrum_curves_and_spm(COH_DEFAULT, allCoh, subjects, C, HC)
                             continue;
                         end
 
-                        fkeep = freq >= HC.analysis.spectrum_freq_range(1) & freq <= HC.analysis.spectrum_freq_range(2);
+                        fkeep = freq_in_band(freq, HC.analysis.spectrum_freq_range);
                         freq = freq(fkeep);
                         spec = spec(fkeep);
 
@@ -446,8 +446,8 @@ function h_spectrum_curves_and_spm(COH_DEFAULT, allCoh, subjects, C, HC)
                         f1 = nan(nCl, 1); f2 = nan(nCl, 1); pc = nan(nCl, 1);
                         for ic3 = 1:nCl
                             ep = cls{ic3}.endpoints;
-                            f1(ic3) = interp1(1:numel(freqRef), freqRef, ep(1), 'linear', 'extrap');
-                            f2(ic3) = interp1(1:numel(freqRef), freqRef, ep(2), 'linear', 'extrap');
+                            f1(ic3) = interp1(0:numel(freqRef)-1, freqRef, ep(1), 'linear', 'extrap');   % spm1d endpoints are 0-based
+                            f2(ic3) = interp1(0:numel(freqRef)-1, freqRef, ep(2), 'linear', 'extrap');
                             pc(ic3) = get_cluster_p(cls, ic3);
                         end
                         rowsC = table(repmat(string(pairName), nCl, 1), repmat(spmCont.testName, nCl, 1), ...

@@ -42,7 +42,7 @@ function plot_group_mean_maps(Gpair, groupVals, groupField, pairName, outDir, fr
         end
         Cmean = mean(Cstack, 3, 'omitnan');
 
-        idxFreq = Gsel(1).Freq >= freq_range(1) & Gsel(1).Freq <= freq_range(2);
+        idxFreq = freq_in_band(Gsel(1).Freq, freq_range);
         FreqPlot = Gsel(1).Freq(idxFreq);
 
         Cmean = Cmean(idxFreq, :);

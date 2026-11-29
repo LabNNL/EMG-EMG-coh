@@ -14,7 +14,7 @@ function metrics = compute_coherence_scalar_metrics( ...
     for bandName = fieldnames(FreqBands_this)'
         band = bandName{1};
         range = FreqBands_this.(band);
-        idx_band = find(Freq >= range(1) & Freq <= range(2));
+        idx_band = find(freq_in_band(Freq, range));
 
         if isempty(idx_band)
             mean_coherence_full.(band) = NaN;
@@ -46,7 +46,7 @@ function metrics = compute_coherence_scalar_metrics( ...
     fullband_peak     = NaN;
 
     if computeFullBandMetrics
-        idx_full = Freq >= FullBandRange_this(1) & Freq <= FullBandRange_this(2);
+        idx_full = freq_in_band(Freq, FullBandRange_this);
 
         if any(idx_full)
             f_full = Freq(idx_full);
@@ -82,7 +82,7 @@ function metrics = compute_coherence_scalar_metrics( ...
     for bandName = fieldnames(FreqBands_this)'
         band = bandName{1};
         range = FreqBands_this.(band);
-        idx_band = Freq >= range(1) & Freq <= range(2);
+        idx_band = freq_in_band(Freq, range);
 
         mean_coherence_stance.(band) = NaN;
         mean_coherence_swing.(band)  = NaN;
@@ -131,7 +131,7 @@ function metrics = compute_coherence_scalar_metrics( ...
     fullband_peak_swing      = NaN;
 
     if computeFullBandMetrics
-        idx_full = Freq >= FullBandRange_this(1) & Freq <= FullBandRange_this(2);
+        idx_full = freq_in_band(Freq, FullBandRange_this);
 
         if any(idx_full)
             f_full = Freq(idx_full);

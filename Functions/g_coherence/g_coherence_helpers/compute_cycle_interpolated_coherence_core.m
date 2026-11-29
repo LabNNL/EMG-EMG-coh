@@ -94,14 +94,14 @@ function core = compute_cycle_interpolated_coherence_core( ...
 
         % Store a few cycle-level scalar summaries by frequency range.
         % Again: useful for QC, but not used to build the final coherence map.
-        idx_full = Freq >= DS.FreqMin_this & Freq <= DS.FreqMax_this;
+        idx_full = freq_in_band(Freq, DS.FreqMin_this, DS.FreqMax_this);
         if any(idx_full)
             fullrange_by_cycle(iC) = mean(Coh_cyc(idx_full), 'omitnan');
         end
 
         for ib = 1:numel(bandNames)
             fr = W.FreqBands.(bandNames{ib});
-            idx_band = Freq >= fr(1) & Freq <= fr(2);
+            idx_band = freq_in_band(Freq, fr);
             if any(idx_band)
                 band_by_cycle.(bandNames{ib})(iC) = mean(Coh_cyc(idx_band), 'omitnan');
             end

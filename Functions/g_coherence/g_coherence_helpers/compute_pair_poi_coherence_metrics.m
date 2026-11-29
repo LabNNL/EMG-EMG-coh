@@ -80,7 +80,7 @@ function poiMetrics = compute_pair_poi_coherence_metrics( ...
     for bandName = fieldnames(FreqBands_this)'
         band = bandName{1};
         range = FreqBands_this.(band);
-        idx_band = find(Freq >= range(1) & Freq <= range(2));
+        idx_band = find(freq_in_band(Freq, range));
 
         if isempty(idx_band)
             continue;
@@ -104,7 +104,7 @@ function poiMetrics = compute_pair_poi_coherence_metrics( ...
     end
 
     if computeFullBandMetrics
-        idx_full = find(Freq >= FullBandRange_this(1) & Freq <= FullBandRange_this(2));
+        idx_full = find(freq_in_band(Freq, FullBandRange_this));
 
         if ~isempty(idx_full)
             f_full = Freq(idx_full);
