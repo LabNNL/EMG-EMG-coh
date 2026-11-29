@@ -43,10 +43,7 @@ function g_run_dataset(inputSet, C)
     datasetSummaryCsv = fullfile(IO.summary_csv_dir, sprintf('COHERENCE_SUMMARY_TABLE_%s.csv', datasetName));
 
     if isfield(PL, 'padding_qc') && isfield(PL.padding_qc, 'dir')
-        datasetDirs.paddingQcDir = fullfile(PL.padding_qc.dir, char(datasetName));
-        if ~exist(datasetDirs.paddingQcDir, 'dir')
-            mkdir(datasetDirs.paddingQcDir);
-        end
+        datasetDirs.paddingQcDir = fullfile(PL.padding_qc.dir, char(datasetName));   % created when a plot is made
     end
 
     % ---------------- Load paired signals ----------------
@@ -195,7 +192,7 @@ function g_run_dataset(inputSet, C)
     if ~isempty(DIAG_ROWS)
         DIAG_TABLE = cell2table(DIAG_ROWS, 'VariableNames', { 'subject','condition','leg','pair_name', 'n_real_outer','n_analysis_outer','n_analysis_middle', 'real_outer_mean','analysis_outer_mean','analysis_middle_mean', 'diff_realouter_vs_middle','diff_analysisouter_vs_middle'});
 
-        writetable(DIAG_TABLE, fullfile(datasetDirs.qcDir, sprintf('OUTER_CYCLE_DIAGNOSTICS_%s.csv', datasetName)));
+        writetable(DIAG_TABLE, fullfile(ensure_dir(datasetDirs.qcDir), sprintf('OUTER_CYCLE_DIAGNOSTICS_%s.csv', datasetName)));
     end
 
     % ============================================================
@@ -270,12 +267,12 @@ function g_run_dataset(inputSet, C)
 
         if GP.enable && ~isempty(G)
             fprintf('\nGenerating group-level summary and plots for %s', datasetName);
-            run_group_level_plots( G, datasetDirs.groupDir, DS.plot_freq_range_this, DS.scalar_plot_sets_this, GP, C);
+            run_group_level_plots( G, ensure_dir(datasetDirs.groupDir), DS.plot_freq_range_this, DS.scalar_plot_sets_this, GP, C);
         end
 
         if FP.enable && ~isempty(G)
             fprintf('\nGenerating final comparison plots for %s', datasetName);
-            run_final_comparison_plots( G, datasetDirs.finalDir, DS.plot_freq_range_this, FP, C);
+            run_final_comparison_plots( G, ensure_dir(datasetDirs.finalDir), DS.plot_freq_range_this, FP, C);
         end
     end
 end

@@ -85,6 +85,7 @@ function [R, ACC] = g_compute_pair_coherence(P, subjID, cond, leg, pairName, N_c
         [doPlot, plotTracker.padding_qc] = should_make_limited_subject_plot( subjID, plotTracker.padding_qc, PL.padding_qc.max_plots);
 
         if doPlot
+            ensure_dir(datasetDirs.paddingQcDir);
             refPadCfg = W.padding;
             refPadCfg.mode = PL.padding_qc.reference_mode;
 
@@ -772,21 +773,21 @@ function [R, ACC] = g_compute_pair_coherence(P, subjID, cond, leg, pairName, N_c
         if isfield(PL, 'individual') && PL.individual.enable
             [doPlot, plotTracker.individual] = should_make_limited_subject_plot( subjID, plotTracker.individual, PL.individual.max_plots);
             if doPlot
-                plot_wavelet_coherence_result(R, datasetDirs.individualDir, DS.plot_freq_range_this);
+                plot_wavelet_coherence_result(R, ensure_dir(datasetDirs.individualDir), DS.plot_freq_range_this);
             end
         end
 
         if isfield(PL, 'before_after') && PL.before_after.enable
             [doPlot, plotTracker.before_after] = should_make_limited_subject_plot( subjID, plotTracker.before_after, PL.before_after.max_plots);
             if doPlot
-                plot_coherence_before_after(R, datasetDirs.beforeAfterDir, DS.plot_freq_range_this);
+                plot_coherence_before_after(R, ensure_dir(datasetDirs.beforeAfterDir), DS.plot_freq_range_this);
             end
         end
 
         if isfield(PL, 'outer_cycle_diag') && PL.outer_cycle_diag.enable
             [doPlot, plotTracker.outer_cycle_diag] = should_make_limited_subject_plot( subjID, plotTracker.outer_cycle_diag, PL.outer_cycle_diag.max_plots);
             if doPlot
-                plot_outer_cycle_diagnostics(R, datasetDirs.outerCycleDiagDir, DS.plot_freq_range_this);
+                plot_outer_cycle_diagnostics(R, ensure_dir(datasetDirs.outerCycleDiagDir), DS.plot_freq_range_this);
             end
         end
     end
