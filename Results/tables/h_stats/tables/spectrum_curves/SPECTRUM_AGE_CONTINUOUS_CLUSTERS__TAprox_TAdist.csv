@@ -1,0 +1,3 @@
+pair_name,test,f_start_hz,f_end_hz,cluster_p,n_subjects
+TAprox_TAdist,SnPM regression,24.2859853378685,34.7604783707385,0.0014,65
+TAprox_TAdist,SnPM regression,56.9112112414523,59.9999998808346,0.0268,65

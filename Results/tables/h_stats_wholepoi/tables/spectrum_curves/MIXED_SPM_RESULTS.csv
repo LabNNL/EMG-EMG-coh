@@ -1,0 +1,8 @@
+pair,effect,ok,n_subjects,n_rows,n_clusters,cluster,p
+TAprox_TAdist,AGE main effect,1,50,150,1,1,0.008
+TAprox_TAdist,CONDITION main effect,1,50,150,2,1,0.0496
+TAprox_TAdist,CONDITION main effect,1,50,150,2,2,0.0026
+TAprox_TAdist,AGE x CONDITION interaction,1,50,150,0,NaN,NaN
+SOL_GM,AGE main effect,1,25,75,0,NaN,NaN
+SOL_GM,CONDITION main effect,1,25,75,1,1,0.05
+SOL_GM,AGE x CONDITION interaction,1,25,75,0,NaN,NaN

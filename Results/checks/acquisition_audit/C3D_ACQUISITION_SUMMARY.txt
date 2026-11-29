@@ -1,0 +1,67 @@
+===== C3D ACQUISITION AUDIT =====
+files read      : 240
+participants    : 80
+conditions      : High, Medium, Plat
+
+--- RECORDED IN THE FILES ---
+analog rate     : 2000 Hz
+point rate      : 100 Hz
+analog samples per video frame : 20
+Nexus software  : Vicon Nexus
+Nexus version   : 2.14.0.139696h, 2.8.1.111866h
+EMG channels    : 16   IM EMG: 16
+ACC / GYRO / MAG: 96 / 48 / 48
+
+--- CONFIGURATION SIGNATURES ---
+[1] 187 file(s), 63 participant(s)
+      2000  |  224  |  Delsys Accelerometers 2.2.0, Delsys EMG 2.2.0, Delsys IM AUX 2.2.0, Delsys IM EMG 2.2.0  |  2.14.0.139696h
+[2] 8 file(s), 3 participant(s)
+      2000  |  224  |  Delsys Accelerometers 2.2.0, Delsys EMG 2.2.0, Delsys IM AUX 2.2.0, Delsys IM EMG 2.2.0  |  2.8.1.111866h
+      participants: CTL_08, CTL_30, CTL_32
+[3] 45 file(s), 15 participant(s)
+      2000  |  242  |  Delsys Accelerometers 2.2.0, Delsys EMG 2.2.0, Delsys IM AUX 2.2.0, Delsys IM EMG 2.2.0  |  2.14.0.139696h
+      participants: CTL_57, CTL_58, CTL_59, CTL_60, CTL_61, CTL_62, CTL_69, CTL_70, CTL_71, CTL_72, CTL_73, CTL_74, CTL_75, CTL_76, CTL_81
+  -> more than one signature: check whether the difference touches the EMG chain
+     (channel count and device list) or only other instruments.
+
+--- MEASURED FROM THE SIGNALS ---
+max |EMG| over files : 11.157 mV  (median 1.739 mV)
+files above 5.5 mV   : 42 of 240   -> input range is +/-11 mV, not +/-5.5 mV
+EMG channels at the +/-11 mV rail : 35
+max |ACC| : 20.227   (/9.80665 = 2.063 g)
+  -> identical in every file, so this is the accelerometer saturation rail
+channels always zero : GYRO 48, MAG 48 (per file, of 48 / 48)
+
+--- SPECTRUM ---
+1850 channel-spectra from 240 files, 0.488 Hz resolution
+muscles                   : EMG_TAprox, EMG_TAdist, EMG_SOL, EMG_GM (both legs)
+peak of mean spectrum     : 19.0 Hz
+reaches -3 dB of peak at  : 11.7 Hz  (descriptive, see note)
+   level at  8 Hz          : -5.4 dB below peak
+   level at 10 Hz          : -3.7 dB below peak
+   level at 12 Hz          : -2.6 dB below peak
+slope 2.5-5 Hz / 5-10 Hz  : +11.2 / +6.0 dB/octave (rising towards the peak)
+roll-off 150-300 Hz       : -9.8 dB/octave
+roll-off 400-600 Hz       : -32.8 dB/octave
+low-pass fit 150-600 Hz    : best 4-pole at 375 Hz (RMSE 0.27 dB); 4-pole at 450 Hz 0.97 dB, at 850 Hz 2.66 dB; no filter 2.70 dB
+noise-floor onset         : 969 Hz at a 0.05 dB threshold (file Nyquist 1000 Hz)
+narrow-line comb spacing  : 74.22 Hz
+   harmonics found        : 296, 371, 444, 519, 593, 667, 741 Hz
+   i.e. 4, 5, 6, 7, 8, 9, 10 x 74 Hz
+
+--- HOW TO READ THE SPECTRUM NUMBERS ---
+power per analysis band, dB relative to the strongest band:
+   band      median     mean
+   HighBeta     0.00     0.00
+   Gamma      -0.94    -7.59
+per muscle (median, dB relative to that muscle's strongest band):
+   TAprox      HighBeta   0.00  Gamma  -0.49   (n = 470)
+   TAdist      HighBeta   0.00  Gamma  -0.52   (n = 443)
+   SOL         HighBeta   0.00  Gamma  -2.35   (n = 467)
+   GM          HighBeta   0.00  Gamma  -0.80   (n = 470)
+Two estimators because they disagree, and the disagreement is the point. The median describes a typical channel-trial; the mean is pulled by the minority of trials with extreme power. They differ most in Gamma (6.6 dB), which is therefore the band whose power is most driven by a few outlying trials rather than by what a typical recording looks like.
+Do not read either as a filter corner: the sensor high-pass and the EMG's own spectrum both shape this curve and cannot be separated from a power spectrum. Which band looks weakest depends on the estimator, so do not rank them from this alone - judge a band from the coherence results themselves.
+Sensor mode (10-850 Hz or 20-450 Hz). The sensor filter attenuates everything at a given frequency, EMG and movement artifact alike, so what is measured is the filter times an input we do not know. At the low end that input includes movement artifact of unknown, possibly very large size: the spectrum is 3.7 dB below its peak at 10 Hz and falls by 6.0 dB/octave over 5-10 Hz, which a weak filter on a modest input and a 20 Hz filter on a large input would both produce. The low end therefore cannot identify the filter. The high end can, because there the input is EMG alone, falling at a steady 9.8 dB/octave (150-300 Hz). Over 400-600 Hz the fall is 32.8 dB/octave. That much steeper fall near 450 Hz looks like a hardware low-pass, which points to the 20-450 Hz mode: Delsys specifies a 4-pole Butterworth low-pass (80 dB/decade, 24 dB/octave; Trigno user guides PM-W01 2010 and MAN-039-1-2 2023), so EMG plus filter would fall by about 34 dB/octave. Either way the 20-60 Hz analysis bands sit inside the passband.
+The spectrum carries a comb of narrow lines spaced 74.2 Hz apart, all above 100 Hz. That is the rate at which the sensor streams its auxiliary channels leaking into the EMG, and it matches the "74 Hz" figure that Delsys mode strings quote for skin check and accelerometer. The lines sit far above the 20-60 Hz analysis bands, so they do not affect the coherence results.
+Use 2000 Hz as the sampling rate: it is the spacing of the stored samples. The noise-floor onset above is NOT a reliable estimate of the pre-resampling rate - it moves by tens of Hz with the sample and the threshold. Nothing in these files records the native Delsys rate.
+

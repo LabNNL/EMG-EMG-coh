@@ -1,0 +1,105 @@
+=== SAMPLE RECAP ===
+
+Rows before leg averaging: 415
+Rows after leg averaging:  285
+
+Unique subjects overall: 72
+
+--- Subjects by age group ---
+      <strong>age_group</strong>      <strong>n</strong>     <strong>Percent</strong>
+    <strong>_____________</strong>    <strong>__</strong>    <strong>_______</strong>
+
+    JeunesEnfants    58    20.351 
+    Enfants          87    30.526 
+    Adolescents      63    22.105 
+    Adultes          77    27.018 
+
+
+
+--- Rows by pair ---
+      <strong>pair_name</strong>       <strong>n</strong>     <strong>Percent</strong>
+    <strong>_____________</strong>    <strong>___</strong>    <strong>_______</strong>
+
+    TAprox_TAdist    172    60.351 
+    SOL_GM           113    39.649 
+
+
+
+--- Rows by pair x age_group ---
+      <strong>pair_name</strong>        <strong>age_group</strong>      <strong>n</strong>     <strong>Percent</strong>
+    <strong>_____________</strong>    <strong>_____________</strong>    <strong>__</strong>    <strong>_______</strong>
+
+    TAprox_TAdist    JeunesEnfants    28    9.8246 
+    TAprox_TAdist    Enfants          53    18.596 
+    TAprox_TAdist    Adolescents      42    14.737 
+    TAprox_TAdist    Adultes          49    17.193 
+    SOL_GM           JeunesEnfants    30    10.526 
+    SOL_GM           Enfants          34     11.93 
+    SOL_GM           Adolescents      21    7.3684 
+    SOL_GM           Adultes          28    9.8246 
+
+
+
+--- Rows by pair x condition ---
+      <strong>pair_name</strong>      <strong>condition</strong>    <strong>n</strong>     <strong>Percent</strong>
+    <strong>_____________</strong>    <strong>_________</strong>    <strong>__</strong>    <strong>_______</strong>
+
+    TAprox_TAdist     Flat        61    21.404 
+    TAprox_TAdist     Medium      58    20.351 
+    TAprox_TAdist     High        53    18.596 
+    SOL_GM            Flat        47    16.491 
+    SOL_GM            Medium      32    11.228 
+    SOL_GM            High        34     11.93 
+
+
+
+--- Rows by pair x age_group x condition ---
+      <strong>pair_name</strong>        <strong>age_group</strong>      <strong>condition</strong>    <strong>n</strong>     <strong>Percent</strong>
+    <strong>_____________</strong>    <strong>_____________</strong>    <strong>_________</strong>    <strong>__</strong>    <strong>_______</strong>
+
+    TAprox_TAdist    JeunesEnfants     Flat         9    3.1579 
+    TAprox_TAdist    JeunesEnfants     Medium      10    3.5088 
+    TAprox_TAdist    JeunesEnfants     High         9    3.1579 
+    TAprox_TAdist    Enfants           Flat        19    6.6667 
+    TAprox_TAdist    Enfants           Medium      18    6.3158 
+    TAprox_TAdist    Enfants           High        16     5.614 
+    TAprox_TAdist    Adolescents       Flat        14    4.9123 
+    TAprox_TAdist    Adolescents       Medium      14    4.9123 
+    TAprox_TAdist    Adolescents       High        14    4.9123 
+    TAprox_TAdist    Adultes           Flat        19    6.6667 
+    TAprox_TAdist    Adultes           Medium      16     5.614 
+    TAprox_TAdist    Adultes           High        14    4.9123 
+    SOL_GM           JeunesEnfants     Flat        12    4.2105 
+    SOL_GM           JeunesEnfants     Medium       9    3.1579 
+    SOL_GM           JeunesEnfants     High         9    3.1579 
+    SOL_GM           Enfants           Flat        15    5.2632 
+    SOL_GM           Enfants           Medium       9    3.1579 
+    SOL_GM           Enfants           High        10    3.5088 
+    SOL_GM           Adolescents       Flat         8     2.807 
+    SOL_GM           Adolescents       Medium       5    1.7544 
+    SOL_GM           Adolescents       High         8     2.807 
+    SOL_GM           Adultes           Flat        12    4.2105 
+    SOL_GM           Adultes           Medium       9    3.1579 
+    SOL_GM           Adultes           High         7    2.4561 
+
+
+HighBeta source: band-specific
+Gamma source: band-specific
+
+Coherence source: equalized
+Metric scope: POI
+Include cycle-count covariate: 0
+Scalar metric families: auc
+Dependent variables analyzed:
+  - HighBeta_AUC_norm
+  - Gamma_AUC_norm
+Cycle-count covariate requested: 0
+Band-specific cycle-count variables:
+  - HighBeta_log_n_cycles from HighBeta_mean_cycles_used_for_metric_across_legs
+  - Gamma_log_n_cycles from Gamma_mean_cycles_used_for_metric_across_legs
+
+Cycle-count source examples in T_row:
+  HighBeta sources: R.n_cycles_equalized_used, empty_result
+  Gamma sources: R.n_cycles_equalized_used
+Analysis tag: equalized_poi_auc_nocyclecov
+

@@ -1,0 +1,48 @@
+pair_name,band,method,effect,n_subjects,alpha_used,h0_rejected,cluster_start_pct,cluster_end_pct,cluster_extent_pct,cluster_p,direction
+TAprox_TAdist,HighBeta,"SPM, ROI",age group,50,0.05,0,NaN,NaN,NaN,NaN,
+TAprox_TAdist,HighBeta,"SPM, ROI",surface,50,0.05,0,NaN,NaN,NaN,NaN,
+TAprox_TAdist,HighBeta,"SPM, ROI",age group x surface,50,0.05,1,14.5145145145145,15.8158158158158,1.4,0.0412514003422207,
+TAprox_TAdist,HighBeta,"SPM, ROI",age (years),65,0.05,1,78.4784784784785,80.1801801801802,1.8,0.0387287578632205,-
+TAprox_TAdist,HighBeta,"SnPM, segment 1",age group,50,0.025,0,NaN,NaN,NaN,NaN,
+TAprox_TAdist,HighBeta,"SnPM, segment 1",surface,50,0.025,0,NaN,NaN,NaN,NaN,
+TAprox_TAdist,HighBeta,"SnPM, segment 1",age group x surface,50,0.025,1,14.5145145145145,15.8158158158158,1.4,0.001,
+TAprox_TAdist,HighBeta,"SnPM, segment 1",age (years),65,0.025,0,NaN,NaN,NaN,NaN,
+TAprox_TAdist,HighBeta,"SnPM, segment 2",age group,50,0.025,1,80.4804804804805,80.7807807807808,0.4,0.001,
+TAprox_TAdist,HighBeta,"SnPM, segment 2",surface,50,0.025,0,NaN,NaN,NaN,NaN,
+TAprox_TAdist,HighBeta,"SnPM, segment 2",age group x surface,50,0.025,0,NaN,NaN,NaN,NaN,
+TAprox_TAdist,HighBeta,"SnPM, segment 2",age (years),65,0.025,1,78.4784784784785,80.1801801801802,1.8,0.013,-
+TAprox_TAdist,Gamma,"SPM, ROI",age group,50,0.05,1,67.1671671671672,75.6756756756757,8.6,1.81032966395378e-12,
+TAprox_TAdist,Gamma,"SPM, ROI",surface,50,0.05,0,NaN,NaN,NaN,NaN,
+TAprox_TAdist,Gamma,"SPM, ROI",age group x surface,50,0.05,0,NaN,NaN,NaN,NaN,
+TAprox_TAdist,Gamma,"SPM, ROI",age (years),65,0.05,1,66.8668668668669,74.2742742742743,7.5,3.81034234253619e-06,-
+TAprox_TAdist,Gamma,"SPM, ROI",age (years),65,0.05,1,75.6756756756757,75.8758758758759,0.3,0.0492704636113526,-
+TAprox_TAdist,Gamma,"SPM, ROI",age (years),65,0.05,1,78.5785785785786,80.3803803803804,1.9,0.0274204119538111,-
+TAprox_TAdist,Gamma,"SnPM, segment 1",age group,50,0.025,0,NaN,NaN,NaN,NaN,
+TAprox_TAdist,Gamma,"SnPM, segment 1",surface,50,0.025,0,NaN,NaN,NaN,NaN,
+TAprox_TAdist,Gamma,"SnPM, segment 1",age group x surface,50,0.025,0,NaN,NaN,NaN,NaN,
+TAprox_TAdist,Gamma,"SnPM, segment 1",age (years),65,0.025,0,NaN,NaN,NaN,NaN,
+TAprox_TAdist,Gamma,"SnPM, segment 2",age group,50,0.025,1,67.1671671671672,75.8758758758759,8.8,0.001,
+TAprox_TAdist,Gamma,"SnPM, segment 2",surface,50,0.025,0,NaN,NaN,NaN,NaN,
+TAprox_TAdist,Gamma,"SnPM, segment 2",age group x surface,50,0.025,0,NaN,NaN,NaN,NaN,
+TAprox_TAdist,Gamma,"SnPM, segment 2",age (years),65,0.025,1,66.966966966967,74.1741741741742,7.3,0.001,-
+TAprox_TAdist,Gamma,"SnPM, segment 2",age (years),65,0.025,1,78.6786786786787,80.2802802802803,1.7,0.011,-
+SOL_GM,HighBeta,"SPM, ROI",age group,25,0.05,0,NaN,NaN,NaN,NaN,
+SOL_GM,HighBeta,"SPM, ROI",surface,25,0.05,0,NaN,NaN,NaN,NaN,
+SOL_GM,HighBeta,"SPM, ROI",age group x surface,25,0.05,0,NaN,NaN,NaN,NaN,
+SOL_GM,HighBeta,"SPM, ROI",age (years),52,0.05,0,NaN,NaN,NaN,NaN,
+SOL_GM,HighBeta,"SnPM, segment 1",age group,25,0.05,0,NaN,NaN,NaN,NaN,
+SOL_GM,HighBeta,"SnPM, segment 1",surface,25,0.05,0,NaN,NaN,NaN,NaN,
+SOL_GM,HighBeta,"SnPM, segment 1",age group x surface,25,0.05,0,NaN,NaN,NaN,NaN,
+SOL_GM,HighBeta,"SnPM, segment 1",age (years),52,0.05,0,NaN,NaN,NaN,NaN,
+SOL_GM,Gamma,"SPM, ROI",age group,25,0.05,0,NaN,NaN,NaN,NaN,
+SOL_GM,Gamma,"SPM, ROI",surface,25,0.05,0,NaN,NaN,NaN,NaN,
+SOL_GM,Gamma,"SPM, ROI",age group x surface,25,0.05,0,NaN,NaN,NaN,NaN,
+SOL_GM,Gamma,"SPM, ROI",age (years),53,0.05,0,NaN,NaN,NaN,NaN,
+SOL_GM,Gamma,"SnPM, segment 1",age group,25,0.025,0,NaN,NaN,NaN,NaN,
+SOL_GM,Gamma,"SnPM, segment 1",surface,25,0.025,0,NaN,NaN,NaN,NaN,
+SOL_GM,Gamma,"SnPM, segment 1",age group x surface,25,0.025,0,NaN,NaN,NaN,NaN,
+SOL_GM,Gamma,"SnPM, segment 1",age (years),53,0.025,0,NaN,NaN,NaN,NaN,
+SOL_GM,Gamma,"SnPM, segment 2",age group,25,0.025,0,NaN,NaN,NaN,NaN,
+SOL_GM,Gamma,"SnPM, segment 2",surface,25,0.025,0,NaN,NaN,NaN,NaN,
+SOL_GM,Gamma,"SnPM, segment 2",age group x surface,25,0.025,0,NaN,NaN,NaN,NaN,
+SOL_GM,Gamma,"SnPM, segment 2",age (years),53,0.025,0,NaN,NaN,NaN,NaN,

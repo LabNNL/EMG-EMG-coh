@@ -1,0 +1,9 @@
+pair,age_group,n_excluded,n_valid_0,n_valid_1_4,n_valid_5_9
+TAprox_TAdist,JeunesEnfants,20,18,0,2
+TAprox_TAdist,Enfants,56,32,10,14
+TAprox_TAdist,Adolescents,29,8,13,8
+TAprox_TAdist,Adultes,66,32,17,17
+SOL_GM,JeunesEnfants,51,23,17,11
+SOL_GM,Enfants,103,55,31,17
+SOL_GM,Adolescents,77,32,27,18
+SOL_GM,Adultes,107,68,22,17

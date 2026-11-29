@@ -1,0 +1,96 @@
+Dependent variable: HighBeta_AUC_norm
+Formula: HighBeta_AUC_norm ~ AgeYears_z * condition + (1|subject)
+Coding: effects | Fit: REML | DF: satterthwaite
+
+N rows: 111
+N subjects: 52
+
+===== MODEL SUMMARY =====
+
+<strong>Linear mixed-effects model fit by REML</strong>
+
+<strong>Model information:</strong>
+    Number of observations             111
+    Fixed effects coefficients           6
+    Random effects coefficients         52
+    Covariance parameters                2
+
+<strong>Formula:</strong>
+    HighBeta_AUC_norm ~ 1 + condition*AgeYears_z + (1 | subject)
+
+<strong>Model fit statistics:</strong>
+    AIC        BIC        LogLikelihood    Deviance
+    -307.75    -286.51    161.87           -323.75 
+
+<strong>Fixed effects coefficients (95% CIs):</strong>
+    Name                                   Estimate      SE           tStat   
+    {'(Intercept)'                }            0.1478    0.0055546      26.609
+    {'condition_Flat'             }         0.0039811    0.0052197     0.76272
+    {'condition_Medium'           }        -0.0046518    0.0055718    -0.83488
+    {'AgeYears_z'                 }          0.014961    0.0054433      2.7485
+    {'condition_Flat:AgeYears_z'  }         0.0036142    0.0050363     0.71763
+    {'condition_Medium:AgeYears_z'}        -0.0050337    0.0052552    -0.95785
+
+
+    DF     pValue        Lower         Upper    
+    105    1.7842e-48       0.13679      0.15882
+    105       0.44734    -0.0063685     0.014331
+    105       0.40568       -0.0157    0.0063961
+    105     0.0070489     0.0041679     0.025754
+    105       0.47458    -0.0063719       0.0136
+    105       0.34034     -0.015454    0.0053864
+
+<strong>Random effects covariance parameters (95% CIs):</strong>
+Group: subject (52 Levels)
+    Name1                  Name2                  Type           Estimate
+    {'(Intercept)'}        {'(Intercept)'}        {'std'}        0.027801
+
+
+    Lower       Upper   
+    0.016267    0.047512
+
+Group: Error
+    Name               Estimate    Lower       Upper   
+    {'Res Std'}        0.03863     0.031342    0.047613
+
+
+
+===== FIXED EFFECTS (DF: satterthwaite) =====
+
+    <strong>Fixed effect coefficients: DFMethod = 'Satterthwaite', Alpha = 0.05</strong>
+
+    Name                                   Estimate      SE           tStat   
+    {'(Intercept)'                }            0.1478    0.0055546      26.609
+    {'condition_Flat'             }         0.0039811    0.0052197     0.76272
+    {'condition_Medium'           }        -0.0046518    0.0055718    -0.83488
+    {'AgeYears_z'                 }          0.014961    0.0054433      2.7485
+    {'condition_Flat:AgeYears_z'  }         0.0036142    0.0050363     0.71763
+    {'condition_Medium:AgeYears_z'}        -0.0050337    0.0052552    -0.95785
+
+
+    DF        pValue        Lower         Upper    
+    33.936    2.5736e-24       0.13651      0.15909
+    58.844       0.44868     -0.006464     0.014426
+    50.815       0.40769     -0.015839    0.0065351
+    33.455     0.0095763     0.0038922      0.02603
+    56.587       0.47594    -0.0064725     0.013701
+    49.445        0.3428     -0.015592    0.0055246
+
+
+
+===== ANOVA (DF: satterthwaite) =====
+
+    <strong>ANOVA marginal tests: DFMethod = 'Satterthwaite'</strong>
+
+    Term                            FStat      DF1    DF2       pValue    
+    {'(Intercept)'         }         708.04    1      33.936    2.5736e-24
+    {'condition'           }        0.44169    2       55.61       0.64519
+    {'AgeYears_z'          }         7.5543    1      33.455     0.0095763
+    {'condition:AgeYears_z'}        0.53289    2      54.001       0.58996
+
+
+
+===== RESIDUALS (conditional, Pearson) =====
+Skewness: 0.860
+Kurtosis: 5.821 (normal = 3)
+Lilliefors p: 0.5

@@ -1,0 +1,5 @@
+muscle,n_cycles,n_kept,rej_bad_burst_near_POI,rej_no_good_burst_only,rej_no_burst,rej_flatline,rescued_by_no_medfreq,rescued_by_db_only,rescued_by_da_only,rescued_by_no_burst_qc
+EMG_GM_Concat,10705,7159,3451,21,46,28,103,1343,141,3472
+EMG_SOL_Concat,10705,4005,6594,15,63,28,93,2961,104,6609
+EMG_TAdist_Concat,10182,6830,3304,1,20,27,194,1194,271,3305
+EMG_TAprox_Concat,10182,7621,2485,2,45,29,221,889,271,2487

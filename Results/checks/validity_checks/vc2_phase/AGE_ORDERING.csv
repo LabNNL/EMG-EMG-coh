@@ -1,0 +1,13 @@
+pair_name,band,condition,top_pooled,top_stats_metric,top_leg_poispec,top_aligned,top_PCI,rho_pooled_vs_stats,rho_pooled_vs_PCI,rho_pooled_vs_aligned
+TAprox_TAdist,HighBeta,Flat,JeunesEnfants,JeunesEnfants,JeunesEnfants,JeunesEnfants,Enfants,0.8,0.4,1
+TAprox_TAdist,HighBeta,Medium,Adolescents,JeunesEnfants,JeunesEnfants,Adolescents,Adolescents,0.8,1,1
+TAprox_TAdist,HighBeta,High,Enfants,JeunesEnfants,Adolescents,JeunesEnfants,Enfants,-0.4,0.8,-0.4
+TAprox_TAdist,Gamma,Flat,JeunesEnfants,JeunesEnfants,JeunesEnfants,JeunesEnfants,JeunesEnfants,0.4,1,0.4
+TAprox_TAdist,Gamma,Medium,JeunesEnfants,JeunesEnfants,JeunesEnfants,JeunesEnfants,JeunesEnfants,1,0.8,1
+TAprox_TAdist,Gamma,High,JeunesEnfants,JeunesEnfants,JeunesEnfants,JeunesEnfants,JeunesEnfants,1,0.8,1
+SOL_GM,HighBeta,Flat,JeunesEnfants,Adultes,JeunesEnfants,JeunesEnfants,JeunesEnfants,0,0.8,0.8
+SOL_GM,HighBeta,Medium,Enfants,Adultes,Enfants,Enfants,Adultes,0.4,0,1
+SOL_GM,HighBeta,High,Adolescents,Adolescents,Adolescents,Adultes,Adolescents,0.8,0.8,0.6
+SOL_GM,Gamma,Flat,Adolescents,JeunesEnfants,JeunesEnfants,JeunesEnfants,Adultes,-0.8,0.6,0.4
+SOL_GM,Gamma,Medium,Enfants,Adolescents,Enfants,Enfants,Enfants,0.4,1,0.8
+SOL_GM,Gamma,High,Adolescents,Adolescents,JeunesEnfants,JeunesEnfants,Adolescents,0.8,0.8,0.4

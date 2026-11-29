@@ -1,0 +1,5 @@
+pair_name,band,domain,n_points,n_subjects_age,n_subjects_complete_surfaces
+TAprox_TAdist,HighBeta,"96-16%, 66-83%",370,65,50
+TAprox_TAdist,Gamma,"96-16%, 66-83%",372,65,50
+SOL_GM,HighBeta,"31-58%",273,52,25
+SOL_GM,Gamma,"20-23%, 31-58%",296,53,25

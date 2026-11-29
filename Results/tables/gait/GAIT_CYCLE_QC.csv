@@ -1,0 +1,11 @@
+condition,qc_reason,GroupCount
+Flat,kept,3907
+Flat,heel_marker_missing,105
+Flat,pelvis_heel_speed_mismatch,1
+High,kept,3498
+High,heel_marker_missing,16
+High,pelvis_heel_speed_mismatch,36
+High,stride_time_out_of_range,2
+Medium,kept,3270
+Medium,heel_marker_missing,14
+Medium,pelvis_heel_speed_mismatch,9

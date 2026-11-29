@@ -1,0 +1,5 @@
+pair_name,band,GroupCount,sum_n_kept,sum_n_matched,sum_n_matched_qc_ok
+SOL_GM,Gamma,1,2363,2363,2285
+SOL_GM,HighBeta,1,2295,2295,2218
+TAprox_TAdist,Gamma,1,5429,5429,5300
+TAprox_TAdist,HighBeta,1,5394,5394,5265
