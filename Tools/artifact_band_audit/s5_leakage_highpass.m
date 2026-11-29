@@ -172,7 +172,7 @@ for ib = 1:numel(bands)
         xlabel(ax, 'AUC_{norm} actuel'); ylabel(ax, 'AUC_{norm} avec passe-haut 18 Hz');
     end
 end
-legend(ax, ageOrder, 'Location', 'southeast', 'Box', 'off', 'FontSize', 8);
+legend(ax, display_label(ageOrder, C), 'Location', 'southeast', 'Box', 'off', 'FontSize', 8);
 exportgraphics(f, fullfile(outDir, 'S5_ORIGINAL_VS_HIGHPASS.png'), 'Resolution', 150);
 close(f);
 

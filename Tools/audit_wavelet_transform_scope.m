@@ -168,7 +168,7 @@ end
 
 function [edgeC, midC] = edge_mid(Coh, Freq, fr)
 % Mean coherence in the band over the first+last 20% of the cycle vs the middle 60%
-    rowsF = Freq >= fr(1) & Freq <= fr(2);
+    rowsF = freq_in_band(Freq, fr);
     nT = size(Coh, 2);
     nE = round(0.2 * nT);
     isEdge = false(1, nT);

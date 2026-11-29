@@ -91,7 +91,7 @@ for b = bands
                     inSil = tp >= silent.(pair)(1) & tp <= silent.(pair)(2);
                     ROW(end+1, :) = {b, s, c, l, pair, n, aPoi, aSil, mean(a1(inSil) | a2(inSil)), mean(a1(inSil) & a2(inSil)), ...
                         mean(a1(inPoi) & a2(inPoi)), mean(~a1(inPoi) & ~a2(inPoi))}; %#ok<AGROW>
-                    inB = Freq >= W.FreqBands.(b)(1) & Freq <= W.FreqBands.(b)(2);
+                    inB = freq_in_band(Freq, W.FreqBands.(b));
                     PROF(end+1, :) = {b, s, c, l, pair, mean(coh(inB, :), 1), mean(a1 & a2, 1), mean(a1 | a2, 1)}; %#ok<AGROW>
                 end
             end
@@ -170,13 +170,13 @@ for ib = 1:numel(bands)
         Wp = C.physio.phase_windows_pct.(pairs(ip));
         yl = [0.08 0.36];
         if Wp.start_pct > Wp.end_pct
-            patch(ax, [Wp.start_pct 100 100 Wp.start_pct], yl([1 1 2 2]), [0.85 0.90 0.97], 'EdgeColor', 'none', 'HandleVisibility', 'off');
-            patch(ax, [0 Wp.end_pct Wp.end_pct 0], yl([1 1 2 2]), [0.85 0.90 0.97], 'EdgeColor', 'none', 'HandleVisibility', 'off');
+            patch(ax, [Wp.start_pct 100 100 Wp.start_pct], yl([1 1 2 2]), St.window, 'EdgeColor', 'none', 'HandleVisibility', 'off');
+            patch(ax, [0 Wp.end_pct Wp.end_pct 0], yl([1 1 2 2]), St.window, 'EdgeColor', 'none', 'HandleVisibility', 'off');
         else
-            patch(ax, [Wp.start_pct Wp.end_pct Wp.end_pct Wp.start_pct], yl([1 1 2 2]), [0.85 0.90 0.97], 'EdgeColor', 'none', 'HandleVisibility', 'off');
+            patch(ax, [Wp.start_pct Wp.end_pct Wp.end_pct Wp.start_pct], yl([1 1 2 2]), St.window, 'EdgeColor', 'none', 'HandleVisibility', 'off');
         end
         sw = silent.(pairs(ip));
-        patch(ax, [sw(1) sw(2) sw(2) sw(1)], yl([1 1 2 2]), [0.93 0.93 0.91], 'EdgeColor', 'none', 'HandleVisibility', 'off');
+        patch(ax, [sw(1) sw(2) sw(2) sw(1)], yl([1 1 2 2]), St.window_rest, 'EdgeColor', 'none', 'HandleVisibility', 'off');
         hh = gobjects(1, numel(ageOrder));
         for ia = 1:numel(ageOrder)
             sel = PR.band == bands(ib) & PR.pair_name == pairs(ip) & PR.age_group == ageOrder(ia);
@@ -189,12 +189,12 @@ for ib = 1:numel(bands)
         yyaxis(ax, 'left'); ylim(ax, yl); ax.YColor = St.ink;
         yline(ax, 0.1, ':', '1/N', 'Color', St.ink, 'HandleVisibility', 'off');
         set(ax, 'XColor', St.ink); xlim(ax, [0 100]); ax.YGrid = 'on'; ax.GridColor = St.grid;
-        title(ax, sprintf('%s %s (bleu : POI ; gris : fenêtre silencieuse)', bands(ib), strrep(pairs(ip), '_', '–')), ...
+        title(ax, sprintf('%s %s (gris : POI ; gris clair : fenêtre silencieuse)', bands(ib), strrep(pairs(ip), '_', '–')), ...
             'FontWeight', 'normal', 'Color', St.ink, 'FontSize', 9);
         xlabel(ax, '% du cycle de marche'); ylabel(ax, 'Cohérence (bande)');
     end
 end
-legend(hh, ageOrder, 'Location', 'northoutside', 'Orientation', 'horizontal', 'Box', 'off');
+legend(hh, display_label(ageOrder, C), 'Location', 'northoutside', 'Orientation', 'horizontal', 'Box', 'off');
 exportgraphics(f, fullfile(outDir, 'CC1_PROFILES_POI_VS_SILENT.png'), 'Resolution', 150);
 close(f);
 

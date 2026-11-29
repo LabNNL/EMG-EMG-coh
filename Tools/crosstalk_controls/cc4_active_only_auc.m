@@ -110,7 +110,7 @@ for b = bands
                     coh(~isfinite(coh)) = NaN; coh(coh < 0) = 0; coh(coh > 1) = 1;
                     % band-integrated profile, exactly as compute_pair_poi_coherence_metrics integrates
                     rng_ = DS.FreqBands_this.(char(b));
-                    ib = find(Freq >= rng_(1) & Freq <= rng_(2));
+                    ib = find(freq_in_band(Freq, rng_));
                     [fs_, ord] = sort(Freq(ib), 'ascend');
                     a = trapz(fs_(:), coh(ib(ord), :), 1) / diff(rng_);
                     META(end+1, :) = {b, s, c, l, pair}; %#ok<AGROW>
@@ -264,7 +264,7 @@ for ib = 1:numel(bands)
         xlabel(ax, '% du cycle de marche'); ylabel(ax, 'Part des jambes co-actives');
     end
 end
-legend(hh, ageOrder, 'Location', 'northoutside', 'Orientation', 'horizontal', 'Box', 'off');
+legend(hh, display_label(ageOrder, C), 'Location', 'northoutside', 'Orientation', 'horizontal', 'Box', 'off');
 exportgraphics(f, fullfile(outDir, 'CC4_COACTIVATION_PROFILES.png'), 'Resolution', 150);
 close(f);
 

@@ -73,10 +73,10 @@ for subj = string(fieldnames(CR))'
                 co = pc >= 0.5; act1 = p1 >= 0.5; act2 = p2 >= 0.5;
                 coh = struct();
                 for b = bandNames
-                    sel = Q.Freq >= FB.(b)(1) & Q.Freq <= FB.(b)(2);
+                    sel = freq_in_band(Q.Freq, FB.(b));
                     coh.(b) = mean(Q.Coherence_equalized(sel, :), 1, 'omitnan');
                 end
-                coh.G35_55 = mean(Q.Coherence_equalized(Q.Freq >= 35 & Q.Freq <= 55, :), 1, 'omitnan');
+                coh.G35_55 = mean(Q.Coherence_equalized(freq_in_band(Q.Freq, 35, 55), :), 1, 'omitnan');
                 % unrectified cross-correlation of the kept cycles (final concatenated signals)
                 x1 = P.final_concatenated_signal_1(:); x2 = P.final_concatenated_signal_2(:);
                 [xb0, xbl, xbp] = xc(x1, x2, fs); [xf0, xfl, xfp] = xc(filtfilt(bb, ab, x1), filtfilt(bb, ab, x2), fs);

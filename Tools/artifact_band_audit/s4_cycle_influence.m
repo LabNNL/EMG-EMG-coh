@@ -87,7 +87,7 @@ for b = bands
                     end
                     S1 = sum(P1, 3); S2 = sum(P2, 3); SX = sum(X, 3);
                     aFull = local_auc(S1 / n, S2 / n, SX / n, poi, nT, Freq, pair, C, DS, b);
-                    inB = Freq >= W.FreqBands.(b)(1) & Freq <= W.FreqBands.(b)(2);
+                    inB = freq_in_band(Freq, W.FreqBands.(b));
                     loo = nan(n, 1);
                     for k = 1:n
                         loo(k) = local_auc((S1 - P1(:, :, k)) / (n - 1), (S2 - P2(:, :, k)) / (n - 1), ...
@@ -250,7 +250,7 @@ for ib = 1:numel(bands)
         xlabel(ax, 'Puissance 20–60 Hz relative (étape 2)'); ylabel(ax, '|Δ AUC_{norm}|');
     end
 end
-lg = legend(ax, ageOrder, 'Location', 'northeast', 'Box', 'off', 'FontSize', 8);
+lg = legend(ax, display_label(ageOrder, C), 'Location', 'northeast', 'Box', 'off', 'FontSize', 8);
 exportgraphics(f, fullfile(outDir, 'S4_INFLUENCE.png'), 'Resolution', 150);
 close(f);
 

@@ -99,7 +99,7 @@ for p = pairs
             PH(end).phase = angle(Sxy); PH(end).w = abs(Sxy) ./ sqrt(Sxx .* Syy); PH(end).pooled_phase = angle(sum(Sxy, 2));
             PH(end).subjects = string({PART(sel).subject});
             for ib = 1:numel(bandNames)
-                b = bandNames(ib); m = Freq >= FB.(b)(1) & Freq <= FB.(b)(2);
+                b = bandNames(ib); m = freq_in_band(Freq, FB.(b));
                 ts = TS(TS.pair_name == p & TS.condition == c & ismember(TS.subject, string({PART(sel).subject})), :);
                 bm = @(x) mean(mean(x(m, :), 1), 2, 'omitnan');
                 rows(end+1, :) = {p, c, a, b, numel(sel), ...
@@ -149,7 +149,7 @@ disp(RK); writetable(RK, fullfile(outDir, 'AGE_ORDERING.csv'));
 P2 = {};
 for k = 1:numel(PH)
     for b = bandNames
-        m = Freq >= FB.(b)(1) & Freq <= FB.(b)(2);
+        m = freq_in_band(Freq, FB.(b));
         z = sum(PH(k).w(m, :) .* exp(1i * PH(k).phase(m, :)), 1);   % coherence-weighted, per participant
         th = angle(z);
         P2(end+1, :) = {PH(k).pair, PH(k).cond, PH(k).age, b, numel(th), rad2deg(angle(mean(exp(1i * th)))), ...

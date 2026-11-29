@@ -110,7 +110,7 @@ for b = bands
                     SIG(end+1, :) = {b, string(s), string(c{1}), string(l{1}), string(pair), n, aTrue, mean(aS), ...
                         prctile(aS, 95), aTrue - mean(aS), aDelta}; %#ok<AGROW>
                     % time profile over the POI (band frequencies averaged): true and surrogate mean
-                    inB = Freq >= W.FreqBands.(b)(1) & Freq <= W.FreqBands.(b)(2);
+                    inB = freq_in_band(Freq, W.FreqBands.(b));
                     PROF(end+1, :) = {b, string(s), string(c{1}), string(l{1}), string(pair), ...
                         mean(cohT(inB, :), 1), mean(mean(stack(inB, :, :), 3), 1)}; %#ok<AGROW>
                 end
@@ -205,7 +205,8 @@ for ib = 1:numel(bands)
         xlabel(ax, '% du cycle (POI)'); ylabel(ax, 'Cohérence (bande)');
     end
 end
-legend(hT, ageOrder + " (trait plein : vrai ; tirets : cycles mélangés)", 'Location', 'northoutside', 'Box', 'off', 'FontSize', 8);
+hS = plot(ax, NaN, NaN, '--', 'Color', St.ink, 'LineWidth', 1.0);   % legend entry for the dashed lines
+legend([hT(:); hS], [display_label(ageOrder(:), C); "tirets : cycles mélangés (surrogate)"], 'Location', 'northoutside', 'Box', 'off', 'FontSize', 8);
 exportgraphics(f, fullfile(outDir, 'S6_TRUE_VS_SURROGATE_PROFILES.png'), 'Resolution', 150);
 close(f);
 

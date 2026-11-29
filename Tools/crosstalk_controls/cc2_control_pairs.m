@@ -122,7 +122,7 @@ for b = bands
                         SXp{ip} = SXp{ip} + I{pairDef{ip, 2}} .* conj(I{pairDef{ip, 3}});
                     end
                 end
-                inB = Freq >= W.FreqBands.(b)(1) & Freq <= W.FreqBands.(b)(2);
+                inB = freq_in_band(Freq, W.FreqBands.(b));
                 for ip = 1:size(pairDef, 1)
                     m1 = pairDef{ip, 2}; m2 = pairDef{ip, 3};
                     coh = abs(SXp{ip} / n).^2 ./ ((SA{m1} / n) .* (SA{m2} / n));
@@ -210,18 +210,18 @@ for ib = 1:numel(bands)
     end
     hb = bar(ax, Y, 'grouped', 'EdgeColor', 'none');
     for ia = 1:numel(ageOrder), hb(ia).FaceColor = St.age_cols(ia, :); end
-    yline(ax, 0.1, ':', '1/N', 'Color', St.ink);
+    yline(ax, 0.1, ':', '1/N', 'Color', St.ink, 'LabelHorizontalAlignment', 'left');
     set(ax, 'XTick', 1:numel(pairNames), 'XTickLabel', strrep(pairNames, '_', '–'), 'XColor', St.ink, 'YColor', St.ink);
     ax.YGrid = 'on'; ax.GridColor = St.grid; ylim(ax, [0 1.12 * max(Y(:))]);
     ylabel(ax, 'AUC_{norm}, POI du TA'); title(ax, sprintf('%s : cohérence par paire (mêmes cycles)', bands(ib)), 'FontWeight', 'normal', 'Color', St.ink);
-    if ib == 1, legend(hb, ageOrder, 'Location', 'northeast', 'Box', 'off', 'FontSize', 8); end
+    if ib == 1, legend(hb, display_label(ageOrder, C), 'Location', 'northeast', 'Box', 'off', 'FontSize', 8); end
     ax = nexttile(tl); hold(ax, 'on');
     for ip = 1:numel(pairNames)
         ph = R.phase_ta_poi_deg(R.band == bands(ib) & R.pair_name == pairNames(ip));
         ph = mod(ph + 360, 360);   % 0..360, so that 180 is central
         swarmchart(ax, ip * ones(size(ph)), ph, 6, St.ink, 'filled', 'MarkerFaceAlpha', 0.35, 'XJitterWidth', 0.6);
     end
-    yline(ax, 180, '-', 'Color', [0.75 0.2 0.2]);
+    yline(ax, 180, '-', 'Color', St.ink, 'LineWidth', 1);
     set(ax, 'XTick', 1:numel(pairNames), 'XTickLabel', strrep(pairNames, '_', '–'), 'YTick', 0:90:360, 'XColor', St.ink, 'YColor', St.ink);
     ylim(ax, [0 360]); ax.YGrid = 'on'; ax.GridColor = St.grid;
     ylabel(ax, 'Phase du spectre croisé, POI du TA (°)');

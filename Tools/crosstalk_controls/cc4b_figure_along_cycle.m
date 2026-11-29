@@ -50,7 +50,10 @@ for ip = 1:2
     ylabel(ax, 'Part des jambes co-actives'); xlabel(ax, '% du cycle de marche (0 = contact du talon)');
   end
 end
-annotation(f,'textbox',[0.52 0.965 0.47 0.03],'String','Gris : POI où les deux muscles sont co-actifs   |   Gris clair : POI où ils ne le sont pas','EdgeColor','none','HorizontalAlignment','center','Color',St.ink,'FontSize',10);
+% The grey window is the COMMON window of the along-cycle SPM only; the AUC
+% metric uses each signal's own co-active instants (lower panels: share of
+% signals whose metric includes each instant).
+annotation(f,'textbox',[0.50 0.955 0.50 0.045],'String',{'Gris : fenêtre commune (POI où ≥ 50 % des jambes sont co-actives), utilisée seulement pour le SPM le long du cycle ; gris clair : reste du POI.', 'La métrique AUC utilise les instants co-actifs propres à chaque signal (panneaux du bas : part des signaux qui incluent chaque instant).'},'EdgeColor','none','HorizontalAlignment','center','Color',St.ink,'FontSize',9);
 exportgraphics(f, fullfile(root,'Results','crosstalk_controls','cc4_active_only_auc','CC4_COHERENCE_AND_COACTIVATION_ALONG_CYCLE.png'), 'Resolution', 140);
 close(f);
 function shade(ax, tp, m, yl, col)

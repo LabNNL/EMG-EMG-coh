@@ -200,8 +200,9 @@ function CL = local_add_clusters(CL, si, b, p, method, design, effect, idx, tp, 
     for i = 1:numel(cl)
         c = cl{i};
         ep = c.endpoints;
-        i1 = max(1, min(numel(idx), floor(ep(1)) + (ep(1) > floor(ep(1)))));
-        i2 = max(1, min(numel(idx), floor(ep(2))));
+        % spm1d endpoints are 0-based node coordinates: node e is idx(e + 1)
+        i1 = max(1, min(numel(idx), ceil(ep(1)) + 1));
+        i2 = max(1, min(numel(idx), floor(ep(2)) + 1));
         if i2 < i1, i2 = i1; end
         z = si.z(i1:i2); z = z(isfinite(z));
         dir = "";
