@@ -9,8 +9,8 @@ startup
 audit_c3d_acquisition          % 240 files, one per participant x condition (~1 min)
 ```
 
-which writes `Results/acquisition_audit/` and three figures under
-`Results/png_visualisation/acquisition_audit/`:
+which writes `Results/checks/acquisition_audit/` and three figures under
+`Results/checks/acquisition_audit/figures/`:
 - `EMG_SPECTRUM_BANDS.png`: the spectrum on a log frequency axis;
 - `EMG_SPECTRUM_BANDS_LINEAR.png`: the same on a linear axis, 0–100 Hz and the full range;
 - `HIGH_FREQUENCY_FLOOR.png`.

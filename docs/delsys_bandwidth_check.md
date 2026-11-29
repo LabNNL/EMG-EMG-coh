@@ -3,7 +3,7 @@
 A read-only check of the data, 2026-10-26: it changes no pipeline output. It is the basis for analysing ≥ 20 Hz only (HighBeta and Gamma).
 
 - **Scripts:** `Tools/delsys_bandwidth_check/`. Run them all with `run_delsys_bandwidth_check.m` from the repository root (about 30 min).
-- **Outputs:** `Results/acquisition_audit/delsys_bandwidth_check/`.
+- **Outputs:** `Results/checks/acquisition_audit/delsys_bandwidth_check/`.
 - **Muscles:** TAprox, TAdist, SOL, GM, both legs. Channels are found with stage a's mapping (`Metadata/Association.m`).
 
 ## 1. Already done vs done now

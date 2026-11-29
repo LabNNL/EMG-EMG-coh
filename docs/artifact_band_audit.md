@@ -8,7 +8,7 @@ A colleague objected that small artifacts, low in amplitude or short, escape the
   - s4 needs s2 and s3;
   - s7 needs s4, s5 and s6.
 - **Run times:** about 13 min in all (s4 3 min, s5 5 min, s6 3.5 min; the others under a minute).
-- **Outputs:** `Results/artifact_band_audit/step1_data_loss/` … `step7_sensitivity_models/` (CSV tables, figures, a log per step).
+- **Outputs:** `Results/checks/artifact_band_audit/step1_data_loss/` … `step7_sensitivity_models/` (CSV tables, figures, a log per step).
 - **Inputs:**
   - stage c burst files, stage e burst QC summary, stage f cycle tables and pair signals;
   - the stage h input tables `T_row_before_leg_average.csv` and `T_subject_after_leg_average.csv`, and `CONTINUOUS_AGE_LME_TABLE.csv`.
@@ -65,7 +65,7 @@ The stage f cycle decision is recomputed with stage f's own overlap function (`c
   | TA | 5,993 | 1,176 | 359 | 2,565 | 89 |
   | SOL–GM | 2,928 | 2,796 | 105 | 4,743 | 133 |
 
-![](../Results/artifact_band_audit/step1_data_loss/S1_INCLUDED_SIGNALS_BY_SCENARIO.png)
+![](../Results/checks/artifact_band_audit/step1_data_loss/S1_INCLUDED_SIGNALS_BY_SCENARIO.png)
 
 ## 2. The 20–60 Hz signal of cycles rejected by d_a alone (s2)
 
@@ -92,7 +92,7 @@ All p < 10⁻⁶ (Wilcoxon signed-rank).
 - **The decision rule, fixed beforehand, therefore says d_a also protects the analysed band.**
 - **The rules keep their purpose.** `medfreq` and d_a separate physiological bursts from artifacts; this result adds that they also keep the 20–60 Hz signal clean.
 
-![](../Results/artifact_band_audit/step2_band_quality/S2_DISTRIBUTIONS_BY_QC_GROUP.png)
+![](../Results/checks/artifact_band_audit/step2_band_quality/S2_DISTRIBUTIONS_BY_QC_GROUP.png)
 
 ## 3. What `min_run_1` removes (s3)
 
@@ -109,8 +109,8 @@ Stage c's mask before `min_run_1` was rebuilt with stage c's steps and parameter
 - **Simultaneity:** 51 % (TA) and 43 % (SOL–GM) of episodes coincide within ±5 ms with one on the other channel. Chance, estimated by shifting the other channel by ±200 ms, is 25 % and 27 %. Twice chance is expected for two electrodes on one muscle or on synergists that share their activation; it is not evidence of artifact.
 - **Timing:** episodes occur in the low-activity phases around each muscle's bursts. They do not cluster at heel strike.
 
-![](../Results/artifact_band_audit/step3_short_runs/S3_ENERGY_SHARES.png)
-![](../Results/artifact_band_audit/step3_short_runs/S3_EPISODE_TIMING.png)
+![](../Results/checks/artifact_band_audit/step3_short_runs/S3_ENERGY_SHARES.png)
+![](../Results/checks/artifact_band_audit/step3_short_runs/S3_EPISODE_TIMING.png)
 
 **A different hole: artifacts inside good bursts.** Step 2 found a few kept cycles with extreme one-channel 20–60 Hz power: CTL_07 Medium left TAprox, up to 3·10⁵ × the signal median. All their energy is inside bursts judged good by d_b and d_a. A likely reason is that d_b's spike rule compares each burst with the other bursts of the same signal, so an artifact repeated in several bursts is not an outlier. That signal is excluded by the cross-talk QC and does not reach the statistics.
 
@@ -129,7 +129,7 @@ Stage g's computation is redone with its own functions (`compute_pair_tfr`, the 
   - Worst case: CTL_14 High right TA HighBeta, where one cycle carries 64 % and leaving it out moves AUC_norm from 0.26 to 0.49.
   - This is tested as a variant in §7.
 
-![](../Results/artifact_band_audit/step4_cycle_influence/S4_INFLUENCE.png)
+![](../Results/checks/artifact_band_audit/step4_cycle_influence/S4_INFLUENCE.png)
 
 ## 5. Leakage from below 20 Hz (s5)
 
@@ -148,7 +148,7 @@ The same filter on both channels cancels out of the coherence at a single freque
 
 The change is small in every age group (median −0.4 to −2.4 % in HighBeta), with no age pattern.
 
-![](../Results/artifact_band_audit/step5_leakage_highpass/S5_ORIGINAL_VS_HIGHPASS.png)
+![](../Results/checks/artifact_band_audit/step5_leakage_highpass/S5_ORIGINAL_VS_HIGHPASS.png)
 
 ## 6. Common content locked to the gait cycle (s6)
 
@@ -171,7 +171,7 @@ The change is small in every age group (median −0.4 to −2.4 % in HighBeta), 
 - **No age-dependent cycle-locked content:** none is larger in young children, so it cannot explain the age effects.
 - **SOL–GM HighBeta coupling is weak:** only 48 % of signals exceed the surrogate.
 
-![](../Results/artifact_band_audit/step6_cycle_locked_surrogate/S6_TRUE_VS_SURROGATE_PROFILES.png)
+![](../Results/checks/artifact_band_audit/step6_cycle_locked_surrogate/S6_TRUE_VS_SURROGATE_PROFILES.png)
 
 ## 7. The primary models under the audit's variants (s7)
 
@@ -191,7 +191,7 @@ Holm-adjusted p, age:
 - **The two surrogate variants are on another scale**, coupling above the floor, so their estimates are not comparable in size; their p-values are. The thresholded one sets many weak signals to 0, which makes it a poor fit for SOL–GM HighBeta.
 - **SOL–GM HighBeta age** (positive slope, unlike TA) holds in 3 of the 6 columns, the reference included. It fails without outlier cycles (0.084) and in both surrogate variants. Before the 20 Hz fix it also held without outlier cycles (0.040). It holds with log(age) but not with quadratic age. It is best reported as a secondary, fragile result; with the co-active metric it disappears (`docs/crosstalk_controls.md` §4).
 
-![](../Results/artifact_band_audit/step7_sensitivity_models/S7_AGE_EFFECT_BY_VARIANT.png)
+![](../Results/checks/artifact_band_audit/step7_sensitivity_models/S7_AGE_EFFECT_BY_VARIANT.png)
 
 ## What this does not cover
 

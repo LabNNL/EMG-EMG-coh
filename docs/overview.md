@@ -51,7 +51,7 @@ Stages a–e clean the signals. They are slow and d_a needs a person, so they ar
 | **burst** | A period where a muscle is active, from stage c. Stages d_a, d_b and e label each burst good or bad. |
 | **POI** | Phase of interest: the part of the gait cycle analysed for a pair. TAprox_TAdist uses 60% → 20%, wrapping through heel strike (swing and early stance). SOL_GM uses 0% → 60% (stance). `C.physio.phase_windows_pct`. |
 | **band** | HighBeta 20–30 Hz, Gamma 31–60 Hz in the primary analysis. Below 20 Hz is not analysed there; see [acquisition.md](acquisition.md#why-the-analysis-starts-at-20-hz). |
-| **band set** | Which bands a run analyses (`C.analysis.band_set`): `highbeta_gamma`, HighBeta + Gamma, is the analysis. `beta_gamma` and `alpha_beta_gamma` remain for comparison only (results archived). Each set has its own output folders, `bands_<set>`. |
+| **band set** | Which bands a run analyses (`C.analysis.band_set`): `highbeta_gamma`, HighBeta + Gamma, is the analysis. `beta_gamma` and `alpha_beta_gamma` remain for comparison only (results archived). Each set has its own `mat_data` folders, `bands_<set>`; in `Results/`, a comparison set writes to `other_band_sets/bands_<set>/`. |
 | **dataset (FULL, and one per band, e.g. HIGHBETA, GAMMA)** | Stage g runs once per dataset. FULL uses the cycle mask valid for all bands. Each band dataset uses that band's own mask, which keeps more cycles. The statistics take each band from its own dataset. |
 | **COI** | Cone of influence: how far (in time) a wavelet at a given frequency reaches. 0.080 s at 20 Hz, 0.051 s at 31 Hz. |
 | **equalized** | Coherence computed from exactly `N_common` cycles per signal, picked evenly spaced. This is the coherence the statistics use. |
@@ -66,8 +66,8 @@ Stages a–e clean the signals. They are slow and d_a needs a person, so they ar
 |---|---|
 | change a parameter | `config/config_emg.m`, the only place settings live |
 | see how a stage works | `Functions/<stage>/<stage main>.m` and its `*_helpers/` folder |
-| read the results | `Results/bands_<set>/h_coherence_stats_pair_phase_main/tables/CONTINUOUS_AGE_LME_TABLE.csv` and `SENSITIVITY_CONTINUOUS_AGE.csv` |
-| see the figures | `Results/bands_<set>/png_visualisation/h_coherence_stats_pair_phase_main/` |
+| read the results | `Results/tables/h_stats/tables/CONTINUOUS_AGE_LME_TABLE.csv` and `SENSITIVITY_CONTINUOUS_AGE.csv` |
+| see the figures | `Results/figures/h_stats/` |
 | know how the data was recorded and why only ≥ 20 Hz | [acquisition.md](acquisition.md) |
 | check that a change did not alter results | `check_against_baseline` ([reproduce.md](reproduce.md#checking-a-rerun)) |
 | check the code | `check_repo` |

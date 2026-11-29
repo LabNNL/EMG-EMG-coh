@@ -17,7 +17,7 @@ This report tests (b) in four ways. Everything is read-only: the pipeline, `mat_
   - `cc6_coactive_instants_figure.m` (methods figure, §6)
   - helpers `cc_fit_primary.m` (the stage h primary model on per-leg values of any metric) and `cc_partial_coherence.m`, with its test `cc_test_partial_coherence.m`.
 - **Running them:** from the repo root, `matlab -batch "run('Tools/crosstalk_controls/<name>.m')"`. About 15 min in all.
-- **Outputs:** `Results/crosstalk_controls/cc1_silent_phase/` … `cc6_coactive_instants/`.
+- **Outputs:** `Results/checks/crosstalk_controls/cc1_silent_phase/` … `cc6_coactive_instants/`.
 - **Exactness:** every script rebuilds stage g's coherence with stage g's own functions on the statistics' cycles (band datasets, 10 equalized cycles) and reproduces the stage h table first (≤ 7·10⁻¹⁶). The models are the stage h primary model `AUC_norm ~ AgeYears_z * condition + (1|subject)` (effects coding, REML, Satterthwaite), with Holm across the 4 pair × band models of each variant.
 
 ## Answer in short
@@ -43,7 +43,7 @@ This report tests (b) in four ways. Everything is read-only: the pipeline, `mat_
 - **For the TA, silent-phase coherence has no age effect** (p_Holm = 1). The TA age effect survives subtracting it (HighBeta p_Holm = 0.018, Gamma 0.023) and adding it as a covariate (0.0007, 0.014).
 - **For SOL–GM, Gamma coherence in swing is age-dependent:** young children 0.257, adults 0.144, p_Holm = 0.014. In swing the SOL–GM are silent and the TA is active.
 
-![](../Results/crosstalk_controls/cc1_silent_phase/CC1_PROFILES_POI_VS_SILENT.png)
+![](../Results/checks/crosstalk_controls/cc1_silent_phase/CC1_PROFILES_POI_VS_SILENT.png)
 
 ## 2. Distant pairs: TA against the triceps surae (cc2; option E)
 
@@ -63,7 +63,7 @@ This report tests (b) in four ways. Everything is read-only: the pipeline, `mat_
 - **TAdist and SOL share a zero-lag, same-polarity component** as strongly as the two TA electrodes share theirs, and it is higher in young children. A true common drive between antagonists at zero lag is implausible, so this is volume conduction between the two compartments.
 - **Statistics:** in this small subset, no control pair reaches significance after Holm. The smallest uncorrected p are 0.046 for TAdist–SOL Gamma and 0.057 for TAprox–SOL HighBeta. TA–TA itself is at p = 0.07 / 0.10 here, with the full-sample estimate.
 
-![](../Results/crosstalk_controls/cc2_control_pairs/CC2_CONTROL_PAIRS.png)
+![](../Results/checks/crosstalk_controls/cc2_control_pairs/CC2_CONTROL_PAIRS.png)
 
 ## 3. Partial coherence (cc3)
 
@@ -84,7 +84,7 @@ This report tests (b) in four ways. Everything is read-only: the pipeline, `mat_
 - **TA:** the age effect does not move. Rule fixed beforehand: if it survives, what the TA electrodes share and what differs with age is not a leg-wide signal.
 - **SOL–GM HighBeta:** the age effect does not survive (p_Holm 0.044 → 0.32 / 0.69 / 1). By the same rule this is ambiguous, because removing the TA may also remove real SOL–GM signal.
 
-![](../Results/crosstalk_controls/cc3_partial_coherence/CC3_AGE_EFFECT_PARTIAL.png)
+![](../Results/checks/crosstalk_controls/cc3_partial_coherence/CC3_AGE_EFFECT_PARTIAL.png)
 
 ## 4. Coherence over co-active instants only (cc4)
 
@@ -113,8 +113,8 @@ The statistics average the coherence over every POI instant with equal weight, b
 - **TA Gamma surface effect:** p_Holm 0.0006 (POI) → 0.004 (θ 0.3) → 0.058 (θ 0.5) → 0.23 (θ 0.7); 0.073 with the common window. It is part carried by inactive instants.
 - **SOL–GM HighBeta age:** it appears only where SOL–GM are mostly inactive (0–30 %, all instants, p_Holm = 0.014) and disappears when only active instants count. In that same sub-window, all instants, the age × surface interaction reaches p_Holm = 0.040 (0.093 before the 20 Hz fix). This window is not a planned test, so the result is exploratory.
 
-![](../Results/crosstalk_controls/cc4_active_only_auc/CC4_AGE_EFFECT_BY_VARIANT.png)
-![](../Results/crosstalk_controls/cc4_active_only_auc/CC4_COACTIVATION_PROFILES.png)
+![](../Results/checks/crosstalk_controls/cc4_active_only_auc/CC4_AGE_EFFECT_BY_VARIANT.png)
+![](../Results/checks/crosstalk_controls/cc4_active_only_auc/CC4_COACTIVATION_PROFILES.png)
 
 ## 5. SPM / SnPM along the cycle, co-active part only (cc5)
 
@@ -144,8 +144,8 @@ The statistics average the coherence over every POI instant with equal weight, b
   - The parametric and nonparametric results agree.
   - The TA Gamma surface effect of the POI metric is not found in the co-active domain. On the surface figure, the High surface differs mainly around 20–30 % and 60–66 %, outside the co-active part.
 
-![](../Results/crosstalk_controls/cc5_spm_along_cycle/CC5_SPM_BY_AGE.png)
-![](../Results/crosstalk_controls/cc5_spm_along_cycle/CC5_SPM_BY_SURFACE.png)
+![](../Results/checks/crosstalk_controls/cc5_spm_along_cycle/CC5_SPM_BY_AGE.png)
+![](../Results/checks/crosstalk_controls/cc5_spm_along_cycle/CC5_SPM_BY_SURFACE.png)
 
 ## 6. What the co-active instants are (cc6, methods figure)
 
@@ -158,7 +158,7 @@ The statistics average the coherence over every POI instant with equal weight, b
   - 16 % and 14 % of the common window is not co-active in that signal.
 - **Check:** the burst probabilities, recomputed from the stage f bursts, equal those stored by stage g (< 10⁻¹²).
 
-![](../Results/crosstalk_controls/cc6_coactive_instants/CC6_COACTIVE_INSTANTS.png)
+![](../Results/checks/crosstalk_controls/cc6_coactive_instants/CC6_COACTIVE_INSTANTS.png)
 
 ## Decision: the co-active metric is primary (2026-11-27)
 

@@ -135,7 +135,7 @@ R.Metrics.equalized.poi.auc_norm.Gamma     % the number that goes into the stati
 
 ## Stage h: tables
 
-h flattens the results into tables in `Results/bands_<set>/h_coherence_stats_pair_phase_main/tables/`, which are easier to work with than the structs:
+h flattens the results into tables in `Results/tables/h_stats/tables/`, which are easier to work with than the structs:
 
 | Table | One row per |
 |---|---|

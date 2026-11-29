@@ -10,7 +10,7 @@ The pipeline and the results were not changed.
 - **All post hoc.** None of these analyses was planned before the data were seen. They sit outside the Holm family of the primary analysis (4 pair × band models). Each script applies Holm within its own family, stated in its tables. None of it should be reported as a confirmatory result.
 - **Scripts:** `Tools/exploratory/` (`ex1_surface_contrasts`, `ex2_gait_disturbance`, `ex3_age_breakpoint`, `ex4_spectrum_pca_clusters`). Run each from the repo root with `matlab -batch "run('Tools/exploratory/<name>.m')"`. Each takes under a minute; ex4 loads the 2.9 GB `COHERENCE_RESULTS_FULL.mat` on its first run, then reads its own cache.
 - **Outputs:** `Results/exploratory/ex1_surface_contrasts/`, `ex2_gait_disturbance/`, `ex3_age_breakpoint/`, `ex4_spectrum_pca_clusters/`.
-- **Inputs:** the co-active stage h outputs (`h_coherence_stats_pair_phase_main_coactive/tables/`), the gait tables (`gait_parameters/`), and for ex4 the co-active FULL coherence results. These are the outputs after the 20 Hz edge fix (`freq_in_band`, 2026-11-28).
+- **Inputs:** the co-active stage h tables (`Results/tables/h_stats/tables/`, `C.h_stats.io.tables_dir`), the gait tables (`Results/tables/gait/`, `C.gait.io.out_dir`), and for ex4 the co-active FULL coherence results (`mat_data/`, `C.h_stats.io.coh_mat`). These are the outputs after the 20 Hz edge fix (`freq_in_band`, 2026-11-28).
 - **Checks:**
   - Each script first reproduces what it builds on and stops if it does not match. ex1 refits the primary table (estimates ≤ 1e-9; actual ≤ 1e-10). ex4 rebuilds the stage h participant spectra (≤ 1e-12; actual 5e-16).
   - Every random step is seeded, and a second run gives byte-identical CSVs.

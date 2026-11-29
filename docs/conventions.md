@@ -28,7 +28,7 @@ function g_emg_emg_wavelet_coherence()
 %
 % Reads   mat_final_paired_signals/bands_<set>/FINAL_PAIRED_SIGNALS[_<BAND>].mat   (stage f)
 % Writes  mat_coherence_data/bands_<set>/COHERENCE_RESULTS_<DATASET>.mat
-%         Results/bands_<set>/g_emg_emg_wavelet_coherence/COHERENCE_SUMMARY_TABLE_<DATASET>.csv
+%         Results/tables/g_coherence/COHERENCE_SUMMARY_TABLE_<DATASET>.csv
 % Settings  C.g_coherence (config/config_emg.m)
 ```
 

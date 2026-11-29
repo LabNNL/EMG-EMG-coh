@@ -3,7 +3,7 @@
 Read-only checks of the current `highbeta_gamma` results: cross-talk, phase cancellation in the pooled coherence, and whether coherence is computed while the muscles are active. The pipeline and the results were not changed.
 
 - **Scripts:** `Tools/validity_checks/` (`vc1_crosstalk`, `vc1b_crosstalk_unchecked`, `vc2_phase`, `vc3a_activity`, `vc3b_emg_acc`, `vc3c_acc_bandwidth`; figure style `vc_style`). Run each from the repo root with `matlab -batch "run('Tools/validity_checks/<name>.m')"`; `vc3b` needs `vc3a`'s output. About 45 min in all, most of it `vc3b` reading the C3D files.
-- **Outputs:** `Results/validity_checks/vc1_crosstalk/`, `vc2_phase/`, `vc3_activity/`.
+- **Outputs:** `Results/checks/validity_checks/vc1_crosstalk/`, `vc2_phase/`, `vc3_activity/`.
 - **Rerun 2026-11-28** after the 20 Hz edge fix (`freq_in_band`; HighBeta now includes its 20 Hz bin). Only HighBeta values moved (§2.1 phases, §3.1 table), by at most a few thousandths in §3.1; Gamma and every conclusion are unchanged. The values before the fix are in `attic/ResultsArchive/_archive_before_20hz_edge_fix_2026-11/validity_checks/`.
 - **Inputs:** stage f, g and h outputs as they are now (f 2026-10-25 02:03–02:09, g 08:40–08:45, h 2026-10-26), stage c burst masks, the C3D files.
 
@@ -116,7 +116,7 @@ Medians [IQR] over the 275 analysed TA pair signals (`CENTRAL_SPIKE_BY_AGE_GROUP
 - **But within JE, coherence tracks the cross-talk metrics** more closely than in any other group.
 - **This is consistent with a contribution from cross-talk that stays below the thresholds.** Shorter legs put the two TA sensors closer together.
 
-![](../Results/validity_checks/vc1_crosstalk/VC1_CROSSTALK.png)
+![](../Results/checks/validity_checks/vc1_crosstalk/VC1_CROSSTALK.png)
 
 ## 2. Phase cancellation in the pooled coherence
 
@@ -129,7 +129,7 @@ The pooled estimate is |Σᵢ Sxyᵢ|² / (ΣSxxᵢ · ΣSyyᵢ). Each Sxyᵢ is
 
 `PHASE_SPECTRA_<pair>.png` shows each participant's phase of Sxy over 20–60 Hz, with the phase of the pooled sum in black. Signal 1 is TAprox or SOL, and phase > 0 means signal 1 leads.
 
-![](../Results/validity_checks/vc2_phase/PHASE_SPECTRA_TAprox_TAdist.png)
+![](../Results/checks/validity_checks/vc2_phase/PHASE_SPECTRA_TAprox_TAdist.png)
 
 **Observations** (`PARTICIPANT_BAND_PHASE.csv`):
 - **Phase is flat across frequency.** It hardly changes over 20–60 Hz, so there is no measurable delay: a 1 ms lag would turn the phase by 14° over 40 Hz.
@@ -170,7 +170,7 @@ The pooled estimate is |Σᵢ Sxyᵢ|² / (ΣSxxᵢ · ΣSyyᵢ). Each Sxyᵢ is
 | | Ado | 14 | 0.228 | 0.128 | 0.042 | 0.009 | 0.090 | 0.40 |
 | | A | 14 | 0.199 | 0.105 | 0.011 | 0.008 | 0.066 | 0.05 |
 
-![](../Results/validity_checks/vc2_phase/POOLED_VS_INDIVIDUAL.png)
+![](../Results/checks/validity_checks/vc2_phase/POOLED_VS_INDIVIDUAL.png)
 
 **Answer: both strength and phase consistency, and the pooled ratio mostly reflects consistency.**
 - **Strength:** JE has the highest individual coherence in TA Gamma on every surface. So their pooled lead is not produced by phase alone, and it agrees with the mixed models.
@@ -202,9 +202,9 @@ All values on the FULL dataset's 10 equalized cycles per leg, i.e. the stage g m
 | | Ado | 0.41 | 0.32 | 0.175 / 0.179 | 0.144 / 0.153 | 0.192 |
 | | A | 0.47 | 0.21 | 0.153 / 0.189 | 0.139 / 0.196 | 0.157 |
 
-![](../Results/validity_checks/vc3_activity/ACTIVITY_PROFILES_TAprox_TAdist.png)
+![](../Results/checks/validity_checks/vc3_activity/ACTIVITY_PROFILES_TAprox_TAdist.png)
 
-![](../Results/validity_checks/vc3_activity/ACTIVITY_PROFILES_SOL_GM.png)
+![](../Results/checks/validity_checks/vc3_activity/ACTIVITY_PROFILES_SOL_GM.png)
 
 **TA timing**
 - **The TA POI (60→20%) covers both TA bursts in every group:** loading response, peak about 10%, and swing, peak 70–75%.
@@ -260,7 +260,7 @@ Medians over participants (`EMG_ACC_BY_AGE_GROUP.csv`), as window / surrogate:
 | | Ado | 0.15 / 0.13 | 0.20 / 0.12 | 0.17 / 0.14 | 0.15 / 0.13 | 0.14 / 0.11 |
 | | A | 0.17 / 0.12 | 0.22 / 0.13 | 0.18 / 0.14 | 0.15 / 0.12 | 0.13 / 0.11 |
 
-![](../Results/validity_checks/vc3_activity/EMG_ACC_PROFILES.png)
+![](../Results/checks/validity_checks/vc3_activity/EMG_ACC_PROFILES.png)
 
 - **EMG–ACC coherence is not raised at 45–55%.**
   - At 20–30 Hz it peaks with the TA bursts (about 10% and 70%), and 45–55% is among its lowest points.
@@ -282,7 +282,7 @@ Medians over participants (`EMG_ACC_BY_AGE_GROUP.csv`), as window / surrogate:
 - **Consequence here:** EMG–ACC coherence can be computed up to 60 Hz, but at 38–60 Hz it rests on weak ACC content.
 - `docs/acquisition.md` calls the accelerometer rate 74 Hz. That is an inference, and this check does not support it for the ACC channels.
 
-![](../Results/validity_checks/vc3_activity/ACC_BANDWIDTH.png)
+![](../Results/checks/validity_checks/vc3_activity/ACC_BANDWIDTH.png)
 
 ### 3.4 Zero-lag sign of the raw signals
 

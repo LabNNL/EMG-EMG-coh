@@ -5,8 +5,8 @@ This is a descriptive, group-level complement to the mixed models; it does not r
 - **Code:** stage-h step `h_pooled_coherence` (`Functions/h_stats/h_stats_steps/`), with the helpers `pooled_participant_spectra`, `pooled_estimates`, `pooled_coherence_tests` and `plot_pooled_coherence` in `h_stats_helpers/`.
 - **Switch:** `C.h_stats.pooled.enable`. It runs with stage h and adds about 6 min.
 - **Outputs**, band set `highbeta_gamma`, 20–60 Hz:
-  - tables in `Results/bands_highbeta_gamma/h_coherence_stats_pair_phase_main/tables/pooled_coherence/`;
-  - figures in `Results/bands_highbeta_gamma/png_visualisation/h_coherence_stats_pair_phase_main/pooled_coherence/`;
+  - tables in `Results/tables/h_stats/tables/pooled_coherence/`;
+  - figures in `Results/figures/h_stats/pooled_coherence/`;
   - spectra in `mat_data/mat_stats_data/bands_highbeta_gamma/pooled_coherence/`.
 
 First run 2026-10-26. A version over 8–60 Hz (`alpha_beta_gamma` set) was also computed then. It is archived with the other Alpha/Beta results (`attic/ResultsArchive/_archive_alpha_beta_sets_2026-10/analysis_pooled_coherence_out/`) and not part of the analysis. There, 8–12 Hz SOL–GM coherence was large but locked to the gait cycle, consistent with movement artifact.

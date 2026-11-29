@@ -20,7 +20,7 @@ MATLAB pipeline for EMG-EMG wavelet coherence during gait (stages a→h; see REA
 - Primary model: `AUC_norm ~ AgeYears_z * condition + (1|subject)` per pair (TAprox_TAdist, SOL_GM) and band, POI scope, `equalized` source, legs averaged.
 - **Co-active metric (decided 2026-11-27).** The metrics average only the POI instants where both muscles are in a burst in ≥ 50 % of the cycles that build the map (`C.analysis.coherence_metric = "coactive"`, `C.g_coherence.params.poi_gating`, `compute_coactive_poi_gating`). Coherence means common drive only while both pools fire (`docs/crosstalk_controls.md`).
   - `"poi"` (the whole POI, used until then) stays as a sensitivity analysis.
-  - g/h outputs carry the suffix `_coactive`: `mat_coherence_data/bands_<set>_coactive/`, `mat_stats_data/…_coactive/`, `Results/bands_<set>/{g_emg_emg_wavelet_coherence,h_coherence_stats_pair_phase_main}_coactive/`. Stage f is shared.
+  - Folders: `mat_coherence_data/bands_<set>_coactive/` and `mat_stats_data/…_coactive/`; in `Results/`, `tables/{g_coherence,h_stats}/` (co-active) and `…_wholepoi/` (whole POI). Stage f is shared.
   - Verified: `"coactive"` reproduces cc4 (per signal ≤ 1e-15, models identical); `"poi"` reproduces the earlier outputs exactly (0 difference).
   - The read-only checks in `Tools/` (audit, controls, validity checks) call `config_emg('coherence_metric', "poi")`: they check the whole-POI results.
   - Results (Holm):
@@ -53,7 +53,7 @@ Follow-ups:
 - `ae69497`: SPM spectrum tests, stale metadata, plot guards.
 - `c61ccbb`: cluster p-values (were all NaN).
 - `b5fcf1d`, `27cf7fd`, `b88268b`: acquisition audit and docs. The native sampling rate is unknown; the 963 Hz feature is a harmonic of the sensors' 74 Hz auxiliary-channel comb.
-- Branch `qc-spectral-fullsignal` (2026-10-26): d_b line-noise and spectral-shape checks use a Welch spectrum of the whole signal (were: first 10 s), and the 0–5 Hz rule is gone (it could not fail on the band-passed signal). Only d_b rerun: `QC_bursts_summary.csv` byte-identical, same 39 failed signals (all-zero channels; analysed: CTL_65 right SOL), so e–h unchanged. Check: `Tools/check_spectral_qc_full_signal.m` → `Results/d_b_rule_based_cleaning/spectral_qc_full_signal/`. Archive: `_archive_before_fullsignal_specqc_2026-10/`.
+- Branch `qc-spectral-fullsignal` (2026-10-26): d_b line-noise and spectral-shape checks use a Welch spectrum of the whole signal (were: first 10 s), and the 0–5 Hz rule is gone (it could not fail on the band-passed signal). Only d_b rerun: `QC_bursts_summary.csv` byte-identical, same 39 failed signals (all-zero channels; analysed: CTL_65 right SOL), so e–h unchanged. Check: `Tools/check_spectral_qc_full_signal.m` → `Results/checks/d_b_spectral_qc_full_signal/`. Archive: `_archive_before_fullsignal_specqc_2026-10/`.
 - `54a6eef`, `23edfa5` (2026-11-28), two fixes, then g → h and the Tools checks rerun:
   - **20 Hz edge:** the wavelet grid comes from 1./period and stores 20 Hz as 19.99999996 Hz. `freq >= 20` therefore dropped the lower HighBeta bin, while the AUC still divided by 10 Hz. Every band mask in g, h and Tools now uses `freq_in_band` (tolerance 1e-6 Hz); stage f and the Welch-based audits use exact frequencies and are unchanged.
   - **spm1d cluster endpoints** are 0-based node coordinates and were read as 1-based. Spectrum clusters had been shifted by −1 Hz, cycle clusters by −0.1 %.
@@ -88,19 +88,25 @@ Gait (2026-10-25, `gait_*` steps, `docs/gait_manipulation_check.md`):
 - The surfaces slow and shorten gait and make it more variable at every age; young children are the most affected.
 - Adjusting for walking speed leaves the coherence age effects in place. Co-active metric, after the 20 Hz edge fix (2026-11-28): TA HighBeta age p_Holm = 0.010 (dimensionless speed) / 4.8e-5 (m/s); TA Gamma age 0.042 / 0.010. Whole POI (before): TA Gamma age 0.050 with dimensionless speed, SOL_GM HighBeta age 0.094 with m/s.
 - 9 participants have no pelvis markers (heel speed used). CTL_72 is an outlier at 2 m/s, kept in.
-- Checks (2026-11, `Tools/gait_checks/` → `Results/gait_checks/`, doc §3):
+- Checks (2026-11, `Tools/gait_checks/` → `Results/checks/gait_checks/`, doc §3):
   - The parameters recompute exactly from the C3D files.
   - Kept coherence cycles are like the dropped ones of the same leg, but fewer are kept on High.
   - On the 4 reduced datasets the surface effect holds pooled over ages; per age group it holds for TA but loses power for SOL–GM.
   - Nexus events are the ground truth. Against an independent detection (Zeni), the sign of the stance and double-support surface effect flips, so both are supplementary only.
   - The main gait figures show 4 parameters: speed, stride length, step width, stride-time CV.
 
-`Results/` holds only current outputs; everything older is in `attic/ResultsArchive/` (git-ignored, with MANIFEST.csv). The latest previous outputs are in `_archive_before_20hz_edge_fix_2026-11/` (2026-11-28). Older outputs are in `mat_data/_archive_before_20hz_2026-10/` and `attic/ResultsArchive/_archive_before_20hz_2026-10/` (and the older `_archive_before_junction_fix_2026-10/`, `_archive_before_correctness_round/`).
+`Results/` holds only current outputs (layout since 2026-11-28, `Results/README.md`):
+- `tables/` and `figures/`, one folder per stage (`f_cycle_qc`, `g_coherence`, `h_stats`, `gait`, plus `*_wholepoi` for the sensitivity metric);
+- `checks/` for the Tools checks;
+- `qc_diagnostics/` for the per-burst and per-signal outputs of a–f;
+- `exploratory/`.
+
+Only `tables/`, `figures/`, `checks/` and `Results/README.md` are tracked, without `.mat` and `.log`. A comparison band set writes to `other_band_sets/`. Everything older is in `attic/ResultsArchive/` (git-ignored, with MANIFEST.csv). The latest previous outputs are in `_archive_before_20hz_edge_fix_2026-11/` (2026-11-28). Older outputs are in `mat_data/_archive_before_20hz_2026-10/` and `attic/ResultsArchive/_archive_before_20hz_2026-10/` (and the older `_archive_before_junction_fix_2026-10/`, `_archive_before_correctness_round/`).
 
 Added 2026-10-26:
 - **Pooled coherence** per age group × surface × pair (Amjad 1997) is the stage-h step `h_pooled_coherence` (`C.h_stats.pooled`); see `docs/pooled_coherence.md`.
-- **Delsys bandwidth check:** `Tools/delsys_bandwidth_check/` → `Results/acquisition_audit/delsys_bandwidth_check/`; see `docs/delsys_bandwidth_check.md`.
-- **No `analysis/` folder any more:** checks of the data live in `Tools/`, outputs in `Results/`, reports in `docs/`.
+- **Delsys bandwidth check:** `Tools/delsys_bandwidth_check/` → `Results/checks/acquisition_audit/delsys_bandwidth_check/`; see `docs/delsys_bandwidth_check.md`.
+- **No `analysis/` folder any more:** checks of the data live in `Tools/`, outputs in `Results/checks/`, reports in `docs/`.
 
 Added 2026-10-27 and 2026-11-27 (both read-only; pipeline and results unchanged):
 - **Validity checks** (`Tools/validity_checks/`, `docs/validity_checks.md`):
